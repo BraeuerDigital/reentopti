@@ -177,6 +177,12 @@ def webpage_ld(path, title, desc):
 
 
 # ---------------------------------------------------------------- Rahmen
+def asset_v(rel):
+    """Kurzer Inhalts-Hash, damit Browser nach einer Änderung sofort die neue Datei laden."""
+    import hashlib
+    return hashlib.sha1(open(os.path.join(ROOT, rel), "rb").read()).hexdigest()[:8]
+
+
 def head(title, desc, path, graph, body_cls=""):
     canon = SITE + ("" if path == "index.html" else path)
     robots = "index, follow, max-image-preview:large" if PRODUCTION else "noindex, nofollow"
@@ -207,7 +213,7 @@ def head(title, desc, path, graph, body_cls=""):
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/main.css?v={asset_v("assets/css/main.css")}">
   <script>document.documentElement.className='js'</script>
 {jsonld(graph)}</head>
 <body{f' class="{body_cls}"' if body_cls else ''}>
@@ -328,7 +334,7 @@ LIGHTBOX = f"""
 
 
 def end(lightbox=False):
-    return (LIGHTBOX if lightbox else "") + '  <script src="assets/js/main.js" defer></script>\n</body>\n</html>\n'
+    return (LIGHTBOX if lightbox else "") + f'  <script src="assets/js/main.js?v={asset_v("assets/js/main.js")}" defer></script>\n</body>\n</html>\n'
 
 
 def crumbs(trail):
@@ -389,22 +395,22 @@ def steps(items, cls=""):
 
 TILE_IMG = {"entruempelungen": "abstellkammer", "haushaltsaufloesungen": "retro-raum", "nachlassverwertungen": "bibliothek",
             "antiquitaeten-ankauf": "sammlung", "schluessel-service": "raum-leer", "betriebsaufloesungen": "autowerkstatt",
-            "recycling-entsorgung": "hof-metall"}
+            "recycling-entsorgung": "hof-metall", "wertverrechnung": "halle-leer"}
 
 
-def tiles(items):
+def tiles(items, all_tile=True):
     out = []
     for s_ in items:
         out.append(f'<li class="tile"><a href="{s_["slug"]}.html"><figure class="photo">{img(TILE_IMG[s_["slug"]], "(max-width: 520px) 92vw, (max-width: 1000px) 46vw, 22vw", alt="")}</figure>'
                    f'<span class="tx"><span class="t">{s_["title"]}{ARR}</span><span class="d">{s_["short"]}</span></span></a></li>')
-    out.append(f'<li class="tile tile-all"><a href="leistungen.html"><span class="tx"><span class="t">Alle Leistungen{ARR}</span><span class="d">Inklusive Wertverrechnung – im Überblick</span></span></a></li>')
+    if all_tile:
+        out.append(f'<li class="tile tile-all"><a href="leistungen.html"><span class="tx"><span class="t">Alle Leistungen{ARR}</span><span class="d">Inklusive Wertverrechnung – im Überblick</span></span></a></li>')
     return '<ul class="tiles">' + "".join(out) + "</ul>"
 
 
 def ledger(items, numbered=False):
-    rows = [f'<li><a href="{s["slug"]}.html"><span class="t">{s["title"]}</span><span class="d">{s["short"]}</span><span class="go" aria-hidden="true">{ARR}</span></a></li>'
-            for s in items]
-    return '<ul class="svc-list">' + "".join(rows) + "</ul>"
+    """Leistungen als Bildkarten (früher Textliste)."""
+    return tiles(items, all_tile=False)
 
 
 def related(exclude):
@@ -970,7 +976,7 @@ def build_services():
             <li>Bilder &amp; Ölgemälde</li><li>Porzellan</li><li>Orden &amp; Uniformen</li><li>Postkarten</li><li>Sakrale Gegenstände</li><li>Komplette Sammlungen</li>
           </ul>
         </div>
-        <ul class="values" style="grid-template-columns:1fr">
+        <ul class="values one-col">
           <li><h3>Sachliche Bewertung</h3><p>Ehrlich und nachvollziehbar – damit beide Seiten zufrieden sind.</p></li>
           <li><h3>Barzahlung</h3><p>Bei Einigung zahlen wir den vereinbarten Ankaufspreis in bar.</p></li>
           <li><h3>Bei uns oder bei Ihnen</h3><p>Sie kommen nach Terminvereinbarung zu uns nach Bad Saulgau – oder wir kommen auf Wunsch zu Ihnen.</p></li>
@@ -1276,7 +1282,7 @@ def build_ueber():
           <h2 id="name-title">Recycling. Entsorgung. Optimierung.</h2>
           <p class="lead">ReEntOpti steht für einen Ansatz, bei dem möglichst wenig verloren geht.</p>
         </div>
-        <ul class="values" style="grid-template-columns:1fr">
+        <ul class="values one-col">
           <li><h3><b>Re</b>cycling</h3><p>Was noch gut ist, bekommt ein zweites Leben – über den Ankauf, in unserem Schnäppchenkaufhaus oder online.</p></li>
           <li><h3><b>Ent</b>sorgung</h3><p>Was nicht mehr gebraucht wird, entsorgen wir sach- und fachgerecht.</p></li>
           <li><h3><b>Opti</b>mierung</h3><p>Verwertbare Gegenstände können mit Ihrem Auftrag verrechnet werden. So arbeitet der Wert Ihrer Dinge für Sie.</p></li>

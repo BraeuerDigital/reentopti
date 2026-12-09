@@ -271,15 +271,10 @@ strong, b { font-weight: 600; }
 .tile-all .t svg { color: #fff; }
 .tile-all .d { color: #DDEBD9; }
 @media (max-width: 1000px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) {
-  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-  .tile .photo img { aspect-ratio: 1 / 1; }
-  .tile .tx { padding: .5rem .55rem .65rem; }
-  .tile .t { font-size: 1.05rem; line-height: 1.05; hyphens: auto; }
-  .tile .t svg, .tile .d { display: none; }
-  .tile-all a { min-height: 0; padding: .55rem; }
-  .tile-all .t { font-size: 1.15rem; }
-}
+
+
+.split .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .split .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------------------------------------------------------------- Leistungsliste (Übersichtsseite) */
 .svc-list { list-style: none; border-top: 2px solid var(--ink); }
@@ -491,6 +486,29 @@ strong, b { font-weight: 600; }
 /* ---------------------------------------------------------------- Kaufhaus-Abschnitt Startseite */
 .kauf-home { background: var(--brass-pale); }
 .kauf-home .photo img { aspect-ratio: 4 / 3; object-fit: cover; }
+
+@media (min-width: 641px) { .values.one-col { grid-template-columns: minmax(0, 1fr); } }
+
+/* Mobil: vergleichbare Aufzählungen als kleine Karten, drei pro Reihe */
+@media (max-width: 640px) {
+  .tiles, .split .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .tile .photo img { aspect-ratio: 1 / 1; }
+  .tile .tx { padding: .5rem .55rem .65rem; }
+  .tile .t { font-size: .98rem; line-height: 1.05; hyphens: auto; overflow-wrap: anywhere; }
+  .tile .t svg, .tile .d { display: none; }
+  .tile-all a { min-height: 0; padding: .55rem; }
+  .tile-all .t { font-size: 1.15rem; }
+
+  .values, .flow, .flow.flow-row, .inventory, .refs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; border-top: 0; }
+  .values li, .flow li, .inventory li, .refs li { background: #fff; box-shadow: var(--shadow); padding: .65rem .6rem .75rem; border-top: 3px solid var(--accent); border-bottom: 0; }
+  .on-dark .values li, .on-dark .flow li, .on-dark .refs li { background: var(--eiche-2); }
+  .keyband .flow li { background: #fff; }
+  .values h3, .flow h3, .flow-row h3, .inventory h3, .refs h3 { font-size: 1.05rem; line-height: 1.1; margin-bottom: .3rem; hyphens: auto; }
+  .values p, .flow p, .flow-row p, .inventory p, .refs p, .refs .r-cat { font-size: .85rem; line-height: 1.4; }
+  .refs .r-cat { letter-spacing: .02em; }
+  .values li, .flow li, .inventory li, .refs li { min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
+  .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+}
 
 /* ---------------------------------------------------------------- Bewegung
    Nur bei prefers-reduced-motion: no-preference. Keine Dauerbewegung. */
