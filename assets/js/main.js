@@ -1,5 +1,5 @@
 /* ReEntOpti – schlanke Interaktionen ohne Abhängigkeiten:
-   mobiles Menü, dezente Einblendung, Vorher/Nachher-Regler, Bildergalerie. */
+   mobiles Menü, dezente Einblendung, Vorher/Nachher-Regler, Bildergalerie (ohne sichtbare Bildbeschreibungen). */
 (function () {
   'use strict';
   var $ = function (s, c) { return (c || document).querySelector(s); };
@@ -52,14 +52,13 @@
   var lb = $('#lightbox');
   var triggers = $$('[data-full]');
   if (lb && typeof lb.showModal === 'function' && triggers.length) {
-    var lbImg = $('.lb-stage img', lb), lbCap = $('.lb-cap', lb), lbCount = $('.lb-count', lb);
+    var lbImg = $('.lb-stage img', lb), lbCount = $('.lb-count', lb);
     var cur = 0, lastFocus = null;
     var show = function (i) {
       cur = (i + triggers.length) % triggers.length;
       var b = triggers[cur], im = $('img', b);
       lbImg.src = b.getAttribute('data-full');
       lbImg.alt = im ? im.alt : '';
-      lbCap.textContent = b.getAttribute('data-caption') || (im ? im.alt : '');
       lbCount.textContent = 'Bild ' + (cur + 1) + ' von ' + triggers.length;
     };
     triggers.forEach(function (b, i) {

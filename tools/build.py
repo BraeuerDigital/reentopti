@@ -75,10 +75,10 @@ def img(name, sizes="(max-width: 900px) 92vw, 45vw", alt=None, lazy=True, cls=""
 
 
 def print_fig(name, caption=None, sizes="(max-width: 900px) 92vw, 40vw", lazy=True, cls="", alt=None, ar=None):
-    cap = f"<figcaption>{caption}</figcaption>" if caption else ""
-    c = "print" + ("" if caption else " no-cap") + (f" {cls}" if cls else "") + (" cover" if ar else "")
+    """Foto mit Tiefe. Sichtbare Bildbeschreibungen gibt es bewusst nicht mehr (caption wird ignoriert), der Alt-Text bleibt."""
+    c = "photo" + (f" {cls}" if cls else "") + (" cover" if ar else "")
     st = f' style="--ar:{ar}"' if ar else ""
-    return f'<figure class="{c}"{st}>{img(name, sizes, alt=alt, lazy=lazy)}{cap}</figure>'
+    return f'<figure class="{c}"{st}>{img(name, sizes, alt=alt, lazy=lazy)}</figure>'
 
 
 def icon(name, cls=""):
@@ -190,7 +190,7 @@ def head(title, desc, path, graph, body_cls=""):
   <meta name="description" content="{desc}">
   <link rel="canonical" href="{canon}">
   <meta name="robots" content="{robots}">
-  <meta name="theme-color" content="#F5F0E6">
+  <meta name="theme-color" content="#EFECE4">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="ReEntOpti">
@@ -202,7 +202,6 @@ def head(title, desc, path, graph, body_cls=""):
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="ReEntOpti – Entrümpelung, Verwertung und Schnäppchenkaufhaus in Bad Saulgau">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
@@ -227,13 +226,13 @@ def header(active):
 {SPRITE}
   <div class="topbar" role="region" aria-label="Schnellzugang">
     <div class="wrap">
-      <span>Räumen, auflösen, verwerten: <a href="tel:{TEL}">{TEL_D}</a></span>
+      <span>Räumen, auflösen, verwerten – aus Bad Saulgau, regional und überregional</span>
       <span class="tb-kauf">Stöbern &amp; kaufen: <a href="schnaeppchenkaufhaus.html">Schnäppchenkaufhaus</a> – {BESUCH}</span>
     </div>
   </div>
   <header class="site-header" id="top">
     <div class="wrap bar">
-      <a class="brand" href="./"><img src="assets/img/logo.svg" width="330" height="214" alt="ReEntOpti – zur Startseite"></a>
+      <a class="brand" href="./"><img src="assets/img/logo.webp" width="1173" height="418" alt="ReEntOpti – Recycling, Entsorgung, Optimierung – zur Startseite"></a>
       <nav class="nav" aria-label="Hauptnavigation">
         <ul>
           <li><a href="leistungen.html"{a_cur}>Räumen &amp; Verwerten</a>
@@ -245,7 +244,6 @@ def header(active):
           <li><a href="kontakt.html"{cur("kontakt.html")}>Kontakt</a></li>
         </ul>
       </nav>
-      <a class="head-call" href="tel:{TEL}"><small>Jetzt anrufen</small><span>{TEL_D}</span></a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><i aria-hidden="true"></i><span class="menu-btn-label">Menü</span></button>
     </div>
   </header>
@@ -259,7 +257,7 @@ def header(active):
       <ul><li><a href="projekte.html">Projekte</a></li><li><a href="ueber-uns.html">Über uns</a></li><li><a href="kontakt.html">Kontakt</a></li></ul>
     </nav>
     <div class="mm-contact">
-      <a class="btn" href="tel:{TEL}">{icon("phone")}Anrufen: {TEL_D}</a>
+      <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
       <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}E-Mail schreiben</a>
     </div>
   </div>
@@ -268,18 +266,12 @@ def header(active):
 
 def footer(kauf=False):
     svc = "".join(f'<li><a href="{s["slug"]}.html">{s["nav"]}</a></li>' for s in SERVICES)
-    if kauf:
-        bar = (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Anrufen</a>'
-               f'<a class="btn btn-ochre" href="{KA}" rel="noopener">Angebote{EXT}<span class="sr-only"> auf Kleinanzeigen (externe Website)</span></a>')
-    else:
-        bar = (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Anrufen</a>'
-               f'<a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}E-Mail</a>')
     return f"""
-  <footer class="site-footer on-deep">
+  <footer class="site-footer on-dark">
     <div class="wrap">
       <div class="foot-grid">
         <div>
-          <img class="foot-logo" src="assets/img/logo-negativ.svg" width="330" height="214" loading="lazy" alt="ReEntOpti – Recycling, Entsorgung, Optimierung">
+          <img class="foot-logo" src="assets/img/logo-negativ.webp" width="1173" height="418" loading="lazy" alt="ReEntOpti – Recycling, Entsorgung, Optimierung">
           <p>Auflösungen, Verwertungen und besondere Fundstücke. Mit Standort in Bad Saulgau – regional und überregional nach Absprache im Einsatz.</p>
         </div>
         <div>
@@ -304,9 +296,9 @@ def footer(kauf=False):
         <div>
           <h2>Kontakt</h2>
           <ul>
-            <li>Telefon <a href="tel:{TEL}">{TEL_D}</a></li>
-            <li>Mobil <a href="tel:{MOB}">{MOB_D}</a></li>
-            <li><a href="mailto:{MAIL}">{MAIL}</a></li>
+            <li><a href="tel:{TEL}">Jetzt anrufen</a></li>
+            <li><a href="mailto:{MAIL}">E-Mail schreiben</a></li>
+            <li><a href="kontakt.html">Alle Kontaktwege</a></li>
             <li>ReEntOpti<br>{STREET}<br>{ZIP} {CITY}</li>
             <li><a href="{MAPS}" rel="noopener">Route planen (Google Maps)<span class="sr-only">, externe Website</span> ↗</a></li>
             <li>Termine nach Vereinbarung</li>
@@ -319,19 +311,18 @@ def footer(kauf=False):
       </div>
     </div>
   </footer>
-  <div class="actionbar" role="region" aria-label="Schnellkontakt">{bar}</div>
+  <a class="callfab" href="tel:{TEL}"><span class="ring">{icon("phone")}</span>Jetzt anrufen</a>
 """
 
 
 LIGHTBOX = f"""
   <dialog class="lightbox" id="lightbox" aria-label="Bildansicht">
-    <div class="lb-top"><span class="lb-count" aria-live="polite"></span><button class="lb-btn lb-close" type="button" aria-label="Großansicht schließen">{icon("close")}</button></div>
+    <div class="lb-top"><span class="lb-count sr-only" aria-live="polite"></span><button class="lb-btn lb-close" type="button" aria-label="Großansicht schließen">{icon("close")}</button></div>
     <div class="lb-stage">
       <button class="lb-btn lb-prev" type="button" aria-label="Vorheriges Bild">{icon("left")}</button>
       <img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
       <button class="lb-btn lb-next" type="button" aria-label="Nächstes Bild">{icon("right")}</button>
     </div>
-    <p class="lb-cap"></p>
   </dialog>
 """
 
@@ -368,13 +359,13 @@ def page_head(trail, kicker, h1, lead, image=None, caption=None, actions=None, e
 
 
 def a_actions(primary="Besichtigung vereinbaren"):
-    return (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen: {TEL_D}</a>'
+    return (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>'
             f'<a class="btn btn-line" href="kontakt.html">{primary}</a>')
 
 
-def faq_block(items, title, sub="Ihre Frage ist nicht dabei? Rufen Sie an – wir nehmen uns Zeit für Sie.", bg="bg-kraft", kauf=False):
+def faq_block(items, title, sub="Ihre Frage ist nicht dabei? Rufen Sie an – wir nehmen uns Zeit für Sie.", bg="bg-wall", kauf=False):
     det = "\n".join(f'<details><summary>{q}</summary><div class="ans"><p>{a}</p></div></details>' for q, a in items)
-    btn = "btn-ochre" if kauf else ""
+    btn = "btn-brick" if kauf else ""
     return f"""
     <section class="sec {bg} faq" aria-labelledby="faq-title">
       <div class="wrap split">
@@ -382,7 +373,7 @@ def faq_block(items, title, sub="Ihre Frage ist nicht dabei? Rufen Sie an – wi
           <p class="kicker">Häufige Fragen</p>
           <h2 id="faq-title">{title}</h2>
           <p class="muted">{sub}</p>
-          <a class="btn {btn}" href="tel:{TEL}">{icon("phone")}{TEL_D}</a>
+          <a class="btn {btn}" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
         </div>
         <div>
 {det}
@@ -393,15 +384,13 @@ def faq_block(items, title, sub="Ihre Frage ist nicht dabei? Rufen Sie an – wi
 
 
 def steps(items, cls=""):
-    return f'<ol class="steps {cls}">' + "".join(f"<li><h3>{t}</h3><p>{p}</p></li>" for t, p in items) + "</ol>"
+    return f'<ul class="flow {cls}">' + "".join(f"<li><h3>{t}</h3><p>{p}</p></li>" for t, p in items) + "</ul>"
 
 
-def ledger(items, numbered=True):
-    rows = []
-    for i, s in enumerate(items):
-        no = f'<span class="no" aria-hidden="true">{i + 1:02d}</span>' if numbered else '<span class="no" aria-hidden="true">–</span>'
-        rows.append(f'<li><a href="{s["slug"]}.html">{no}<span class="t">{s["title"]}</span><span class="d">{s["short"]}</span><span class="go" aria-hidden="true">{ARR}</span></a></li>')
-    return '<ul class="ledger">' + "".join(rows) + "</ul>"
+def ledger(items, numbered=False):
+    rows = [f'<li><a href="{s["slug"]}.html"><span class="t">{s["title"]}</span><span class="d">{s["short"]}</span><span class="go" aria-hidden="true">{ARR}</span></a></li>'
+            for s in items]
+    return '<ul class="svc-list">' + "".join(rows) + "</ul>"
 
 
 def related(exclude):
@@ -444,7 +433,6 @@ def compare(before, after, label, cap, sizes="(max-width: 900px) 92vw, 50vw"):
             <input type="range" min="0" max="100" value="50" aria-label="Vorher-Nachher-Vergleich {label}. Pfeiltasten verschieben die Trennlinie: links zeigt mehr Nachher, rechts mehr Vorher.">
             <span class="focus-ring" aria-hidden="true"></span>
           </div>
-          <figcaption>{cap}</figcaption>
         </figure>"""
 
 
@@ -454,17 +442,15 @@ HOF_CAP = ("<b>Gewerbehof:</b> vorher gelagerte Metallprofile und Leitern, nachh
 
 def cta_a(title="Sprechen wir über Ihr Vorhaben."):
     return f"""
-    <section class="cta-band on-deep" aria-labelledby="cta-title">
+    <section class="cta-band on-dark" aria-labelledby="cta-title">
       <div class="wrap cta-grid">
         <div>
           <p class="kicker">Persönlich beraten lassen</p>
           <h2 id="cta-title">{title}</h2>
-          <a class="bigtel" href="tel:{TEL}">{TEL_D}</a>
           <p class="lead">Ein kurzes Gespräch klärt meist schon das Wichtigste. Danach vereinbaren wir bei Bedarf einen Besichtigungstermin – unverbindlich.</p>
         </div>
         <div class="cta-side">
-          <a class="btn btn-paper" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
-          <a class="btn btn-line" href="tel:{MOB}">{icon("phone")}Mobil: {MOB_D}</a>
+          <a class="btn btn-light" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
           <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Anfrage per E-Mail senden</a>
           <p>{STREET} · {ZIP} {CITY} · regional und überregional nach Absprache</p>
         </div>
@@ -475,17 +461,16 @@ def cta_a(title="Sprechen wir über Ihr Vorhaben."):
 
 def cta_b():
     return f"""
-    <section class="cta-band cta-kauf" aria-labelledby="cta-title">
+    <section class="cta-band cta-kauf bg-brick bereich-kaufhaus" aria-labelledby="cta-title">
       <div class="wrap cta-grid">
         <div>
           <p class="kicker">Schnäppchenkaufhaus</p>
           <h2 id="cta-title">Etwas Bestimmtes gesucht? Fragen Sie einfach.</h2>
-          <a class="bigtel" href="tel:{TEL}">{TEL_D}</a>
           <p class="lead">Ob Maschine, Werkzeug oder Antiquität: Rufen Sie an, fragen Sie nach dem aktuellen Bestand und vereinbaren Sie Ihren Besuch.</p>
         </div>
         <div class="cta-side">
-          <span class="stamp" style="--stamp-bg:var(--ochre-pale)">{icon("cal")}{BESUCH}</span>
-          <a class="btn" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>
+          <span class="badge">{icon("cal")}{BESUCH}</span>
+          <a class="btn btn-brick" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>
           <a class="btn btn-line" href="{KA}" rel="noopener">Zum Kleinanzeigen-Profil {EXT}<span class="sr-only">(externe Website)</span></a>
           <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Per E-Mail nachfragen</a>
           <p>ReEntOpti · {STREET} · {ZIP} {CITY}</p>
@@ -532,19 +517,19 @@ def build_index():
                               "inLanguage": "de-DE", "publisher": {"@id": SITE + "#business"}}]
     faqs = [Q_EINSATZ, Q_BESICHT, Q_WERT,
             ("Kann ich das Schnäppchenkaufhaus spontan besuchen?",
-             f"Der Besuch des Schnäppchenkaufhauses ist derzeit ausschließlich nach Vereinbarung möglich. Rufen Sie uns an unter {TEL_D} – wir stimmen gerne einen Termin mit Ihnen ab."),
+             "Der Besuch des Schnäppchenkaufhauses ist derzeit ausschließlich nach Vereinbarung möglich. Rufen Sie uns einfach an – wir stimmen gerne einen Termin mit Ihnen ab."),
             ("Muss ich bei der Räumung anwesend sein?",
              "Nicht zwingend. Mit unserem Schlüssel-Service können Räumungen nach individueller Absprache, Beauftragung und Prüfung Ihrer Berechtigung auch ohne Ihre Anwesenheit erfolgen.")]
     graph.append(faq_ld(faqs))
     privat = [s for s in SERVICES if s["group"] == "privat"]
     body = f"""
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero bg-wall" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div>
           <h1 id="hero-title"><span class="h1-sub">Entrümpelung · Haushaltsauflösung · Nachlass · Bad Saulgau</span>Wir schaffen Platz – und bewahren, was Wert hat.</h1>
           <p class="lead">ReEntOpti räumt Wohnungen, Häuser und ganze Betriebe – mit Ruhe, Respekt und einem geübten Blick für Dinge, die noch einen Wert haben. Was sich verwerten lässt, kann die Kosten Ihrer Auflösung senken.</p>
           <div class="actions">
-            <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen: {TEL_D}</a>
+            <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
             <a class="btn btn-line" href="kontakt.html">Besichtigung vereinbaren</a>
           </div>
           <ul class="hero-notes">
@@ -553,23 +538,22 @@ def build_index():
             <li>{icon("check")}Regional und überregional</li>
           </ul>
         </div>
-        <div class="collage">
-          {print_fig("bibliothek", "Wohnraum vor der Auflösung", "(max-width: 900px) 56vw, 30vw", lazy=False, cls="c1")}
-          {print_fig("sammlung", "Sammlerstücke", "(max-width: 900px) 44vw, 20vw", lazy=False, cls="c2")}
-          {print_fig("werkstatt-hubwagen", "Maschinen &amp; Gerätschaften", "(max-width: 900px) 44vw, 18vw", lazy=False, cls="c3")}
+        <div class="stage">
+          {print_fig("bibliothek", None, "(max-width: 900px) 80vw, 38vw", lazy=False, cls="s1")}
+          {print_fig("sammlung", None, "(max-width: 900px) 46vw, 22vw", lazy=False, cls="s2")}
         </div>
       </div>
     </section>
 
-    <section class="sec-tight" aria-labelledby="weg-title" style="padding-top:0">
+    <section class="sec-tight bg-concrete" aria-labelledby="weg-title" style="padding-top:clamp(1rem,3vw,2rem)">
       <div class="wrap">
         <h2 class="sr-only" id="weg-title">Wie können wir Ihnen helfen?</h2>
-        <div class="signpost">
-          <div class="sign sign-a">
+        <div class="paths">
+          <div class="path path-a">
             <p class="kicker">Räumen &amp; Verwerten</p>
             <h2>Sie möchten räumen, auflösen oder verwerten lassen?</h2>
             <p class="who">Für Privatpersonen, Angehörige und Erben, Immobilieneigentümer sowie Unternehmen aus Handel, Handwerk und Industrie.</p>
-            <ul class="sign-links">
+            <ul class="path-links">
               <li><a href="entruempelungen.html">Entrümpelung {ARR}</a></li>
               <li><a href="haushaltsaufloesungen.html">Haushaltsauflösung {ARR}</a></li>
               <li><a href="nachlassverwertungen.html">Nachlassverwertung {ARR}</a></li>
@@ -577,14 +561,14 @@ def build_index():
               <li><a href="antiquitaeten-ankauf.html">Antiquitäten verkaufen {ARR}</a></li>
               <li><a href="schluessel-service.html">Schlüssel-Service {ARR}</a></li>
             </ul>
-            <a class="btn btn-paper" href="tel:{TEL}">{icon("phone")}Persönlich beraten lassen</a>
+            <a class="btn btn-light" href="tel:{TEL}">{icon("phone")}Persönlich beraten lassen</a>
           </div>
-          <div class="sign sign-b">
+          <div class="path path-b">
             <p class="kicker">Stöbern &amp; Kaufen</p>
             <h2>Sie suchen Werkzeug, Maschinen oder besondere Fundstücke?</h2>
             <p class="who">Für Sammler, Handwerker, Gewerbetreibende, Wiederverkäufer und alle, die gern stöbern.</p>
-            <span class="stamp">{icon("cal")}{BESUCH}</span>
-            <ul class="sign-links">
+            <span class="badge">{icon("cal")}{BESUCH}</span>
+            <ul class="path-links">
               <li><a href="schnaeppchenkaufhaus.html">Das Schnäppchenkaufhaus entdecken {ARR}</a></li>
               <li><a href="{KA}" rel="noopener">Aktuelle Angebote auf Kleinanzeigen<span class="sr-only"> (externe Website)</span> {EXT}</a></li>
             </ul>
@@ -611,7 +595,7 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec bg-kraft" aria-labelledby="wert-title">
+    <section class="sec bg-wall" aria-labelledby="wert-title">
       <div class="wrap split center">
         <div>
           <p class="kicker">Wertverrechnung</p>
@@ -633,7 +617,7 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec" aria-labelledby="vertrauen-title">
+    <section class="sec on-dark" aria-labelledby="vertrauen-title">
       <div class="wrap">
         <div class="sec-head">
           <p class="kicker">Worauf Sie sich verlassen können</p>
@@ -649,7 +633,7 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec bg-kraft" aria-labelledby="projekte-title">
+    <section class="sec" aria-labelledby="projekte-title">
       <div class="wrap split center">
         {compare("hof-metall", "hof-tor", "Gewerbehof", HOF_CAP, "(max-width: 900px) 92vw, 40vw")}
         <div>
@@ -666,14 +650,14 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec on-deep" aria-labelledby="key-title">
+    <section class="sec on-dark" aria-labelledby="key-title">
       <div class="wrap split">
         <div>
           <svg class="key-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#i-key"/></svg>
           <p class="kicker">Schlüssel-Service</p>
           <h2 id="key-title">Sie können nicht vor Ort sein? Wir übernehmen das.</h2>
           <p class="lead">Für Angehörige und Erben, die weit entfernt wohnen, für Eigentümer mit wenig Zeit – oder wenn der Abschied schwerfällt.</p>
-          <a class="btn btn-paper" href="schluessel-service.html">Mehr zum Schlüssel-Service {ARR}</a>
+          <a class="btn btn-light" href="schluessel-service.html">Mehr zum Schlüssel-Service {ARR}</a>
         </div>
         <div>
           {steps([("Absprache", "Wir klären Umfang, Wünsche und Ihre Berechtigung für das Objekt."),
@@ -684,15 +668,15 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec bg-ochre bereich-kaufhaus" aria-labelledby="kaufhaus-title">
+    <section class="sec bg-brick bereich-kaufhaus" aria-labelledby="kaufhaus-title">
       <div class="wrap split center">
         <div>
           <p class="kicker">Schnäppchenkaufhaus Bad Saulgau</p>
           <h2 id="kaufhaus-title">Stöbern zwischen Werkbank und Antiquität.</h2>
           <p class="lead">Was aus Verwertungen stammt, bekommt bei uns eine zweite Chance: Maschinen, Werkzeuge und Materialien in Industrie- und Handwerksqualität, dazu Antiquitäten und hochwertiger Trödel – auf mehr als 1.250 m² und mit ständig wechselndem Sortiment.</p>
-          <span class="stamp">{icon("cal")}{BESUCH}</span>
+          <span class="badge">{icon("cal")}{BESUCH}</span>
           <div class="actions">
-            <a class="btn btn-ochre" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
+            <a class="btn btn-brick" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
             <a class="btn btn-line" href="{KA}" rel="noopener">Aktuelle Angebote entdecken {EXT}<span class="sr-only">(Kleinanzeigen, externe Website)</span></a>
           </div>
         </div>
@@ -725,9 +709,9 @@ def build_leistungen():
       <div class="wrap split wide-left">
         <div>
           <h2 class="sr-only" id="liste-title">Leistungen nach Zielgruppe</h2>
-          <div class="ledger-group"><h3>Für Privatpersonen, Angehörige und Erben</h3>{ledger(privat)}</div>
-          <div class="ledger-group"><h3>Für Unternehmen, Handwerk und Gewerbe</h3>{ledger(gew)}</div>
-          <div class="ledger-group"><h3>Unser Grundsatz bei jedem Auftrag</h3>{ledger([SVC["wertverrechnung"]], numbered=False)}</div>
+          <div class="svc-group"><h3>Für Privatpersonen, Angehörige und Erben</h3>{ledger(privat)}</div>
+          <div class="svc-group"><h3>Für Unternehmen, Handwerk und Gewerbe</h3>{ledger(gew)}</div>
+          <div class="svc-group"><h3>Unser Grundsatz bei jedem Auftrag</h3>{ledger([SVC["wertverrechnung"]], numbered=False)}</div>
         </div>
         <div class="sticky">
           {print_fig("autowerkstatt", "Werkstattausstattung vor der Verwertung", "(max-width: 900px) 92vw, 30vw")}
@@ -735,7 +719,7 @@ def build_leistungen():
       </div>
     </section>
 
-    <section class="sec bg-kraft" id="sonderaufgaben" aria-labelledby="sonder-title">
+    <section class="sec bg-wall" id="sonderaufgaben" aria-labelledby="sonder-title">
       <div class="wrap split center">
         <div>
           <p class="kicker">Sonderaufgaben</p>
@@ -750,10 +734,10 @@ def build_leistungen():
 """
     body += reach_block()
     body += f"""
-    <section class="sec-tight bg-ochre bereich-kaufhaus" aria-labelledby="kauf-hint">
+    <section class="sec-tight bg-brick bereich-kaufhaus" aria-labelledby="kauf-hint">
       <div class="wrap split center">
         <h2 id="kauf-hint" style="margin:0">Sie möchten nicht räumen lassen, sondern einkaufen?</h2>
-        <div><p class="lead">Dann sind Sie in unserem Schnäppchenkaufhaus richtig – {BESUCH}.</p><a class="btn btn-ochre" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
+        <div><p class="lead">Dann sind Sie in unserem Schnäppchenkaufhaus richtig – {BESUCH}.</p><a class="btn btn-brick" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
       </div>
     </section>
 """
@@ -777,7 +761,7 @@ def service_page(slug, title_tag, desc, h1, lead, body, faqs, image, caption, ki
     html += body
     if proc:
         html += f"""
-    <section class="sec bg-kraft" aria-labelledby="ablauf-title">
+    <section class="sec bg-wall" aria-labelledby="ablauf-title">
       <div class="wrap">
         <div class="sec-head"><p class="kicker">Ablauf</p><h2 id="ablauf-title">{proc_title}</h2></div>
         {steps(proc)}
@@ -787,7 +771,7 @@ def service_page(slug, title_tag, desc, h1, lead, body, faqs, image, caption, ki
     if reach:
         html += reach_block(compact=True)
     if faqs:
-        html += faq_block(faqs, f"Fragen zu: {s['nav']}", bg="bg-kraft" if not reach else "bg-kraft")
+        html += faq_block(faqs, f"Fragen zu: {s['nav']}", bg="bg-wall" if not reach else "bg-wall")
     html += related(slug)
     html += cta_a()
     page(slug + ".html", title_tag, desc, graph, html)
@@ -972,10 +956,10 @@ def build_services():
       </div>
     </section>
 
-    <section class="sec-tight bg-ochre bereich-kaufhaus" aria-labelledby="kauf-hint">
+    <section class="sec-tight bg-brick bereich-kaufhaus" aria-labelledby="kauf-hint">
       <div class="wrap split center">
         <div><p class="kicker">Gut zu wissen</p><h2 id="kauf-hint" style="margin:0">Sie möchten Antiquitäten <em>kaufen</em>, nicht verkaufen?</h2></div>
-        <div><p class="lead">Antiquitäten und Sammlerstücke aus unseren Verwertungen finden Sie in unserem Schnäppchenkaufhaus – {BESUCH}.</p><a class="btn btn-ochre" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
+        <div><p class="lead">Antiquitäten und Sammlerstücke aus unseren Verwertungen finden Sie in unserem Schnäppchenkaufhaus – {BESUCH}.</p><a class="btn btn-brick" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
       </div>
     </section>
 """
@@ -987,7 +971,7 @@ def build_services():
              "Zum Beispiel Altgold und Zahngold, Gold- und Silbermünzen, Blechspielzeug, Puppen, Möbel, Bilder und Ölgemälde, Porzellan, Orden, Uniformen, Postkarten, sakrale Gegenstände und komplette Sammlungen."),
             ("Wie wird bezahlt?", "In bar – nach einer sachlichen Bewertung und wenn wir uns über den Preis einig sind."),
             ("Kommen Sie auch zu mir nach Hause?", "Ja, auf Wunsch. Alternativ besuchen Sie uns nach Terminvereinbarung in der Moosheimer Straße 11 in Bad Saulgau."),
-            ("Verkaufen Sie auch Antiquitäten?", f"Ja – in unserem Schnäppchenkaufhaus. Der Besuch ist derzeit nur nach Vereinbarung möglich: {TEL_D}.")]
+            ("Verkaufen Sie auch Antiquitäten?", "Ja – in unserem Schnäppchenkaufhaus. Der Besuch ist derzeit nur nach Vereinbarung möglich.")]
     service_page("antiquitaeten-ankauf", "Antiquitäten-Ankauf Bad Saulgau – Sammlungen, Münzen, Möbel | ReEntOpti",
                  "Sie möchten Antiquitäten, Münzen, Altgold oder Sammlungen verkaufen? ReEntOpti bewertet sachlich und kauft gegen Barzahlung an – in Bad Saulgau oder bei Ihnen vor Ort.",
                  "Antiquitäten-Ankauf: Sie verkaufen, wir bewerten fair",
@@ -1110,21 +1094,21 @@ def build_kaufhaus():
     slug = "schnaeppchenkaufhaus"
     trail = [("./", "Start"), (slug + ".html", "Schnäppchenkaufhaus")]
     faqs = [("Wann hat das Schnäppchenkaufhaus geöffnet?",
-             f"Der Besuch ist derzeit ausschließlich nach Vereinbarung möglich. Rufen Sie uns an unter {TEL_D} oder schreiben Sie an {MAIL} – wir stimmen einen Termin mit Ihnen ab."),
+             f"Der Besuch ist derzeit ausschließlich nach Vereinbarung möglich. Rufen Sie uns an oder schreiben Sie an {MAIL} – wir stimmen einen Termin mit Ihnen ab."),
             ("Was gibt es im Schnäppchenkaufhaus?",
              "Ein wechselndes Sortiment aus Verwertungen: Maschinen, Materialien, Werkzeuge und Gerätschaften in Industrie- und Handwerksqualität sowie Antiquitäten und hochwertiger Trödel aus Nachlässen und Haushaltsauflösungen."),
             ("Kann ich vorab fragen, ob etwas vorrätig ist?",
-             f"Ja, gerne. Fragen Sie telefonisch unter {TEL_D} oder per E-Mail nach dem aktuellen Bestand."),
+             "Ja, gerne. Fragen Sie telefonisch oder per E-Mail nach dem aktuellen Bestand."),
             ("Wo finde ich aktuelle Angebote online?",
              "Einen Teil unseres Sortiments bieten wir auf unserem Kleinanzeigen-Profil an. Das Angebot wechselt laufend."),
             ("Wo ist das Schnäppchenkaufhaus?", f"ReEntOpti, {STREET}, {ZIP} {CITY}.")]
     graph = [dict(BUSINESS), crumbs_ld(trail), faq_ld(faqs)]
-    actions = (f'<a class="btn btn-ochre" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>'
+    actions = (f'<a class="btn btn-brick" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>'
                f'<a class="btn btn-line" href="{KA}" rel="noopener">Aktuelle Angebote entdecken {EXT}<span class="sr-only">(Kleinanzeigen, externe Website)</span></a>')
     body = page_head(trail, "Stöbern &amp; Kaufen", "Schnäppchenkaufhaus Bad Saulgau",
                      "Maschinen, Werkzeuge und Materialien in Industrie- und Handwerksqualität, dazu Antiquitäten und hochwertiger Trödel: Auf mehr als 1.250 m² Verkaufsfläche wechselt unser Sortiment ständig – zu moderaten Preisen.",
                      image="werkstatt-hubwagen", caption="Maschinen, Geräte und ein antiker Schrank",
-                     actions=actions, extra=f'<span class="stamp" style="margin-top:.5rem">{icon("cal")}{BESUCH}</span>')
+                     actions=actions, extra=f'<span class="badge">{icon("cal")}{BESUCH}</span>')
     body += f"""
     <section class="sec" aria-labelledby="sortiment-title">
       <div class="wrap">
@@ -1143,16 +1127,16 @@ def build_kaufhaus():
       </div>
     </section>
 
-    <section class="sec bg-ochre" aria-labelledby="besuch-title">
+    <section class="sec bg-brick" aria-labelledby="besuch-title">
       <div class="wrap split">
         <div>
-          <span class="stamp">{icon("cal")}{BESUCH}</span>
+          <span class="badge">{icon("cal")}{BESUCH}</span>
           <h2 id="besuch-title" style="margin-top:1.5rem">So vereinbaren Sie Ihren Besuch</h2>
           <p class="lead">Das Schnäppchenkaufhaus ist derzeit ausschließlich nach Vereinbarung geöffnet. So nehmen wir uns Zeit für Sie – und können vorab sagen, ob das Gesuchte da ist.</p>
           <p>ReEntOpti · {STREET} · {ZIP} {CITY}<br><a class="textlink" href="{MAPS}" rel="noopener">Route planen (Google Maps) {EXT}<span class="sr-only">, externe Website</span></a></p>
         </div>
         <div>
-          {steps([("Anrufen oder schreiben", f'Telefon <a href="tel:{TEL}">{TEL_D}</a>, mobil <a href="tel:{MOB}">{MOB_D}</a> oder <a href="mailto:{MAIL}">{MAIL}</a>.'),
+          {steps([("Anrufen oder schreiben", f'<a href="tel:{TEL}">Rufen Sie uns an</a> oder schreiben Sie an <a href="mailto:{MAIL}">{MAIL}</a>.'),
                   ("Termin abstimmen", "Wir finden gemeinsam einen passenden Zeitpunkt."),
                   ("Vor Ort stöbern", "Sie sehen sich in Ruhe um – und fragen gerne nach.")])}
         </div>
@@ -1165,7 +1149,7 @@ def build_kaufhaus():
           <p class="kicker">Online stöbern</p>
           <h2 id="online-title">Aktuelle Angebote auf Kleinanzeigen</h2>
           <p class="lead">Nicht jeder Käufer wohnt um die Ecke. Einen Teil unseres Sortiments bieten wir deshalb auch online an – vor allem Maschinen, Ersatzteile, Werkzeuge und Betriebsausstattung.</p>
-          <a class="btn btn-ochre" href="{KA}" rel="noopener">Zum Kleinanzeigen-Profil {EXT}<span class="sr-only">(externe Website)</span></a>
+          <a class="btn btn-brick" href="{KA}" rel="noopener">Zum Kleinanzeigen-Profil {EXT}<span class="sr-only">(externe Website)</span></a>
         </div>
         <div class="contact-card">
           <h3>Unser Profil auf Kleinanzeigen</h3>
@@ -1178,7 +1162,7 @@ def build_kaufhaus():
       </div>
     </section>
 
-    <section class="sec-tight bg-kraft" aria-labelledby="ankauf-hint">
+    <section class="sec-tight bg-wall" aria-labelledby="ankauf-hint">
       <div class="wrap split center">
         <h2 id="ankauf-hint" style="margin:0">Sie möchten Antiquitäten verkaufen statt kaufen?</h2>
         <div><p class="lead">Dann ist unser Antiquitäten-Ankauf der richtige Ansprechpartner.</p><a class="textlink" href="antiquitaeten-ankauf.html">Zum Antiquitäten-Ankauf {ARR}</a></div>
@@ -1210,9 +1194,9 @@ def build_projekte():
     groups = []
     for gname, items in GALLERY:
         lis = "".join(
-            f'<li><figure class="print"><button type="button" data-full="assets/img/{n}-lg.webp" data-caption="{strip(c)}">'
-            f'{img(n, "(max-width: 600px) 92vw, (max-width: 1000px) 46vw, 24vw")}<span class="sr-only"> – Großansicht öffnen</span></button>'
-            f'<figcaption>{c}</figcaption></figure></li>' for n, c in items)
+            f'<li><button type="button" data-full="assets/img/{n}-lg.webp">'
+            f'{img(n, "(max-width: 600px) 92vw, (max-width: 1000px) 46vw, 24vw")}<span class="sr-only"> – Großansicht öffnen</span></button></li>'
+            for n, c in items)
         gid = re.sub(r"[^a-z]", "", strip(gname).lower())[:12]
         groups.append(f'<div class="gallery-group"><h3 id="g-{gid}">{gname}</h3><ul class="gallery" aria-labelledby="g-{gid}">{lis}</ul></div>')
     body = page_head(trail, "Projekte", "Einblicke in unsere Arbeit",
@@ -1230,7 +1214,7 @@ def build_projekte():
       </div>
     </section>
 
-    <section class="sec bg-kraft" aria-labelledby="ref-title">
+    <section class="sec bg-wall" aria-labelledby="ref-title">
       <div class="wrap">
         <div class="sec-head"><p class="kicker">Referenzen</p><h2 id="ref-title">Ausgewählte Aufträge</h2></div>
         <ul class="refs">
@@ -1243,7 +1227,7 @@ def build_projekte():
 
     <section class="sec" aria-labelledby="gal-title">
       <div class="wrap">
-        <div class="sec-head"><p class="kicker">Galerie</p><h2 id="gal-title">Eindrücke aus unseren Einsätzen</h2><p class="muted">Ein Klick auf ein Bild öffnet die Großansicht. Mit den Pfeiltasten blättern Sie weiter, mit Escape schließen Sie sie.</p></div>
+        <div class="sec-head"><p class="kicker">Galerie</p><h2 id="gal-title">Eindrücke aus unseren Einsätzen</h2><p class="muted">Ein Klick auf ein Bild öffnet die Großansicht.</p></div>
         {''.join(groups)}
       </div>
     </section>
@@ -1265,7 +1249,7 @@ def build_ueber():
     <section class="sec" aria-labelledby="name-title">
       <div class="wrap split">
         <div>
-          <img src="assets/img/logo.svg" width="330" height="214" alt="" style="width:min(20rem,80%);margin-bottom:2rem" loading="lazy">
+          <img src="assets/img/logo.webp" width="1173" height="418" alt="" style="width:min(22rem,85%);margin-bottom:2.5rem" loading="lazy">
           <p class="kicker">Der Name ist Programm</p>
           <h2 id="name-title">Recycling. Entsorgung. Optimierung.</h2>
           <p class="lead">ReEntOpti steht für einen Ansatz, bei dem möglichst wenig verloren geht.</p>
@@ -1278,7 +1262,7 @@ def build_ueber():
       </div>
     </section>
 
-    <section class="sec bg-kraft" aria-labelledby="werte-title">
+    <section class="sec bg-wall" aria-labelledby="werte-title">
       <div class="wrap">
         <div class="sec-head">
           <p class="kicker">Unsere Haltung</p>
@@ -1312,7 +1296,7 @@ def build_ueber():
       </div>
     </section>
 """
-    body += reach_block(bg="bg-kraft")
+    body += reach_block(bg="bg-wall")
     body += cta_a()
     page("ueber-uns.html", "Über ReEntOpti – Inhaber Andreas Jaschinski, Bad Saulgau",
          "ReEntOpti aus Bad Saulgau: seit vielen Jahren Auflösungen, Verwertungen und besondere Fundstücke. Inhaber Andreas Jaschinski. Diskret, respektvoll und fair.",
@@ -1324,7 +1308,7 @@ def build_kontakt():
     trail = [("./", "Start"), ("kontakt.html", "Kontakt")]
     faqs = [Q_BESICHT, Q_EINSATZ,
             ("Wie vereinbare ich einen Termin?",
-             f"Am einfachsten telefonisch unter {TEL_D} oder mobil unter {MOB_D}. Alternativ schreiben Sie uns eine E-Mail an {MAIL}."),
+             f"Am einfachsten telefonisch – die Nummern finden Sie oben auf dieser Seite. Alternativ schreiben Sie uns eine E-Mail an {MAIL}."),
             ("Kann ich ohne Termin vorbeikommen?",
              "Besichtigungen, Beratungen und Besuche im Schnäppchenkaufhaus finden nach Vereinbarung statt. Bitte melden Sie sich vorher kurz bei uns."),
             ("Was sollte ich beim ersten Anruf bereithalten?",
@@ -1371,7 +1355,7 @@ def build_kontakt():
       </div>
     </section>
 """
-    body += reach_block(bg="bg-kraft")
+    body += reach_block(bg="bg-wall")
     body += faq_block(faqs, "Gut zu wissen", bg="")
     page("kontakt.html", "Kontakt &amp; Anfahrt | ReEntOpti Bad Saulgau",
          f"Kontakt zu ReEntOpti in Bad Saulgau: Telefon {TEL_D}, Mobil {MOB_D}, E-Mail {MAIL}. Termine für Besichtigung, Ankauf und Kaufhaus-Besuch nach Vereinbarung.",
@@ -1423,26 +1407,26 @@ def build_datenschutz():
         <h1 id="page-title">Datenschutz&shy;erklärung</h1>
         <p class="muted">Stand: {stand}</p>
         <!-- Offene Punkte sind als HTML-Kommentare mit "BESTÄTIGEN" markiert. Vor dem Livegang klären. -->
-        <nav aria-label="Inhalt der Datenschutzerklärung"><ol class="toc">
+        <nav aria-label="Inhalt der Datenschutzerklärung"><ul class="toc">
           <li><a href="#verantwortlicher">Verantwortlicher</a></li><li><a href="#ueberblick">Überblick</a></li>
           <li><a href="#hosting">Aufruf der Website und Hosting</a></li><li><a href="#cookies">Cookies, Speicher, Schriftarten</a></li>
           <li><a href="#kontakt">Kontaktaufnahme</a></li><li><a href="#links">Externe Links</a></li>
           <li><a href="#auftraege">Aufträge, Ankauf und Verkauf</a></li><li><a href="#speicherdauer">Speicherdauer</a></li>
           <li><a href="#rechte">Ihre Rechte</a></li><li><a href="#aktualitaet">Aktualität</a></li>
-        </ol></nav>
+        </ul></nav>
 
-        <h2 id="verantwortlicher">1. Wer für die Datenverarbeitung verantwortlich ist</h2>
+        <h2 id="verantwortlicher">Wer für die Datenverarbeitung verantwortlich ist</h2>
         <p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:</p>
         <address>ReEntOpti<br>Inhaber: {OWNER}<br>{STREET}<br>{ZIP} {CITY}<br>Deutschland<br>
           Telefon: <a href="tel:{TEL}">{TEL_D}</a><br>Telefax: {FAX_D}<br>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></address>
         <p>Personenbezogene Daten sind alle Informationen, die sich auf eine identifizierte oder identifizierbare Person beziehen – etwa Name, Anschrift, E-Mail-Adresse, Telefonnummer oder IP-Adresse.</p>
 
-        <h2 id="ueberblick">2. Überblick</h2>
+        <h2 id="ueberblick">Überblick</h2>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Tabelle: Verarbeitungen im Überblick"><table>
           <caption class="sr-only">Verarbeitungen im Überblick</caption>
           <thead><tr><th scope="col">Verarbeitung</th><th scope="col">Daten</th><th scope="col">Rechtsgrundlage</th><th scope="col">Empfänger</th></tr></thead>
           <tbody>
-            <tr><td>Aufruf der Website (Hosting)</td><td>IP-Adresse, Zeitpunkt, aufgerufene Datei, Statuscode, Datenmenge, Referrer, Browser- und Systemangaben</td><td>Art. 6 Abs. 1 lit. f DSGVO</td><td>Hosting-Anbieter (Abschnitt 3)</td></tr>
+            <tr><td>Aufruf der Website (Hosting)</td><td>IP-Adresse, Zeitpunkt, aufgerufene Datei, Statuscode, Datenmenge, Referrer, Browser- und Systemangaben</td><td>Art. 6 Abs. 1 lit. f DSGVO</td><td>Hosting-Anbieter (siehe „Aufruf der Website und Hosting“)</td></tr>
             <tr><td>Kontakt per Telefon, Fax oder E-Mail</td><td>Kontaktdaten, Angaben zum Objekt, Inhalt Ihrer Anfrage</td><td>Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO</td><td>E-Mail-Anbieter (WEB.DE)</td></tr>
             <tr><td>Externe Links (Kleinanzeigen, Google Maps)</td><td>erst nach Ihrem Klick, beim jeweiligen Anbieter</td><td>–</td><td>keine Übermittlung durch uns</td></tr>
             <tr><td>Aufträge, Ankauf und Verkauf</td><td>Stamm-, Objekt-, Vertrags-, Kommunikations-, Rechnungs- und Zahlungsdaten</td><td>Art. 6 Abs. 1 lit. b, c und f DSGVO</td><td>Bank; Behörden, soweit gesetzlich verpflichtend</td></tr>
@@ -1450,53 +1434,53 @@ def build_datenschutz():
         </table></div>
         <p>Diese Website enthält kein Kontaktformular. Analyse-, Tracking- und Werbedienste setzen wir nicht ein.</p>
 
-        <h2 id="hosting">3. Aufruf der Website und Hosting</h2>
+        <h2 id="hosting">Aufruf der Website und Hosting</h2>
         <p>Wenn Sie diese Website aufrufen, überträgt Ihr Browser technisch notwendig Daten an den Server, der die Seite ausliefert: IP-Adresse, Datum und Uhrzeit, angeforderte Datei, HTTP-Statuscode, übertragene Datenmenge, zuvor besuchte Seite (Referrer) sowie Angaben zu Browser und Betriebssystem.</p>
         <!-- BESTÄTIGEN (Livegang): Die Entwicklungsversion läuft auf GitHub Pages. Für die Produktionswebsite unter reentopti.de muss der
              TATSÄCHLICHE Hosting-Anbieter eingetragen werden (nicht ungeprüft "State"; Domainverwaltung ≠ Webhosting). -->
         <p>Diese Website wird derzeit über den Dienst GitHub Pages bereitgestellt. Anbieter ist GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA. GitHub verarbeitet die oben genannten Daten, um die Seite auszuliefern und den Dienst sicher zu betreiben. Wir selbst speichern keine Server-Logfiles. GitHub verarbeitet Daten auch in den USA; nach eigenen Angaben nimmt GitHub am EU-U.S. Data Privacy Framework teil. Wie lange GitHub Zugriffsdaten speichert, bestimmt GitHub selbst. Weitere Informationen: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
         <p>Zweck ist die sichere und zuverlässige Bereitstellung der Website; Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Die Verbindung ist per TLS (https) verschlüsselt.</p>
 
-        <h2 id="cookies">4. Cookies, lokale Speicherung und Schriftarten</h2>
+        <h2 id="cookies">Cookies, lokale Speicherung und Schriftarten</h2>
         <p>Diese Website setzt keine Cookies und legt keine Daten im Local Storage oder Session Storage Ihres Browsers ab. Schriftarten, Skripte und Bilder werden ausschließlich vom eigenen Hosting geladen, nicht von externen Anbietern wie Google Fonts. Karten, Videos oder Inhalte anderer Websites sind nicht eingebunden. Da keine Informationen auf Ihrem Endgerät gespeichert oder ausgelesen werden, ist nach § 25 TDDDG keine Einwilligung erforderlich; ein Cookie-Banner ist daher nicht nötig.</p>
 
-        <h2 id="kontakt">5. Kontaktaufnahme per Telefon, Fax oder E-Mail</h2>
+        <h2 id="kontakt">Kontaktaufnahme per Telefon, Fax oder E-Mail</h2>
         <p>Wenn Sie uns anrufen, ein Fax senden oder eine E-Mail schreiben, verarbeiten wir Ihre Kontaktdaten (z. B. Name, Telefonnummer, E-Mail-Adresse), gegebenenfalls Angaben zum Objekt und den Inhalt Ihrer Anfrage, um Ihr Anliegen zu bearbeiten. Die Telefon- und E-Mail-Links auf dieser Website öffnen lediglich die Telefon-App bzw. das E-Mail-Programm Ihres Geräts; über die Website selbst werden dabei keine Daten an uns übertragen.</p>
         <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn Ihre Anfrage auf einen Vertrag zielt oder einen bestehenden Vertrag betrifft, andernfalls Art. 6 Abs. 1 lit. f DSGVO (unser Interesse, Anfragen sachgerecht zu beantworten).</p>
         <!-- BESTÄTIGEN: Wird das Postfach reentopti@web.de weiterhin genutzt? -->
         <p>Empfänger Ihrer E-Mails ist der Anbieter unseres E-Mail-Postfachs: WEB.DE, ein Dienst der 1&amp;1 Mail &amp; Media GmbH, Brauerstraße 48, 76135 Karlsruhe. E-Mails werden auf dem Transportweg nicht durchgehend Ende-zu-Ende verschlüsselt; vertrauliche Inhalte sollten Sie daher nicht ungeschützt per E-Mail senden.</p>
 
-        <h2 id="links">6. Externe Links</h2>
+        <h2 id="links">Externe Links</h2>
         <p>Unsere Website verlinkt auf Angebote anderer Anbieter. Diese Inhalte sind nicht eingebunden: Erst wenn Sie einen Link anklicken, verlassen Sie unsere Website, und der jeweilige Anbieter erhält die beim Aufruf üblichen Daten. Dafür ist der jeweilige Anbieter verantwortlich.</p>
         <ul>
-          <li><b>Kleinanzeigen:</b> Links zu unserem Profil auf kleinanzeigen.de, betrieben von der kleinanzeigen.de GmbH, Dernburgstraße 50, 14057 Berlin. Es gilt die <a href="https://themen.kleinanzeigen.de/datenschutzerklaerung/" rel="noopener">Datenschutzerklärung von Kleinanzeigen</a>. Wenn Sie uns dort kontaktieren oder etwas kaufen, erhalten wir die Daten, die Sie uns über die Plattform mitteilen, und verarbeiten sie wie in Abschnitt 5 und 7 beschrieben.</li>
+          <li><b>Kleinanzeigen:</b> Links zu unserem Profil auf kleinanzeigen.de, betrieben von der kleinanzeigen.de GmbH, Dernburgstraße 50, 14057 Berlin. Es gilt die <a href="https://themen.kleinanzeigen.de/datenschutzerklaerung/" rel="noopener">Datenschutzerklärung von Kleinanzeigen</a>. Wenn Sie uns dort kontaktieren oder etwas kaufen, erhalten wir die Daten, die Sie uns über die Plattform mitteilen, und verarbeiten sie wie unter „Kontaktaufnahme“ und „Aufträge, Ankauf und Verkauf“ beschrieben.</li>
           <li><b>Anfahrt:</b> Links „Route planen“ zu Google Maps, betrieben von der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Es gilt die <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung von Google</a>.</li>
         </ul>
 
-        <h2 id="auftraege">7. Aufträge, Ankauf und Verkauf</h2>
+        <h2 id="auftraege">Aufträge, Ankauf und Verkauf</h2>
         <p>Kommt es zu einem Auftrag – etwa einer Entrümpelung, Haushaltsauflösung, Nachlassverwertung oder Betriebsauflösung –, zu einem Ankauf oder einem Verkauf, verarbeiten wir die dafür erforderlichen Daten: Name und gegebenenfalls Firma, Anschrift, Kontaktdaten, Angaben zum Objekt (Anschrift, Umfang, Zugang, etwa bei einer Schlüsselübergabe, sowie Nachweise Ihrer Berechtigung), Vertragsdaten, Angaben zu angekauften oder verrechneten Gegenständen sowie Rechnungs- und Zahlungsdaten.</p>
         <p>Beim Ankauf von Wertgegenständen erheben wir außerdem die Angaben, zu deren Erhebung wir gesetzlich verpflichtet sind.</p>
         <!-- BESTÄTIGEN: Werden beim Ankauf (z. B. Altgold, Münzen gegen Barzahlung) Ausweisdaten erfasst (GwG-Schwellenwerte, Ankaufsbuch)?
              Werden bei Besichtigungen Fotos gemacht? Wie werden bei Räumungen gefundene persönliche Unterlagen behandelt? Falls ja, hier ergänzen. -->
         <p>Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b DSGVO (Vertrag und vorvertragliche Maßnahmen), Art. 6 Abs. 1 lit. c DSGVO (gesetzliche Pflichten, insbesondere Buchführungs- und Aufbewahrungspflichten) und Art. 6 Abs. 1 lit. f DSGVO (Dokumentation von Geschäftsvorgängen, Geltendmachung und Abwehr von Rechtsansprüchen). Wir geben Daten nur weiter, soweit das zur Vertragsabwicklung erforderlich ist (z. B. an Banken oder bei Betriebsauflösungen an beteiligte Insolvenzverwalter oder Vermieter, soweit Sie uns damit beauftragen) oder wir gesetzlich dazu verpflichtet sind. Eine automatisierte Entscheidungsfindung einschließlich Profiling findet nicht statt.</p>
 
-        <h2 id="speicherdauer">8. Speicherdauer</h2>
+        <h2 id="speicherdauer">Speicherdauer</h2>
         <ul>
-          <li><b>Zugriffsdaten beim Hosting:</b> Die Dauer bestimmt der Hosting-Anbieter (Abschnitt 3).</li>
+          <li><b>Zugriffsdaten beim Hosting:</b> Die Dauer bestimmt der Hosting-Anbieter (siehe „Aufruf der Website und Hosting“).</li>
           <li><b>Anfragen ohne Vertragsschluss</b> (Telefon, Fax, E-Mail, Kleinanzeigen-Nachrichten): Wir löschen sie, sobald Ihr Anliegen abschließend geklärt ist, sofern keine Aufbewahrungspflicht besteht.</li>
           <li><b>Vertragsbezogene Daten:</b> Nach Vertragsende speichern wir sie, solange gesetzliche Aufbewahrungsfristen bestehen – nach steuer- und handelsrechtlichen Vorschriften in der Regel sechs Jahre für Geschäftsbriefe und acht Jahre für Buchungsbelege, jeweils ab Ende des Kalenderjahres.</li>
           <li><b>Rechtsansprüche:</b> Soweit erforderlich, bis zum Ablauf der jeweiligen Verjährungsfrist.</li>
         </ul>
 
-        <h2 id="rechte">9. Ihre Rechte</h2>
-        <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Zur Ausübung genügt eine formlose Nachricht an die in Abschnitt 1 genannten Kontaktdaten.</p>
+        <h2 id="rechte">Ihre Rechte</h2>
+        <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Zur Ausübung genügt eine formlose Nachricht an die oben unter „Verantwortlicher“ genannten Kontaktdaten.</p>
         <div class="box" role="note" aria-labelledby="widerspruch">
           <h3 id="widerspruch" style="margin-top:0">Ihr Widerspruchsrecht (Art. 21 DSGVO)</h3>
           <p>Sie haben das Recht, aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit gegen die Verarbeitung Ihrer Daten Widerspruch einzulegen, soweit diese auf Art. 6 Abs. 1 lit. f DSGVO beruht. Wir verarbeiten die Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die Ihre Interessen überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.</p>
         </div>
         <p>Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Für uns zuständig ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Lautenschlagerstraße 20, 70173 Stuttgart, <a href="https://www.baden-wuerttemberg.datenschutz.de" rel="noopener">www.baden-wuerttemberg.datenschutz.de</a>.</p>
 
-        <h2 id="aktualitaet">10. Aktualität dieser Erklärung</h2>
+        <h2 id="aktualitaet">Aktualität dieser Erklärung</h2>
         <p>Wir passen diese Erklärung an, wenn sich die Website, eingesetzte Dienste oder die Rechtslage ändern. Stand: {stand}.</p>
         <p style="margin-top:3rem"><a href="impressum.html">Zum Impressum</a></p>
       </div>
@@ -1516,18 +1500,18 @@ def build_404():
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Seite nicht gefunden | ReEntOpti</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-32.png" type="image/png">
   <style>
-    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem; background: #F5F0E6; color: #1F1E1A; font: 18px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }}
+    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem; background: #EFECE4; color: #22231F; font: 18px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }}
     main {{ max-width: 38rem; }}
-    .no {{ font: 600 clamp(4rem, 18vw, 8rem)/1 Georgia, serif; color: #275A2C; margin: 0 0 .5rem; }}
+    .no {{ font: 600 clamp(4rem, 18vw, 8rem)/1 Georgia, serif; color: #469646; margin: 0 0 .5rem; }}
     h1 {{ font: 600 clamp(1.8rem, 5vw, 2.6rem)/1.15 Georgia, serif; margin: 0 0 1rem; }}
-    p {{ color: #57524A; }}
+    p {{ color: #56574F; }}
     .row {{ display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }}
     a {{ color: inherit; }}
-    a.btn {{ display: inline-flex; align-items: center; min-height: 3rem; padding: .7rem 1.3rem; border-radius: 4px; background: #275A2C; color: #fff; font-weight: 600; text-decoration: none; border: 2px solid #275A2C; }}
-    a.btn.line {{ background: transparent; color: #1F1E1A; border-color: #1F1E1A; }}
-    a:focus-visible {{ outline: 3px solid #1F1E1A; outline-offset: 3px; }}
+    a.btn {{ display: inline-flex; align-items: center; min-height: 3rem; padding: .7rem 1.3rem; border-radius: 4px; background: #469646; color: #fff; font-weight: 700; font-size: 1.2rem; text-decoration: none; border: 2px solid #469646; }}
+    a.btn.line {{ background: transparent; color: #22231F; border-color: #22231F; }}
+    a:focus-visible {{ outline: 3px solid #22231F; outline-offset: 3px; }}
   </style>
 </head>
 <body>
@@ -1537,16 +1521,16 @@ def build_404():
     <p>Vielleicht wurde sie verschoben. Auf der Startseite finden Sie alle Leistungen und unser Schnäppchenkaufhaus – oder Sie rufen uns einfach an.</p>
     <div class="row">
       <a class="btn" href="https://braeuerdigital.github.io/reentopti/">Zur Startseite</a>
-      <a class="btn line" href="tel:{TEL}">{TEL_D}</a>
+      <a class="btn line" href="tel:{TEL}">Jetzt anrufen</a>
     </div>
   </main>
 </body>
 </html>
 """
     if PRODUCTION:
-        html = html.replace("https://braeuerdigital.github.io/reentopti/", "/").replace('href="/favicon.svg"', 'href="/assets/img/favicon.svg"')
+        html = html.replace("https://braeuerdigital.github.io/reentopti/", "/").replace('href="/icon-32.png"', 'href="/assets/img/icon-32.png"')
     else:
-        html = html.replace('href="/favicon.svg"', 'href="https://braeuerdigital.github.io/reentopti/assets/img/favicon.svg"')
+        html = html.replace('href="/icon-32.png"', 'href="https://braeuerdigital.github.io/reentopti/assets/img/icon-32.png"')
     write("404.html", html)
 
 

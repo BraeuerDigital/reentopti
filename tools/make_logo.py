@@ -1,65 +1,62 @@
 #!/usr/bin/env python3
-"""Vektorisiert das bestehende ReEntOpti-Logo (grünes Euro-/C-Zeichen mit Re|Ent|Opti) als SVG.
-Nachzeichnung nach der vom Kunden bereitgestellten Logo-Vorlage; Schriften werden in Pfade umgewandelt,
-die SVG-Dateien benötigen also keine Webfonts. Aufruf: python3 tools/make_logo.py
-Benötigt: fontTools (pip install fonttools brotli) sowie die Schriftdateien in tools/logo-fonts/.
+"""Erzeugt die Logo-Dateien aus der Original-Logovorlage des Kunden (tools/logo-original-kunde.png).
+Das Grün #469646 wird exakt aus dem Original übernommen. Weiß wird transparent, Kantenglättung bleibt erhalten.
+Ausgabe: assets/img/logo.webp/.png (für helle Flächen), logo-negativ.webp (Schrift hell, für dunkle Flächen).
+Aufruf: python3 tools/make_logo.py   (benötigt Pillow)
 """
 import os
-import re
-from fontTools.ttLib import TTFont
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-BOLD = TTFont(os.path.join(HERE, "logo-fonts", "heros-cn-700.woff"))
-LIGHT = TTFont(os.path.join(ROOT, "assets", "fonts", "source-sans-3.woff2"))
+GREEN = (0x46, 0x96, 0x46)
+INK = (0x1B, 0x1C, 0x19)
+LIGHT = (0xEF, 0xEC, 0xE4)
 
 
-def run(font, text, x, baseline, size, width=None):
-    gs = font.getGlyphSet()
-    cmap = font.getBestCmap()
-    upm = font["head"].unitsPerEm
-    names = [cmap[ord(c)] for c in text]
-    adv = sum(gs[n].width for n in names) * size / upm
-    sx = (width / adv) if width else 1.0
-    pen = SVGPathPen(gs)
-    cx = 0
-    for n in names:
-        s = size / upm
-        t = TransformPen(pen, (s * sx, 0, 0, -s, x + cx * sx, baseline))
-        gs[n].draw(t)
-        cx += gs[n].width * s
-    return re.sub(r"-?\d+\.\d+", lambda m: f"{float(m.group(0)):.1f}".rstrip("0").rstrip("."), pen.getCommands())
-
-
-def build(green, ink, grey, name):
-    W, H = 330, 214
-    d_bold = " ".join([
-        run(BOLD, "Re", 153, 62, 60, 44),
-        run(BOLD, "Ent", 22, 97, 60, 46),
-        run(BOLD, "Opti", 118, 173, 60, 72),
-    ])
-    d_light = " ".join([
-        run(LIGHT, "cycling", 200, 62, 31, 108),
-        run(LIGHT, "sorgung", 70, 97, 31, 118),
-        run(LIGHT, "mierung", 192, 173, 31, 118),
-    ])
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t">
-<title id="t">ReEntOpti – Recycling, Entsorgung, Optimierung</title>
-<g fill="none" stroke="{green}" stroke-linecap="butt">
-<path d="M146 34 H100 A56 82 0 0 0 100 198 H318" stroke-width="15"/>
-<path d="M12 109 H118 M12 124 H118" stroke-width="4.5"/>
-</g>
-<path fill="{grey}" d="{d_light}"/>
-<path fill="{ink}" stroke="{ink}" stroke-width="1.6" stroke-linejoin="round" d="{d_bold}"/>
-</svg>
-'''
-    with open(os.path.join(ROOT, "assets", "img", name), "w", encoding="utf-8") as f:
-        f.write(svg)
-    print("geschrieben:", name)
+def build():
+    src = Image.open(os.path.join(HERE, "logo-original-kunde.png")).convert("RGB")
+    w, h = src.size
+    src = src.crop((0, 40, w, h))          # schwarzen Balken (Bildschirmrand) oben entfernen
+    px = src.load()
+    W, H = src.size
+    pos = Image.new("RGBA", (W, H))
+    neg = Image.new("RGBA", (W, H))
+    pp, nn = pos.load(), neg.load()
+    for y in range(H):
+        for x in range(W):
+            r, g, b = px[x, y]
+            if g - r > 18 and g - b > 18:  # grüner Anteil
+                a = max(0, min(255, round((255 - r) / (255 - GREEN[0]) * 255)))
+                pp[x, y] = GREEN + (a,)
+                nn[x, y] = GREEN + (a,)
+            else:
+                a = 255 - min(r, g, b)
+                a = 0 if a < 8 else a
+                pp[x, y] = INK + (a,)
+                nn[x, y] = LIGHT + (a,)
+    box = pos.getbbox()
+    pad = 6
+    box = (box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad)
+    for img, name in ((pos, "logo"), (neg, "logo-negativ")):
+        im = img.crop(box)
+        im.save(os.path.join(ROOT, "assets", "img", name + ".webp"), "WEBP", quality=92, method=6)
+        if name == "logo":
+            im.save(os.path.join(ROOT, "assets", "img", "logo.png"), optimize=True)
+        print("geschrieben:", name, im.size)
+    # Favicon: das „R“ aus dem Original-Logo auf hellem Grund
+    r_box = (box[0] + pad, box[1] + pad, box[0] + pad + int((box[3] - box[1]) * 0.36), box[1] + pad + int((box[3] - box[1]) * 0.62))
+    rr = pos.crop(r_box)
+    rr = rr.crop(rr.getbbox())
+    for s in (32, 180, 192, 512):
+        canvas = Image.new("RGBA", (s, s), LIGHT + (255,))
+        t = rr.copy()
+        t.thumbnail((int(s * .72), int(s * .72)), Image.LANCZOS)
+        canvas.alpha_composite(t, ((s - t.width) // 2, (s - t.height) // 2))
+        canvas.convert("RGB").save(os.path.join(ROOT, "assets", "img", f"icon-{s}.png"), optimize=True)
+    print("Icons geschrieben")
+    return pos.crop(box).size
 
 
 if __name__ == "__main__":
-    build("#275A2C", "#1A1A17", "#6B6A64", "logo.svg")
-    build("#A9D3A0", "#F6F1E7", "#C9C2B3", "logo-negativ.svg")
+    print(build())

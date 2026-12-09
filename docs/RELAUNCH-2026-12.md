@@ -11,31 +11,30 @@ Ein zusätzliches Git-Tag ließ sich aus der Arbeitsumgebung nicht pushen. Der P
 
 ---
 
-## 1. Das neue Designkonzept: „Lager, Werkstatt, Fundstück“
+## 1. Das Designkonzept: „Bodenständig, hochwertig, authentisch, handwerklich, vertrauenswürdig“
 
-Rückmeldung des Kunden: Die Website sah zu sehr nach IT-Unternehmen aus. Der Relaunch setzt deshalb auf eine Bildsprache, die man aus dem echten Arbeitsalltag eines Auflösungs- und Verwertungsbetriebs kennt:
+Stand nach der zweiten Feedbackrunde (09.12.2026). Vorlage war ein Stimmungsbild der Kundin: salbeigrüne Wand, alte Holztüren, Backstein, Betonboden, weiches Licht mit Schatten. Daraus wurde ein ruhiges, räumliches Erscheinungsbild abgeleitet.
 
 | Element | Umsetzung |
 |---|---|
-| Grundton | Warmes Papier (`#F5F0E6`) und Packpapier/Kraft (`#EBE3D3`) statt dunklem Anthrazit |
-| Markenfarbe | Das dunkle Waldgrün `#275A2C` stammt direkt aus dem bestehenden Logo. Das bisherige Neongrün `#16973A` entfällt |
-| Kaufhaus-Farbe | Ocker (`#D9A441` als Fläche, `#86580F` als Text) für Geschäftsbereich B |
-| Hinweisfarbe | Stempel-Rot (`#A3361F`) für „Besuch nach Vereinbarung“ |
-| Typografie | **Fraunces** (warme Antiqua mit Charakter, erinnert an Schilder, Etiketten und alte Kataloge) für Überschriften, **Source Sans 3** (humanistische, gut lesbare Grotesk) für Fließtext. Beide lokal eingebunden |
-| Bilder | Echte Projektfotos als „Abzüge“ mit Papierrand, leichtem Schatten und handschriftlich anmutender Bildunterschrift, teilweise leicht gedreht wie auf einer Pinnwand |
-| Wegweiser | Auf der Startseite zwei Schilder in Pfeilform: grün „Räumen & Verwerten“, ocker „Stöbern & Kaufen“. Sie sind bewusst unterschiedlich groß und keine identischen Karten |
-| Kassenbuch-Listen | Leistungen als nummerierte Inventarliste mit Doppellinie statt Kachel-Raster |
-| Beleg | Die Wertverrechnung wird als Quittung erklärt: Räumung, minus Anrechnung, ergibt den individuellen Preis. Beträge sind bewusst nicht eingetragen |
-| Etiketten & Stempel | Hängeetiketten für Ankaufsgegenstände, ein Stempel für den Kaufhausbesuch |
-| Logo | Das bestehende Logo (grünes €/C-Zeichen mit **Re**cycling, **Ent**sorgung, **Opti**mierung) wurde aus der Kundenvorlage als Vektorgrafik nachgezeichnet (`assets/img/logo.svg`, Negativversion für den Footer). Skript: `tools/make_logo.py` |
+| Markenfarbe | **`#469646` exakt aus dem Original-Logo** (Wortmarke „ReEntOpti“). Für kleine Schrift derselbe Farbton dunkler (`#2F6E31`), auf dunklen Flächen heller (`#9CCB92`) |
+| Flächen | Kalkputz `#EFECE4`, Salbei-Wand `#E3E4D8` mit weichem Lichtverlauf, Beton `#DCD8CF`, dunkles Werkstatt-Grün-Schwarz `#22261F` |
+| Kaufhaus (Bereich B) | Backstein/Ziegel `#A24E30` mit hellem Ziegelton `#EEDFD3` und Holzbraun `#7C4F30` für Text |
+| Raum und Tiefe | Deutlich größere Abschnittsabstände, mehrstufige weiche Schatten auf Fotos und Karten, Lichtverläufe auf den Wandflächen, überlappende Fotos im Hero |
+| Typografie | **Fraunces** für Überschriften, **Source Sans 3** für Fließtext, beide lokal eingebunden |
+| Bilder | Echte Projektfotos ohne Bildunterschriften, als hochwertige Abzüge mit Schatten |
+| Listen | Leistungen, Abläufe und Werte ohne Nummerierung |
+| Anrufen | Telefonnummer nicht mehr im Fließtext, Header, Footer und auf „Über uns“. Stattdessen ein **fixierter Button „Jetzt anrufen“** unten rechts auf allen Seiten sowie „Jetzt anrufen“-Buttons. Die Nummer steht ausgeschrieben nur noch auf Kontakt, Impressum, Datenschutz und in den strukturierten Daten |
+| Logo | **Original-Logo der Kundin** (Wortmarke mit schwarzem Balken und „Recycling \| Entsorgung \| Optimierung“) aus der gelieferten Vorlage freigestellt: `assets/img/logo.webp`/`logo.png`, Negativ-Fassung für den dunklen Footer, Favicons aus dem „R“. Skript: `tools/make_logo.py`. Die nachgezeichnete €/C-Variante der ersten Runde ist entfernt |
 
 ## 2. Warum diese gestalterischen Entscheidungen
 
-- **Gegen IT-Ästhetik:** Entfernt wurden das dunkle Interface, der animierte 3D-Partikelring im Hero (`cycle.js`), Neon-Akzente, Zähler-Animationen, 3D-Neigeeffekte auf Karten, Koordinaten-Spielereien und die technisch wirkenden Schriften Inter und Heros Condensed.
-- **Bodenständig & hochwertig:** Papier, Serifenschrift, Fotoabzüge und Stempel sind Materialien aus der Branche: Lager, Inventar, Antiquitäten, Kaufhaus. Sie wirken etabliert, ohne altmodisch zu sein.
-- **Menschlich & vertrauenswürdig:** Ruhige Typografie, viel Weißraum, klare Sprache, keine erfundenen Zahlen. Die Werte (Diskretion, Pietät, klare Absprachen, Fairness) stehen als Text da und nicht als Icon-Kacheln.
-- **Zwei Zielgruppen sofort erkennbar:** Grün steht für Dienstleistung, Ocker für Kaufhaus. Diese Farbcodierung zieht sich durch Topbar, Navigation (ocker Punkt bei „Kaufhaus“), Wegweiser, Seitenbereiche, Buttons und Footer.
-- **Barrierefreiheit von Anfang an:** Alle Farbkombinationen erreichen mindestens AA (siehe Abschnitt 7).
+- **Gegen IT-Ästhetik:** Kein dunkles Interface, keine Neon-Akzente, keine Animationen mit Technik-Anmutung.
+- **Bodenständig und handwerklich:** Putz, Salbei, Beton, Backstein und Holz sind die Materialien, in denen ReEntOpti tatsächlich arbeitet: Häuser, Keller, Werkstätten, Lagerhallen.
+- **Hochwertig:** Viel Raum, wenige Elemente pro Abschnitt, weiche Schatten statt harter Rahmen.
+- **Authentisch und vertrauenswürdig:** Original-Logo, echte Fotos, keine erfundenen Zahlen. Die Werte (Diskretion, Pietät, klare Absprachen, Fairness) stehen als Text da.
+- **Zwei Zielgruppen sofort erkennbar:** Grün für Dienstleistung, Ziegel für das Kaufhaus.
+- **Barrierefreiheit:** Alle Textfarben erreichen AA. Weiß auf Original-Grün (3,7:1) wird nur für große, fette Button-Schrift verwendet (WCAG-Großtext-Regel, 3:1).
 
 ## 3. Überarbeitete Seiten
 
@@ -53,7 +52,7 @@ Alle Seiten werden mit `python3 tools/build.py` aus gemeinsamen Bausteinen erzeu
 | `recycling-entsorgung.html` | A | Umbenannt in „Verwertung & Entsorgung“ (URL bleibt) |
 | `wertverrechnung.html` | A | **Neu.** Erklärt Nutzen, Ablauf, Grenzen (keine Gratis- oder Auszahlungsversprechen) |
 | `schluessel-service.html` | A | **Neu.** Zielgruppen, Ablauf, ausdrücklicher Hinweis auf Absprache, Beauftragung und Legitimation |
-| `schnaeppchenkaufhaus.html` | B | Eigene Gestaltung in Ocker; „Besuch nach Vereinbarung“ als Stempel; Sortiment; Besuchsablauf; Kleinanzeigen-Profil mit belegbaren Vertrauensmerkmalen; Kauf-CTAs statt Entrümpelungs-CTA |
+| `schnaeppchenkaufhaus.html` | B | Eigene Gestaltung in Ziegel; „Besuch nach Vereinbarung“ als Hinweis-Marke; Sortiment; Besuchsablauf; Kleinanzeigen-Profil mit belegbaren Vertrauensmerkmalen; Kauf-CTAs statt Entrümpelungs-CTA |
 | `projekte.html` | A | Nur noch ein verifizierter Vergleich; Galerie nach Wohnräume / Gewerbe / Außenbereiche; zugängliche Großansicht |
 | `ueber-uns.html` | beide | Inhaber Andreas Jaschinski; kein Personenfoto; Namensbedeutung; Werte; zwei Geschäftsbereiche |
 | `kontakt.html` | beide | Ohne Formular; Visitenkarte mit Telefon, Mobil, E-Mail, Fax, Anschrift, Anfahrt; Terminvereinbarung; getrennte Hinweise A/B; FAQ |
@@ -80,7 +79,7 @@ Alle Seiten werden mit `python3 tools/build.py` aus gemeinsamen Bausteinen erzeu
 - JavaScript auf etwa 100 Zeilen reduziert: mobiles Menü, dezente Einblendung, Vergleichsregler, Großansicht. Ohne JavaScript bleibt alles lesbar und bedienbar.
 - Schriften als subsettete WOFF2-Dateien (ca. 170 KB gesamt, zwei davon vorab geladen), ohne Drittanbieter.
 - Responsive Bilder (`srcset` 560/900/1440 px, WebP), `loading="lazy"` unterhalb des sichtbaren Bereichs, feste Breite und Höhe gegen Layoutverschiebungen.
-- Logo als SVG (13 KB), Favicon als SVG mit PNG-Fallbacks, neues `og-image.jpg` (1200 × 630).
+- Original-Logo als WebP (ca. 45 KB) mit PNG-Fallback, Favicons als PNG, neues `og-image.jpg` (1200 × 630) im neuen Design.
 - `prefers-reduced-motion` schaltet alle Bewegungen ab.
 - **Domainumzug vorbereitet:** Alle internen Pfade sind relativ. Canonical-URLs, `og:url`, Sitemap, robots.txt und JSON-LD zeigen auf `https://www.reentopti.de/`.
 - **Schutz vor doppelter Indexierung:** `python3 tools/build.py` erzeugt die Entwicklungsversion mit `noindex, nofollow` auf allen Seiten. `python3 tools/build.py --production` erzeugt die indexierbare Livefassung.
@@ -97,7 +96,7 @@ Alle Seiten werden mit `python3 tools/build.py` aus gemeinsamen Bausteinen erzeu
 - `llms.txt` für KI-gestützte Suchsysteme neu geschrieben: zwei Geschäftsbereiche, Inhaber, Hinweise zu Wertverrechnung und Schlüssel-Service.
 - Sitemap mit allen 16 indexierbaren Seiten. Interne Verlinkung zwischen verwandten Leistungen, A↔B-Querverweise (Ankauf ↔ Kaufhaus).
 
-## 7. Durchgeführte Tests und Ergebnisse (09.12.2026)
+## 7. Durchgeführte Tests und Ergebnisse (09.12.2026, nach Feedbackrunde 2 wiederholt)
 
 Alle Tests liefen lokal gegen einen statischen Server. Werkzeuge: Chrome (headless), Nu HTML Checker (vnu.jar), axe-core 4 und eigene Prüfskripte.
 
@@ -111,14 +110,16 @@ Alle Tests liefen lokal gegen einen statischen Server. Werkzeuge: Chrome (headle
 | H1 und Überschriftenhierarchie | eine H1 pro Seite, keine Sprünge |
 | Suche nach verbotenen Inhalten (Wolfgang, Auktionator, Versteiger…, team-Foto, Formular-Elemente, Corona, alte USt-ID, altes Grün, Google Fonts/Analytics, Öffnungszeiten) | 0 Treffer (Ausnahme: interner HTML-Kommentar im Impressum mit dem Hinweis auf § 34b GewO als offenen Prüfpunkt) |
 | axe-core (WCAG 2.0/2.1/2.2 A+AA und Best Practices), 16 Seiten × Desktop 1440 px + Mobil 390 px | 0 Verstöße |
-| Farbkontraste (rechnerisch) | Text auf Papier 14,7:1 · Grau-Text 6,8:1 · Grün auf Papier 7,2:1 · Weiß auf Grün 7,2:1 · Ocker-Text 5,4:1 · Stempel-Rot 6,0:1 · Schwarz auf Ocker 7,4:1 |
+| Farbkontraste (rechnerisch) | Text auf Putz 13,4:1 · Grün-Text auf Putz 5,2:1 · Grün-Text auf Salbei 4,8:1 · Heller Text auf Dunkel 12,8:1 · Hellgrün auf Dunkel 8,3:1 · Weiß auf Ziegel 5,7:1 · Holzbraun auf hellem Ziegel 5,3:1 · Weiß auf Original-Grün 3,7:1 (nur große fette Schrift) |
 | Mobiles Menü | öffnet per Tastatur, Fokus springt ins Menü, Hintergrund `inert`, Escape schließt, Fokus kehrt zurück |
 | Untermenü Desktop | per Tab erreichbar und sichtbar, Fokusrahmen sichtbar |
 | Vorher/Nachher-Regler | per Pfeiltaste bedienbar |
 | Großansicht (Projekte) | öffnet, Pfeiltasten blättern, Bild lädt, Escape schließt, Fokus kehrt zurück |
 | Horizontaler Überlauf und defekte Bilder bei 320, 390, 768, 1024, 1440, 1920, 2560 px | keiner |
 | `prefers-reduced-motion` und deaktiviertes JavaScript | Inhalte sofort sichtbar |
-| Ladegewicht beim ersten Aufruf | Startseite ca. 350 KB / 13 Anfragen; CLS 0,000 |
+| Fixierter Anruf-Button | auf allen Seiten sichtbar, mobil und Desktop, verdeckt keine Inhalte |
+| Sichtbare Nummerierungen, Bildunterschriften, Telefonnummer außerhalb Kontakt/Impressum/Datenschutz | 0 Treffer |
+| Ladegewicht beim ersten Aufruf | Startseite ca. 330 KB / 10 Anfragen; CLS 0,000 |
 
 **Nicht durchgeführt bzw. nicht möglich:** Tests auf echten iOS- und Android-Geräten und mit Screenreadern (VoiceOver, NVDA). Ladezeiten unter realen Netzbedingungen (Lighthouse/PageSpeed gegen die öffentliche URL) wurden nicht gemessen. Die externen Links (Kleinanzeigen, Google Maps, Datenschutzseiten) waren aus der Testumgebung nicht abrufbar und sind deshalb nur formal geprüft. Eine **vollständige, rechtlich belastbare Barrierefreiheit wird ausdrücklich nicht behauptet**. WCAG 2.2 AA war das technische Qualitätsziel und ist automatisiert geprüft.
 
@@ -150,7 +151,7 @@ Alle Tests liefen lokal gegen einen statischen Server. Werkzeuge: Chrome (headle
 17. **Kleinanzeigen-Vertrauensmerkmale** („Aktiv seit 03.01.2015“, „TOP Zufriedenheit“, „Besonders freundlich“) wurden aus dem öffentlichen Profil (Abruf November 2026) übernommen. Vor dem Livegang erneut prüfen. Plattform-Logos oder -Siegel werden bewusst nicht verwendet.
 18. **Fax 07581 537 10 71:** Ist die Nummer noch in Betrieb?
 19. **Generationswechsel:** Die Website nennt den früheren Inhaber nicht. Bitte klären, ob „Familienunternehmen in zweiter Generation“ erwähnt werden soll.
-20. **Logo:** Die Vektorfassung wurde aus einem Bildschirmfoto nachgezeichnet. Bitte die Original-Logodatei (Vektor) beim Kunden anfordern und die nachgezeichnete Fassung ersetzen oder abgleichen.
+20. **Logo:** Das Original-Logo wurde aus der gelieferten Bilddatei freigestellt. Für Druck und sehr große Darstellungen bitte zusätzlich die Original-Vektordatei beim Kunden anfordern.
 21. **Bisheriger eBay-Shop / „virtueller Verkauf“** auf der alten Kaufhausseite: Ist das noch aktiv? Derzeit ist nur Kleinanzeigen verlinkt.
 
 ## 9. Benötigte Kundeninformationen (Kurzliste für das Kundengespräch)

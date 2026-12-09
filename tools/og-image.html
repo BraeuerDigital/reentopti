@@ -1,28 +1,29 @@
 <!DOCTYPE html>
-<!-- Vorlage für assets/img/og-image.jpg (1200x630). Erzeugung: siehe docs/RELAUNCH-2026-12.md -->
-<html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="../assets/css/main.css">
+<!-- Vorlage für assets/img/og-image.jpg (1200x630): Screenshot dieser Datei über einen lokalen Server. -->
+<html lang="de"><head><title>ReEntOpti Vorschaubild</title><meta charset="utf-8"><link rel="stylesheet" href="../assets/css/main.css">
 <style>
 html,body{margin:0;width:1200px;height:630px;overflow:hidden}
-.og{width:1200px;height:630px;background:var(--paper);display:grid;grid-template-columns:640px 1fr;align-items:center;padding:0 0 0 70px;box-sizing:border-box;position:relative}
-.og h1{font-size:54px;line-height:1.05;margin:26px 0 18px}
-.og p{font-size:24px;color:var(--ink-2);margin:0 0 22px}
-.og .stamp{font-size:19px}
+.og{width:1200px;height:630px;display:grid;grid-template-columns:620px 1fr;align-items:center;padding:0 0 0 70px;box-sizing:border-box;position:relative}
+.og h1{font-size:52px;line-height:1.05;margin:30px 0 18px}
+.og p{font-size:24px;color:var(--ink-2);margin:0 0 26px}
 .og .pics{position:relative;height:630px}
-.og .print{position:absolute;width:330px}
-.og .p1{left:20px;top:60px;transform:rotate(-3deg)}
-.og .p2{left:200px;top:210px;transform:rotate(3deg);width:290px}
-.og .og-bar{position:absolute;left:0;right:0;bottom:0;height:16px;background:var(--green)}
+.og .photo{position:absolute}
+.og .p1{left:40px;top:70px;width:360px}
+.og .p1 img{aspect-ratio:4/5;object-fit:cover}
+.og .p2{left:270px;top:300px;width:250px}
+.og .p2 img{aspect-ratio:1/1;object-fit:cover;border:6px solid var(--plaster)}
+.og .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,rgba(0,0,0,.06),transparent 45%),var(--concrete)}
 </style></head><body>
-<div class="og">
- <div>
-  <img src="../assets/img/logo.svg" width="230" alt="">
+<div class="og bg-wall">
+ <div class="floor"></div>
+ <div style="position:relative">
+  <img src="../assets/img/logo.webp" width="300" alt="">
   <h1>Entrümpelung, Auflösung &amp; Verwertung</h1>
-  <p>Bad Saulgau · regional und überregional · 07581 537 10 70</p>
-  <span class="stamp">Schnäppchenkaufhaus – Besuch nach Vereinbarung</span>
+  <p>Bad Saulgau · regional und überregional</p>
+  <span class="badge">Schnäppchenkaufhaus – Besuch nach Vereinbarung</span>
  </div>
  <div class="pics">
-  <figure class="print p1"><img src="../assets/img/bibliothek-md.webp" alt=""></figure>
-  <figure class="print p2"><img src="../assets/img/sammlung-md.webp" alt=""></figure>
+  <figure class="photo p1"><img src="../assets/img/bibliothek-md.webp" alt=""></figure>
+  <figure class="photo p2"><img src="../assets/img/sammlung-md.webp" alt=""></figure>
  </div>
- <div class="og-bar"></div>
 </div></body></html>
