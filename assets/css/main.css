@@ -344,7 +344,7 @@ strong, b { font-weight: 600; }
 
 /* Einsatzgebiet */
 .reach { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; }
-.reach-mark { width: clamp(4.5rem, 9vw, 6.5rem); height: auto; color: var(--green-deep); }
+.reach-mark { width: clamp(5rem, 10vw, 7.5rem); height: auto; }
 @media (max-width: 640px) { .reach { grid-template-columns: minmax(0, 1fr); } }
 
 /* Referenzen */
