@@ -938,7 +938,7 @@ def build_services():
                  "Nachlassverwertung für Erben und Angehörige: diskret, mit Pietät, sachlicher Bewertung, Ankauf von Antiquitäten und Wertverrechnung. ReEntOpti aus Bad Saulgau.",
                  "Nachlassverwertung für Erben und Angehörige",
                  "Wenn ein Haushalt nach einem Todesfall aufgelöst werden muss, braucht es Ruhe, Diskretion und einen verlässlichen Partner. Wir bewerten sachlich, kaufen an, was sich verwerten lässt, und kümmern uns um den Rest.",
-                 body, faqs, "retro-raum", "Geräumter Wohnraum", reach=False)
+                 body, faqs, "retro-raum", "Geräumter Wohnraum")
 
     # ---------- Betriebsauflösung
     body = f"""
@@ -1100,7 +1100,7 @@ def build_services():
                  "Wie die Wertverrechnung bei ReEntOpti funktioniert: Verwertbare Gegenstände werden individuell bewertet und können die Kosten einer Entrümpelung oder Haushaltsauflösung senken.",
                  "Wertverrechnung: Was Wert hat, senkt Ihre Kosten",
                  "Bei Entrümpelungen, Haushalts-, Nachlass- und Betriebsauflösungen berücksichtigen wir, was sich noch verwerten lässt. Sachlich bewertet, individuell und ohne leere Versprechen.",
-                 body, faqs, "bibliothek", "Möbel, Bücher und Hausrat – oft mit Restwert", kicker="Unser Grundsatz", proc=proc, proc_title="Von der Besichtigung zum Angebot", reach=False)
+                 body, faqs, "bibliothek", "Möbel, Bücher und Hausrat – oft mit Restwert", kicker="Unser Grundsatz", proc=proc, proc_title="Von der Besichtigung zum Angebot")
 
     # ---------- Schlüssel-Service
     body = f"""
@@ -1218,6 +1218,7 @@ def build_kaufhaus():
       </div>
     </section>
 """
+    body += reach_block(compact=True)
     body += faq_block(faqs, "Fragen zum Kaufhaus", sub="Sie suchen etwas Bestimmtes? Fragen Sie einfach nach.", bg="", kauf=True)
     body += cta_b()
     page(slug + ".html", "Schnäppchenkaufhaus Bad Saulgau – Besuch nach Vereinbarung | ReEntOpti",
@@ -1281,6 +1282,7 @@ def build_projekte():
       </div>
     </section>
 """
+    body += reach_block(compact=True, bg="bg-wall")
     body += cta_a()
     page("projekte.html", "Projekte &amp; Referenzen: Entrümpelung und Betriebsauflösung | ReEntOpti",
          "Echte Projektbilder und Referenzen von ReEntOpti: Wohnungsentrümpelung, Betriebsauflösungen bei Firmeninsolvenz, Gewerbehof vorher und nachher.",
