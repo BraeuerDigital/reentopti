@@ -1,10 +1,23 @@
 /* ReEntOpti – schlanke Interaktionen ohne Abhängigkeiten:
-   mobiles Menü, dezente Einblendung, Vorher/Nachher-Regler, Bildergalerie (ohne sichtbare Bildbeschreibungen). */
+   mobiles Menü, Raum-Geschichte (3D-Zimmer leert sich beim Scrollen), geneigter Beleg,
+   dezente Einblendung, Vorher/Nachher-Regler, Bildergalerie. */
 (function () {
   'use strict';
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+
+  /* ---------- Kopfzeile: Schatten nach dem ersten Scrollen ---------- */
+  var onScrollFns = [];
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    raf(function () { ticking = false; onScrollFns.forEach(function (f) { f(); }); });
+  }, { passive: true });
+  window.addEventListener('resize', function () { onScrollFns.forEach(function (f) { f(); }); });
+  onScrollFns.push(function () { document.body.classList.toggle('scrolled', window.scrollY > 8); });
 
   /* ---------- Mobiles Menü ---------- */
   var menuBtn = $('.menu-btn');
@@ -14,7 +27,7 @@
     menuBtn.setAttribute('aria-expanded', String(open));
     $('.menu-btn-label', menuBtn).textContent = open ? 'Schließen' : 'Menü';
     document.documentElement.style.overflow = open ? 'hidden' : '';
-    $$('main, .site-footer, .callfab, .topbar').forEach(function (el) { el.inert = open; });
+    $$('main, .site-footer, .callfab').forEach(function (el) { el.inert = open; });
     if (open) { var first = $('a', menu); if (first) first.focus({ preventScroll: true }); }
   }
   if (menuBtn && menu) {
@@ -24,20 +37,69 @@
       if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); }
     });
     window.addEventListener('resize', function () {
-      if (window.innerWidth > 1060 && document.body.classList.contains('menu-open')) setMenu(false);
+      if (window.innerWidth > 980 && document.body.classList.contains('menu-open')) setMenu(false);
     });
+  }
+
+  /* ---------- Raum-Geschichte: Sichten → Bewerten → Verwerten → Raum schaffen ----------
+     Desktop: der Abschnitt bleibt stehen, während man scrollt (normales Scrolltempo, kein Scroll-Kapern).
+     Mobil: die Stufen folgen der Position des Raums im Bild. Alle Texte stehen immer vollständig da. */
+  var story = $('.story');
+  if (story) {
+    var scene = $('.room-scene', story);
+    var steps = $$('.story-steps li', story);
+    var desk = window.matchMedia('(min-width: 981px)');
+    story.classList.add('is-sticky');
+    var last = -1;
+    var update = function () {
+      var p, vh = window.innerHeight;
+      if (desk.matches) {
+        var r = story.getBoundingClientRect();
+        p = -r.top / Math.max(1, story.offsetHeight - vh);
+      } else {
+        var r2 = scene.getBoundingClientRect();
+        p = (vh - r2.height - r2.top) / Math.max(1, vh - r2.height);
+      }
+      p = Math.min(1, Math.max(0, p));
+      var st = p < 0.16 ? 0 : p < 0.4 ? 1 : p < 0.66 ? 2 : 3;
+      story.style.setProperty('--p', p.toFixed(3));
+      if (st !== last) {
+        last = st;
+        scene.setAttribute('data-stage', String(st));
+        steps.forEach(function (li, i) { li.classList.toggle('on', i === st); if (i === st) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+      }
+    };
+    onScrollFns.push(update);
+    update();
+  }
+
+  /* ---------- Beleg: richtet sich beim Hineinscrollen auf ---------- */
+  var receipts = $$('.receipt-stage .receipt');
+  if (receipts.length && !reduce) {
+    onScrollFns.push(function () {
+      var vh = window.innerHeight;
+      receipts.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        var c = (r.top + r.height / 2) / vh;          // 1 = unten, 0.5 = Mitte
+        var t = Math.min(1, Math.max(0, (c - 0.45) / 0.5));
+        el.style.setProperty('--tilt', t.toFixed(3));
+      });
+    });
+  } else {
+    receipts.forEach(function (el) { el.style.setProperty('--tilt', '0'); });
   }
 
   /* ---------- Dezente Einblendung beim Scrollen ----------
      Nur Elemente unterhalb des sichtbaren Bereichs, nur ohne „Bewegung reduzieren“. */
-  var RV = 'main .sec-head, main .sec h2, main .sec-tight h2, main .lead, main .svc-list li, main .values li, main .flow li, main .refs li, main .inventory li, main .gallery li, main .photo, main .compare, main .receipt, main .path, main .faq details, main .contact-card, main .checks li, main .actions, main .reach-mark, main .notice, main .tags li';
+  var RV = 'main .sec-head, main .sec h2, main .sec-tight h2, main .lead, main .svc li, main .sit li, main .values li, main .flow li, main .refs li, main .inventory li, main .gallery li, main .photo, main .print, main .compare, main .faq details, main .contact-card, main .checks li, main .actions, main .reach-mark, main .notice, main .tags li, main .fund-tags li, main .invite h2';
   if (!reduce && 'IntersectionObserver' in window) {
     var vh = window.innerHeight, marked = [];
     $$(RV).forEach(function (el) {
-      if (el.closest('.hero, .page-head, .rv') || el.classList.contains('sr-only')) return;
-      if (el.getBoundingClientRect().top < vh * .92) return;
+      if (el.closest('.story, .page-head, .rv, .print .photo') || el.classList.contains('sr-only')) return;
+      if (el.matches('.print .photo')) return;
+      if (el.getBoundingClientRect().top < vh * 0.92) return;
       el.classList.add('rv');
-      if (el.matches('li, .path, .faq details')) {
+      if (el.matches('li, .faq details')) {
         var i = Array.prototype.indexOf.call(el.parentElement.children, el);
         el.style.setProperty('--d', Math.min(i, 6) * 0.07 + 's');
       }
@@ -48,6 +110,8 @@
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
     marked.forEach(function (el) { io.observe(el); });
   }
+  /* Kompass auch dann einpendeln lassen, wenn er schon sichtbar ist */
+  $$('.reach-mark').forEach(function (el) { if (!el.classList.contains('rv')) el.classList.add('in'); });
 
   /* ---------- Vorher / Nachher (Bedienung per Maus, Touch und Pfeiltasten) ---------- */
   $$('.ba').forEach(function (ba) {

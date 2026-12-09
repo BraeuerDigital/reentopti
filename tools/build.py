@@ -15,6 +15,9 @@ import re
 import sys
 from datetime import date
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from room3d import room_html  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRODUCTION = "--production" in sys.argv
 SITE = "https://www.reentopti.de/"          # endgültige Domain (Canonical, Sitemap, strukturierte Daten)
@@ -195,7 +198,7 @@ def head(title, desc, path, graph, body_cls=""):
   <meta name="description" content="{desc}">
   <link rel="canonical" href="{canon}">
   <meta name="robots" content="{robots}">
-  <meta name="theme-color" content="#EEEEE4">
+  <meta name="theme-color" content="#F2EDE3">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="ReEntOpti">
@@ -210,7 +213,7 @@ def head(title, desc, path, graph, body_cls=""):
   <link rel="icon" href="assets/img/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" href="assets/fonts/lora-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/nunito-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/main.css?v={asset_v("assets/css/main.css")}">
   <script>document.documentElement.className='js'</script>
@@ -229,12 +232,6 @@ def header(active):
     mm_a = "".join(f'<li><a href="{s["slug"]}.html">{s["nav"]}</a></li>' for s in SERVICES)
     return f"""  <a class="skip-link" href="#main">Zum Inhalt springen</a>
 {SPRITE}
-  <div class="topbar" role="region" aria-label="Schnellzugang">
-    <div class="wrap">
-      <span>Räumen, auflösen, verwerten – aus Bad Saulgau, regional und überregional</span>
-      <span class="tb-kauf">Stöbern &amp; kaufen: <a href="schnaeppchenkaufhaus.html">Schnäppchenkaufhaus</a> – {BESUCH}</span>
-    </div>
-  </div>
   <header class="site-header" id="top">
     <div class="wrap bar">
       <a class="brand" href="./"><img src="assets/img/logo.webp" width="1173" height="418" alt="ReEntOpti – Recycling, Entsorgung, Optimierung – zur Startseite"></a>
@@ -277,7 +274,8 @@ def footer(kauf=False):
       <div class="foot-grid">
         <div>
           <img class="foot-logo" src="assets/img/logo-negativ.webp" width="1173" height="418" loading="lazy" alt="ReEntOpti – Recycling, Entsorgung, Optimierung">
-          <p>Auflösungen, Verwertungen und besondere Fundstücke. Mit Standort in Bad Saulgau – regional und überregional nach Absprache im Einsatz.</p>
+          <p class="foot-claim">Raum für das, was kommt. Mit Respekt für das, was war.</p>
+          <p>Auflösungen, Verwertungen und besondere Fundstücke – mit Standort in Bad Saulgau, regional und überregional nach Absprache.</p>
         </div>
         <div>
           <h2>Räumen &amp; Verwerten</h2>
@@ -343,12 +341,18 @@ def crumbs(trail):
     return f'<nav class="crumbs" aria-label="Brotkrumen"><ol>{"".join(out)}</ol></nav>'
 
 
-def page_head(trail, kicker, h1, lead, image=None, caption=None, actions=None, extra=""):
-    fig = print_fig(image, caption, "(max-width: 900px) 92vw, 34vw", lazy=False) if image else ""
+def page_head(trail, kicker, h1, lead, image=None, caption=None, actions=None, extra="", visual=None):
+    """Seitenkopf. image = echtes Foto als Abzug auf Papier; visual = eigenes Gestaltungselement (z. B. Beleg, Raum)."""
+    if image:
+        vis = f'<div class="ph-visual"><div class="print">{print_fig(image, None, "(max-width: 900px) 92vw, 40vw", lazy=False)}</div></div>'
+    elif visual:
+        vis = f'<div class="ph-visual ph-own">{visual}</div>'
+    else:
+        vis = ""
     act = f'<div class="actions">{actions}</div>' if actions else ""
     return f"""
     <section class="page-head" aria-labelledby="page-title">
-      <div class="wrap page-head-grid{'' if image else ' solo'}">
+      <div class="wrap page-head-grid{'' if vis else ' solo'}">
         <div>
           {crumbs(trail)}
           <p class="kicker">{kicker}</p>
@@ -357,7 +361,7 @@ def page_head(trail, kicker, h1, lead, image=None, caption=None, actions=None, e
           {extra}
           {act}
         </div>
-        {fig}
+        {vis}
       </div>
     </section>
 """
@@ -368,9 +372,9 @@ def a_actions(primary="Besichtigung vereinbaren"):
             f'<a class="btn btn-line" href="kontakt.html">{primary}</a>')
 
 
-def faq_block(items, title, sub="Ihre Frage ist nicht dabei? Rufen Sie an – wir nehmen uns Zeit für Sie.", bg="bg-wall", kauf=False):
+def faq_block(items, title, sub="Ihre Frage ist nicht dabei? Rufen Sie an – wir nehmen uns Zeit für Sie.", bg="", kauf=False):
     det = "\n".join(f'<details><summary>{q}</summary><div class="ans"><p>{a}</p></div></details>' for q, a in items)
-    btn = "btn-brick" if kauf else ""
+    btn = ""
     return f"""
     <section class="sec {bg} faq" aria-labelledby="faq-title">
       <div class="wrap split">
@@ -392,7 +396,8 @@ def steps(items, cls=""):
     return f'<ul class="flow {cls}">' + "".join(f"<li><h3>{t}</h3><p>{p}</p></li>" for t, p in items) + "</ul>"
 
 
-TILE_IMG = {"entruempelungen": "abstellkammer", "haushaltsaufloesungen": "retro-raum", "nachlassverwertungen": "bibliothek",
+# Jede Leistung hat ein eigenes Leitbild (kein Foto für mehrere Leistungen)
+TILE_IMG = {"entruempelungen": "garten-herbst", "haushaltsaufloesungen": "retro-raum", "nachlassverwertungen": "bibliothek",
             "antiquitaeten-ankauf": "sammlung", "schluessel-service": "raum-leer", "betriebsaufloesungen": "autowerkstatt",
             "recycling-entsorgung": "hof-metall", "wertverrechnung": "halle-leer"}
 
@@ -403,28 +408,39 @@ SHY = {"Haushaltsauflösung": "Haushalts&shy;auflösung", "Nachlassverwertung": 
        "Schlüssel-Service": "Schlüssel-&#8203;Service", "Verwertung &amp; Entsorgung": "Verwertung &amp; Entsorgung"}
 
 
-def tiles(items, all_tile=True):
+def svc_list(items):
+    """Leistungsregister: am Desktop eine ruhige, typografische Liste mit kleinem Leitbild,
+    mobil kleine Karten (drei pro Reihe)."""
     out = []
     for s_ in items:
-        out.append(f'<li class="tile"><a href="{s_["slug"]}.html"><figure class="photo">{img(TILE_IMG[s_["slug"]], "(max-width: 520px) 92vw, (max-width: 1000px) 46vw, 22vw", alt="")}</figure>'
-                   f'<span class="tx"><span class="t">{SHY.get(s_["title"], s_["title"])}{ARR}</span><span class="d">{s_["short"]}</span></span></a></li>')
+        out.append(f'<li><a href="{s_["slug"]}.html"><figure class="photo">{img(TILE_IMG[s_["slug"]], "(max-width: 640px) 30vw, 6rem", alt="")}</figure>'
+                   f'<span class="t">{SHY.get(s_["title"], s_["title"])}</span><span class="d">{s_["short"]}</span>'
+                   f'<span class="go" aria-hidden="true">{ARR}</span></a></li>')
+    return '<ul class="svc">' + "".join(out) + "</ul>"
+
+
+def tiles(items, all_tile=True):
+    html = svc_list(items)
     if all_tile:
-        out.append(f'<li class="tile tile-all"><a href="leistungen.html"><span class="tx"><span class="t">Alle Leistungen{ARR}</span><span class="d">Inklusive Wertverrechnung – im Überblick</span></span></a></li>')
-    return '<ul class="tiles">' + "".join(out) + "</ul>"
+        html += f'<p style="margin-top:1.75rem"><a class="textlink" href="leistungen.html">Alle Leistungen im Überblick {ARR}</a></p>'
+    return html
 
 
 def ledger(items, numbered=False):
-    """Leistungen als Bildkarten (früher Textliste)."""
-    return tiles(items, all_tile=False)
+    return svc_list(items)
 
 
 def related(exclude):
     items = [s for s in SERVICES if s["slug"] != exclude]
     return f"""
-    <section class="sec" aria-labelledby="more-title">
-      <div class="wrap">
-        <div class="sec-head"><p class="kicker">Räumen &amp; Verwerten</p><h2 id="more-title">Weitere Leistungen</h2></div>
-        {ledger(items)}
+    <section class="sec bg-papier" aria-labelledby="more-title">
+      <div class="wrap split wide-right">
+        <div class="sticky">
+          <p class="kicker">Räumen &amp; Verwerten</p>
+          <h2 id="more-title">Weitere Leistungen</h2>
+          <p class="muted">Oft greift das eine ins andere – etwa eine Haushaltsauflösung mit Antiquitäten-Ankauf und Wertverrechnung.</p>
+        </div>
+        {svc_list(items)}
       </div>
     </section>
 """
@@ -433,20 +449,50 @@ def related(exclude):
 COMPASS_3D = '<svg class="reach-mark" viewBox="0 0 120 124" aria-hidden="true" focusable="false"><defs><linearGradient id="cp-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FD096"/><stop offset=".45" stop-color="#469646"/><stop offset="1" stop-color="#1D4620"/></linearGradient><linearGradient id="cp-rim-in" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F4A22"/><stop offset="1" stop-color="#7DBA73"/></linearGradient><radialGradient id="cp-face" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F1EEE7"/><stop offset="1" stop-color="#D9D3C7"/></radialGradient><radialGradient id="cp-pin" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#F4E2BF"/><stop offset=".5" stop-color="#C49A55"/><stop offset="1" stop-color="#7A5826"/></radialGradient><radialGradient id="cp-stud" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#C6E6C0"/><stop offset=".55" stop-color="#469646"/><stop offset="1" stop-color="#1D4620"/></radialGradient><radialGradient id="cp-shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1F1B17" stop-opacity=".35"/><stop offset="1" stop-color="#1F1B17" stop-opacity="0"/></radialGradient><linearGradient id="cp-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><ellipse cx="62" cy="114" rx="44" ry="7" fill="url(#cp-shadow)"/><circle cx="60" cy="60" r="51" fill="url(#cp-rim)"/><circle cx="60" cy="60" r="44.5" fill="url(#cp-rim-in)"/><circle cx="60" cy="60" r="42" fill="url(#cp-face)"/><g stroke="#2A632D" stroke-linecap="round"><line x1="60.0" y1="25.5" x2="60.0" y2="21.0" stroke-width="2.2"/><line x1="69.4" y1="24.7" x2="70.1" y2="22.3" stroke-width="1.3"/><line x1="78.2" y1="28.4" x2="79.5" y2="26.2" stroke-width="1.3"/><line x1="85.8" y1="34.2" x2="87.6" y2="32.4" stroke-width="1.3"/><line x1="91.6" y1="41.8" x2="93.8" y2="40.5" stroke-width="1.3"/><line x1="95.3" y1="50.6" x2="97.7" y2="49.9" stroke-width="1.3"/><line x1="94.5" y1="60.0" x2="99.0" y2="60.0" stroke-width="2.2"/><line x1="95.3" y1="69.4" x2="97.7" y2="70.1" stroke-width="1.3"/><line x1="91.6" y1="78.2" x2="93.8" y2="79.5" stroke-width="1.3"/><line x1="85.8" y1="85.8" x2="87.6" y2="87.6" stroke-width="1.3"/><line x1="78.2" y1="91.6" x2="79.5" y2="93.8" stroke-width="1.3"/><line x1="69.4" y1="95.3" x2="70.1" y2="97.7" stroke-width="1.3"/><line x1="60.0" y1="94.5" x2="60.0" y2="99.0" stroke-width="2.2"/><line x1="50.6" y1="95.3" x2="49.9" y2="97.7" stroke-width="1.3"/><line x1="41.8" y1="91.6" x2="40.5" y2="93.8" stroke-width="1.3"/><line x1="34.2" y1="85.8" x2="32.4" y2="87.6" stroke-width="1.3"/><line x1="28.4" y1="78.3" x2="26.2" y2="79.5" stroke-width="1.3"/><line x1="24.7" y1="69.4" x2="22.3" y2="70.1" stroke-width="1.3"/><line x1="25.5" y1="60.0" x2="21.0" y2="60.0" stroke-width="2.2"/><line x1="24.7" y1="50.6" x2="22.3" y2="49.9" stroke-width="1.3"/><line x1="28.4" y1="41.8" x2="26.2" y2="40.5" stroke-width="1.3"/><line x1="34.2" y1="34.2" x2="32.4" y2="32.4" stroke-width="1.3"/><line x1="41.7" y1="28.4" x2="40.5" y2="26.2" stroke-width="1.3"/><line x1="50.6" y1="24.7" x2="49.9" y2="22.3" stroke-width="1.3"/></g><g class="cp-needle"><path d="M62.5 22.5 71 62.5 62.5 102.5 54 62.5z" fill="#1F1B17" opacity=".16"/><path d="M60 20 52 60h8z" fill="#7DBA73"/><path d="M60 20 68 60h-8z" fill="#3B8A3C"/><path d="M52 60 60 100V60z" fill="#3A3530"/><path d="M68 60 60 100V60z" fill="#1F1B17"/></g><circle cx="60" cy="60" r="4.6" fill="url(#cp-pin)"/><circle cx="60.0" cy="13.0" r="3.2" fill="url(#cp-stud)"/><circle cx="107.0" cy="60.0" r="3.2" fill="url(#cp-stud)"/><circle cx="60.0" cy="107.0" r="3.2" fill="url(#cp-stud)"/><circle cx="13.0" cy="60.0" r="3.2" fill="url(#cp-stud)"/><path class="cp-glass" d="M24 52a37 37 0 0 1 60-29a42 42 0 0 0-60 29z" fill="url(#cp-glass)"/></svg>'
 
 
-def reach_block(compact=False, bg=""):
-    h = "Wo wir im Einsatz sind" if not compact else "Auch außerhalb von Bad Saulgau?"
+def invite(kauf=False, title=None, lead=None):
+    """Ruhige Einladung zum Gespräch – Abschluss jeder Inhaltsseite, mit dem 3D-Kompass."""
+    h = title or ("Etwas Bestimmtes gesucht? Fragen Sie einfach." if kauf else "Erzählen Sie uns von Ihrem Raum.")
+    ld = lead or ("Ob Maschine, Werkzeug oder Antiquität: Fragen Sie nach dem aktuellen Bestand und vereinbaren Sie Ihren Besuch. " if kauf
+                  else "Ein kurzes Gespräch klärt meist schon das Wichtigste – danach vereinbaren wir bei Bedarf eine Besichtigung, kostenlos und unverbindlich. ") + EINSATZ
+    if kauf:
+        btns = (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>'
+                f'<a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Per E-Mail nachfragen</a>'
+                f'<a class="btn btn-line" href="{KA}" rel="noopener">Zum Kleinanzeigen-Profil {EXT}<span class="sr-only">(externe Website)</span></a>')
+    else:
+        btns = (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>'
+                f'<a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Anfrage per E-Mail senden</a>')
     return f"""
-    <section class="sec-tight {bg}" aria-labelledby="reach-title">
-      <div class="wrap reach">
+    <section class="invite" aria-labelledby="invite-title">
+      <div class="wrap invite-grid">
         {COMPASS_3D}
-        <div class="narrow">
-          <h2 id="reach-title">{h}</h2>
-          <p class="lead">{EINSATZ}</p>
-          <a class="textlink" href="kontakt.html">Möglichkeiten besprechen {ARR}</a>
+        <div>
+          <p class="kicker">{"Schnäppchenkaufhaus · " + BESUCH if kauf else "Persönlich, nach Vereinbarung"}</p>
+          <h2 id="invite-title">{h}</h2>
+          <p class="lead">{ld}</p>
+        </div>
+        <div class="invite-side">
+          {btns}
+          <p>ReEntOpti · {STREET} · {ZIP} {CITY}</p>
         </div>
       </div>
     </section>
 """
+
+
+def reach_block(compact=False, bg=""):
+    return ""
+
+
+RECEIPT = """<div class="receipt-stage"><div class="receipt" role="note" aria-label="Beispielhafter Aufbau eines Angebots mit Wertverrechnung, ohne Beträge">
+            <p class="r-title">Ihr Angebot</p>
+            <p class="r-sub">so ist es aufgebaut</p>
+            <dl>
+              <div class="r-row"><dt>Räumung &amp; Entsorgung</dt><dd>nach Aufwand</dd></div>
+              <div class="r-row r-minus"><dt>Anrechnung verwertbarer Gegenstände</dt><dd>– nach Bewertung</dd></div>
+              <div class="r-row r-total"><dt>Ihr individueller Preis</dt><dd>nach Besichtigung</dd></div>
+            </dl>
+            <p class="r-note">Beispielhafte Darstellung ohne Beträge. Ob eine Anrechnung möglich ist, klären wir bei der Besichtigung.</p>
+          </div></div>"""
 
 
 def compare(before, after, label, cap, sizes="(max-width: 900px) 92vw, 50vw"):
@@ -468,48 +514,16 @@ HOF_CAP = ("<b>Gewerbehof:</b> vorher gelagerte Metallprofile und Leitern, nachh
            "Beide Aufnahmen zeigen dasselbe blaue Hallentor.")
 
 
-def cta_a(title="Sprechen wir über Ihr Vorhaben."):
-    return f"""
-    <section class="cta-band" aria-labelledby="cta-title">
-      <div class="wrap cta-grid">
-        <div>
-          <p class="kicker">Persönlich beraten lassen</p>
-          <h2 id="cta-title">{title}</h2>
-          <p class="lead">Ein kurzes Gespräch klärt meist schon das Wichtigste. Danach vereinbaren wir bei Bedarf einen Besichtigungstermin – unverbindlich.</p>
-        </div>
-        <div class="cta-side">
-          <a class="btn btn-light" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
-          <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Anfrage per E-Mail senden</a>
-          <p>{STREET} · {ZIP} {CITY} · regional und überregional nach Absprache</p>
-        </div>
-      </div>
-    </section>
-"""
+def cta_a(title=None):
+    return invite(title=title)
 
 
 def cta_b():
-    return f"""
-    <section class="cta-band cta-kauf bg-brick bereich-kaufhaus" aria-labelledby="cta-title">
-      <div class="wrap cta-grid">
-        <div>
-          <p class="kicker">Schnäppchenkaufhaus</p>
-          <h2 id="cta-title">Etwas Bestimmtes gesucht? Fragen Sie einfach.</h2>
-          <p class="lead">Ob Maschine, Werkzeug oder Antiquität: Rufen Sie an, fragen Sie nach dem aktuellen Bestand und vereinbaren Sie Ihren Besuch.</p>
-        </div>
-        <div class="cta-side">
-          <span class="badge">{icon("cal")}{BESUCH}</span>
-          <a class="btn btn-brick" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>
-          <a class="btn btn-line" href="{KA}" rel="noopener">Zum Kleinanzeigen-Profil {EXT}<span class="sr-only">(externe Website)</span></a>
-          <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Per E-Mail nachfragen</a>
-          <p>ReEntOpti · {STREET} · {ZIP} {CITY}</p>
-        </div>
-      </div>
-    </section>
-"""
+    return invite(kauf=True)
 
 
 HEAD_COLON = re.compile(r"(<h[1-3][^>]*>)([^<]*?):\s+([^<]*</h[1-3]>)")
-HEAD_COMMA = re.compile(r"(<h[12][^>]*>)([^<,]*?),\s+((?:das|was|dann|vorher|wird|ist|nach|sondern|ohne|wir)\b[^<]*</h[12]>)")
+HEAD_COMMA = re.compile(r"(<h[12][^>]*>)((?:[^<,]|<br>)*?),\s+((?:das|was|dann|vorher|wird|ist|nach|sondern|ohne|wir)\b[^<]*</h[12]>)")
 HEAD_ORT_END = re.compile(r"(<h[1-3][^>]*>)([^<]*?)\s+Bad Saulgau(</h[1-3]>)")
 HEAD_ORT = re.compile(r"(<h[1-3][^>]*>)([^<]*?)Bad Saulgau")
 
@@ -522,13 +536,25 @@ def write(name, html):
     # „Bad Saulgau“ nie trennen; am Ende einer Überschrift in eigene Zeile
     html = HEAD_ORT_END.sub(r"\1\2<br>Bad&nbsp;Saulgau\3", html)
     html = HEAD_ORT.sub(r"\1\2Bad&nbsp;Saulgau", html)
+    # lange Komposita in Überschriften an Silbengrenzen trennbar (mobil)
+    def _shy(m):
+        t = m.group(2)
+        for k, v in SHY.items():
+            if "&shy;" in v and k in t:
+                t = t.replace(k, v)
+        return m.group(1) + t + m.group(3)
+    html = re.sub(r"(<h[1-3][^>]*>)(.*?)(</h[1-3]>)", _shy, html, flags=re.S)
     with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
         f.write(html)
     print("geschrieben:", name)
 
 
+GEWERBE = {"betriebsaufloesungen.html", "recycling-entsorgung.html"}
+
+
 def page(path, title, desc, graph, body, active=None, kauf=False, lightbox=False):
-    html = head(title, desc, path, graph, "bereich-kaufhaus" if kauf else "")
+    cls = "bereich-kaufhaus" if kauf else ("bereich-gewerbe" if path in GEWERBE else "bereich-privat")
+    html = head(title, desc, path, graph, cls)
     html += header(active or path)
     html += '  <main id="main">\n' + body + "  </main>\n"
     html += footer(kauf) + end(lightbox)
@@ -563,179 +589,139 @@ def build_index():
              "Nicht zwingend. Mit unserem Schlüssel-Service können Räumungen nach individueller Absprache, Beauftragung und Prüfung Ihrer Berechtigung auch ohne Ihre Anwesenheit erfolgen.")]
     graph.append(faq_ld(faqs))
     privat = [s for s in SERVICES if s["group"] == "privat"]
+    gew = [s for s in SERVICES if s["group"] == "gewerbe"]
     body = f"""
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap">
-        <p class="kicker">Entrümpelung · Haushaltsauflösung · Nachlass · Bad Saulgau</p>
-        <div class="hero-grid">
-          <h1 id="hero-title"><span class="ln"><span>Wir schaffen Platz&nbsp;–</span></span> <span class="ln green"><span>und bewahren,</span></span> <span class="ln"><span>was Wert hat.</span></span></h1>
-          <div class="hero-side">
-            <p class="lead">ReEntOpti räumt Wohnungen, Häuser und ganze Betriebe – mit Ruhe, Respekt und einem geübten Blick für Dinge, die noch einen Wert haben. Was sich verwerten lässt, kann die Kosten Ihrer Auflösung senken.</p>
-            <div class="actions">
-              <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
-              <a class="btn btn-line" href="kontakt.html">Besichtigung vereinbaren</a>
+    <section class="story" aria-labelledby="hero-title">
+      <div class="story-pin">
+        <div class="wrap story-stage">
+          <div class="story-text">
+            <div class="st-intro">
+              <p class="kicker">Entrümpelung, Haushaltsauflösung &amp; Nachlass – aus Bad&nbsp;Saulgau</p>
+              <h1 id="hero-title">Raum für das, was kommt. <span class="l2">Mit Respekt für das, was war.</span></h1>
+              <p class="lead">Wir räumen Wohnungen, Häuser und Betriebe – ruhig, sorgfältig und so, wie wir es mit Ihnen besprechen. Was noch Wert hat, erkennen wir und können es im Angebot anrechnen.</p>
+              <div class="actions">
+                <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
+                <a class="btn btn-line" href="kontakt.html">Besichtigung vereinbaren</a>
+              </div>
+              <p class="small muted" style="margin:1rem 0 0">Beratung, Besichtigung und Angebot: kostenlos und unverbindlich.</p>
             </div>
-            <ul class="hero-notes">
-              <li>{icon("check")}Persönliche Beratung</li>
-              <li>{icon("check")}Besichtigung &amp; Angebot kostenlos</li>
-            </ul>
+            <ol class="story-steps" aria-label="So entsteht Raum">
+              <li class="on"><b>Sichten</b><span>Wir sehen uns alles in Ruhe an.</span></li>
+              <li><b>Bewerten</b><span>Was Wert hat, wird erkannt.</span></li>
+              <li><b>Verwerten</b><span>Ankauf, Kaufhaus, Weitergabe.</span></li>
+              <li><b>Raum schaffen</b><span>Besenrein, wie besprochen.</span></li>
+            </ol>
           </div>
-        </div>
-        <div class="strip">
-          {print_fig("bibliothek", None, "(max-width: 900px) 55vw, 30vw", lazy=False)}
-          {print_fig("werkstatt-hubwagen", None, "(max-width: 900px) 45vw, 42vw", lazy=False)}
-          {print_fig("sammlung", None, "(max-width: 900px) 30vw, 24vw", lazy=False)}
-        </div>
-      </div>
-      <div class="hero-band" role="note" aria-label="Unser Einsatzgebiet">
-        <div class="wrap"><ul><li>Bad Saulgau</li><li>Regional und überregional</li><li>Privat und Gewerbe</li><li>Besichtigung kostenlos</li></ul></div>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="weg-title">
-      <div class="wrap">
-        <h2 class="sr-only" id="weg-title">Wie können wir Ihnen helfen?</h2>
-        <div class="paths">
-          <div class="path path-a">
-            {print_fig("retro-raum", None, "(max-width: 900px) 92vw, 46vw")}
-            <div class="path-body">
-            <p class="kicker">Räumen &amp; Verwerten</p>
-            <h2>Sie möchten räumen, auflösen oder verwerten lassen?</h2>
-            <p class="who">Für Privatpersonen, Angehörige und Erben, Immobilieneigentümer sowie Unternehmen aus Handel, Handwerk und Industrie.</p>
-            <ul class="path-links">
-              <li><a href="entruempelungen.html">Entrümpelung {ARR}</a></li>
-              <li><a href="haushaltsaufloesungen.html">Haushaltsauflösung {ARR}</a></li>
-              <li><a href="nachlassverwertungen.html">Nachlassverwertung {ARR}</a></li>
-              <li><a href="betriebsaufloesungen.html">Betriebsauflösung {ARR}</a></li>
-              <li><a href="antiquitaeten-ankauf.html">Antiquitäten verkaufen {ARR}</a></li>
-              <li><a href="schluessel-service.html">Schlüssel-Service {ARR}</a></li>
-            </ul>
-            <a class="btn" href="tel:{TEL}">{icon("phone")}Persönlich beraten lassen</a>
-            </div>
-          </div>
-          <div class="path path-b">
-            {print_fig("werkstatt-hubwagen", None, "(max-width: 900px) 92vw, 46vw")}
-            <div class="path-body">
-            <p class="kicker">Stöbern &amp; Kaufen</p>
-            <h2>Sie suchen Werkzeug, Maschinen oder besondere Fundstücke?</h2>
-            <p class="who">Für Sammler, Handwerker, Gewerbetreibende, Wiederverkäufer und alle, die gern stöbern.</p>
-            <span class="badge">{icon("cal")}{BESUCH}</span>
-            <ul class="path-links">
-              <li><a href="schnaeppchenkaufhaus.html">Das Schnäppchenkaufhaus entdecken {ARR}</a></li>
-              <li><a href="{KA}" rel="noopener">Aktuelle Angebote auf Kleinanzeigen<span class="sr-only"> (externe Website)</span> {EXT}</a></li>
-            </ul>
-            <a class="btn" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>
-            </div>
+          <div class="story-visual">
+            <div class="room-glow" aria-hidden="true"></div>
+            {room_html()}
+            <figure class="photo room-fallback">{img("raum-leer", "(max-width: 900px) 92vw, 45vw", alt="Leer geräumtes, helles Zimmer")}</figure>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="sec bg-wall" aria-labelledby="leistungen-title">
-      <div class="wrap">
-        <div class="sec-head-row">
-          <div class="sec-head">
-            <p class="kicker">Unsere Leistungen</p>
-            <h2 id="leistungen-title">Vom Keller bis zur Werkhalle.</h2>
-            <p class="lead">Ein Ansprechpartner, der bewertet, räumt, verwertet und fachgerecht entsorgt – für eine Wohnung genauso wie für einen kompletten Betrieb.</p>
-          </div>
+    <section class="sec bg-papier" aria-labelledby="situ-title">
+      <div class="wrap situ">
+        <div class="situ-intro">
+          <p class="kicker">Ihre Situation</p>
+          <h2 id="situ-title">Manchmal geht es um eine Wohnung.<br><em>Oft um viel mehr.</em></h2>
+          <p class="lead">Hinter jeder Räumung steht ein Anlass – ein Abschied, ein Umzug, ein Neuanfang oder ein Betrieb, der schließt. Wir hören zuerst zu und räumen erst, wenn alles besprochen ist.</p>
         </div>
-        {tiles(privat + [SVC["betriebsaufloesungen"], SVC["recycling-entsorgung"]])}
-      </div>
-    </section>
-
-    <section class="sec on-dark" aria-labelledby="wert-title">
-      <div class="wrap split center">
-        <div>
-          <p class="kicker">Wertverrechnung</p>
-          <h2 id="wert-title">Was noch Wert hat, wird berücksichtigt.</h2>
-          <p class="lead">Möbel, Antiquitäten, Sammlungen, Werkzeuge oder Maschinen: Viele Dinge aus einem Haushalt oder Betrieb haben noch einen wirtschaftlichen Wert. Wir schätzen sie bei der Besichtigung ein und können sie im Angebot anrechnen.</p>
-          <p>So arbeitet der Wert Ihrer Gegenstände für Sie – sachlich bewertet und nachvollziehbar. Wie viel angerechnet werden kann, hängt immer vom Einzelfall ab.</p>
-          <a class="textlink" href="wertverrechnung.html">So funktioniert die Wertverrechnung {ARR}</a>
-        </div>
-        <div class="receipt" role="note" aria-label="Beispielhafter Aufbau eines Angebots mit Wertverrechnung, ohne Beträge">
-          <h3>Ihr Angebot</h3>
-          <p class="r-sub">so ist es aufgebaut</p>
-          <dl>
-            <div class="r-row"><dt>Räumung &amp; Entsorgung</dt><dd>nach Aufwand</dd></div>
-            <div class="r-row r-minus"><dt>Anrechnung verwertbarer Gegenstände</dt><dd>– nach Bewertung</dd></div>
-            <div class="r-row r-total"><dt>Ihr individueller Preis</dt><dd>nach Besichtigung</dd></div>
-          </dl>
-          <p class="r-note">Ob eine Anrechnung möglich ist, klären wir bei der Besichtigung. Pauschale Zusagen machen wir bewusst nicht.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec" aria-labelledby="vertrauen-title">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="kicker">Worauf Sie sich verlassen können</p>
-          <h2 id="vertrauen-title">Diskret. Respektvoll. Verlässlich.</h2>
-          <p class="lead">Eine Haushaltsauflösung oder ein Nachlass ist oft mit Erinnerungen und Abschied verbunden. Deshalb arbeiten wir ruhig, sorgfältig und so, wie wir es mit Ihnen besprochen haben.</p>
-        </div>
-        <ul class="values">
-          <li><h3>Diskretion</h3><p>Was wir in Ihren Räumen sehen, bleibt unter uns.</p></li>
-          <li><h3>Pietät</h3><p>Wir gehen respektvoll mit Dingen um, an denen Erinnerungen hängen.</p></li>
-          <li><h3>Klare Absprachen</h3><p>Besichtigung, Angebot, Räumung – Sie wissen vorher, was passiert.</p></li>
-          <li><h3>Fairness</h3><p>Sachliche Bewertung und eine nachvollziehbare Wertverrechnung.</p></li>
+        <ul class="sit">
+          <li><a href="haushaltsaufloesungen.html"><h3>Ein Zuhause wird aufgelöst</h3><p>Nach einem Umzug oder einem Todesfall. Sagen Sie uns, was Sie behalten möchten – erst dann wird geräumt, und was noch Wert hat, wird angerechnet.</p><span class="to">Haushaltsauflösung {ARR}</span></a></li>
+          <li><a href="nachlassverwertungen.html"><h3>Ein Nachlass wartet auf Entscheidungen</h3><p>Für Erben und Angehörige: diskret, mit Pietät und einer sachlichen Bewertung von Möbeln, Antiquitäten und Sammlungen.</p><span class="to">Nachlassverwertung {ARR}</span></a></li>
+          <li><a href="entruempelungen.html"><h3>Es ist einfach zu viel geworden</h3><p>Keller, Dachboden, Garage, Wohnung oder Grundstück – auch schwierige Fälle. Wir trennen, was verwertet und was entsorgt wird.</p><span class="to">Entrümpelung {ARR}</span></a></li>
+          <li><a href="betriebsaufloesungen.html"><h3>Ein Betrieb schließt</h3><p>Vom Warenlager bis zur Produktionsstätte – auch bei Insolvenz, in Abstimmung mit Insolvenzverwaltern und Vermietern.</p><span class="to">Betriebsauflösung {ARR}</span></a></li>
+          <li><a href="schluessel-service.html"><h3>Sie können nicht vor Ort sein</h3><p>Nach Absprache, Beauftragung und Nachweis Ihrer Berechtigung übernehmen wir Besichtigung, Räumung und Übergabe.</p><span class="to">Schlüssel-Service {ARR}</span></a></li>
         </ul>
       </div>
     </section>
 
-    <section class="sec-tight praxis" aria-labelledby="projekte-title">
-      <div class="wrap split">
-        {compare("hof-metall", "hof-tor", "Gewerbehof", HOF_CAP, "(max-width: 900px) 92vw, 40vw")}
+    <section class="sec" aria-labelledby="leistungen-title">
+      <div class="wrap split wide-left">
         <div>
-          <p class="kicker">Aus der Praxis</p>
-          <h2 id="projekte-title">Echte Einsätze statt Hochglanz.</h2>
-          <p class="lead">Unsere Projektbilder stammen aus dem Arbeitsalltag – von der Wohnung bis zur Werkstatt.</p>
-          <ul class="checks">
-            <li>Schlossereibetrieb nahe Schwäbisch Gmünd: Ankauf mit gesamtem Maschinen- und Fuhrpark, Übergabe an den Insolvenzverwalter</li>
-            <li>Mehrmarken-Autohaus in Singen: Ankauf der gesamten Werkstattausstattung im Rahmen einer Firmeninsolvenz</li>
-            <li>Wohnungsentrümpelung unter erschwerten Bedingungen</li>
-          </ul>
-          <a class="btn btn-line" href="projekte.html">Projekte ansehen {ARR}</a>
+          <div class="svc-group"><h3>Für Privatpersonen, Angehörige und Erben</h3>{svc_list(privat)}</div>
+          <div class="svc-group"><h3>Für Unternehmen, Handwerk und Gewerbe</h3>{svc_list(gew)}</div>
+        </div>
+        <div class="sticky">
+          <p class="kicker">Leistungen</p>
+          <h2 id="leistungen-title">Vom Keller bis zur Werkhalle.</h2>
+          <p class="lead">Ein Ansprechpartner, der bewertet, räumt, verwertet und fachgerecht entsorgt – für eine Wohnung genauso wie für einen kompletten Betrieb.</p>
+          <a class="textlink" href="leistungen.html">Alle Leistungen im Überblick {ARR}</a>
         </div>
       </div>
     </section>
 
-    <section class="sec-tight keyband" aria-labelledby="key-title">
-      <div class="wrap">
-        <div class="key-head">
-          <span class="key-seal" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><use href="#i-keyhouse"/></svg></span>
-          <div class="key-text">
-            <p class="kicker">Schlüssel-Service</p>
-            <h2 id="key-title">Sie können nicht vor Ort sein? Wir übernehmen das.</h2>
-            <p>Für Angehörige und Erben, die weit entfernt wohnen, für Eigentümer mit wenig Zeit – oder wenn der Abschied schwerfällt.</p>
-          </div>
-          <a class="btn btn-light" href="schluessel-service.html">Mehr zum Schlüssel-Service {ARR}</a>
+    <section class="sec on-dark" aria-labelledby="wert-title">
+      <div class="wrap wert">
+        <div>
+          <p class="kicker">Wertverrechnung</p>
+          <h2 id="wert-title">Was noch Wert hat,<br><em>arbeitet für Sie.</em></h2>
+          <p class="lead">Möbel, Antiquitäten, Sammlungen, Werkzeuge oder Maschinen: Vieles aus einem Haushalt oder Betrieb hat noch einen wirtschaftlichen Wert. Wir schätzen es bei der Besichtigung ein und können es im Angebot anrechnen.</p>
+          <p>Wie viel angerechnet werden kann, hängt immer vom Einzelfall ab. Pauschale Zusagen machen wir bewusst nicht – dafür ein Angebot, das Sie nachvollziehen können.</p>
+          <a class="textlink" href="wertverrechnung.html">So funktioniert die Wertverrechnung {ARR}</a>
         </div>
-        {steps([("Absprache", "Wir klären Umfang, Wünsche und Ihre Berechtigung für das Objekt."),
-                ("Schlüsselübergabe", "Die Übergabe vereinbaren wir individuell mit Ihnen."),
-                ("Räumung nach Vorgabe", "Wir räumen wie beauftragt und halten Sie auf dem Laufenden."),
-                ("Abnahme", "Sie nehmen das Objekt ab und erhalten den Schlüssel zurück.")], "flow-row")}
+        {RECEIPT}
+      </div>
+    </section>
+
+    <section class="sec proof" aria-labelledby="projekte-title">
+      <div class="wrap proof-grid">
+        {compare("hof-metall", "hof-tor", "Gewerbehof", HOF_CAP, "(max-width: 900px) 92vw, 58vw")}
+        <div>
+          <p class="kicker">Aus der Praxis</p>
+          <h2 id="projekte-title">Derselbe Hof,<br><em>vorher und nachher.</em></h2>
+          <p class="lead">Echte Aufnahmen aus unserem Arbeitsalltag – ziehen Sie den Regler und sehen Sie, wie aus einem Lagerplatz wieder freie Fläche wurde.</p>
+          <ul class="refs-mini">
+            <li><b>Schlossereibetrieb nahe Schwäbisch Gmünd</b><span>Ankauf mit Maschinen- und Fuhrpark, Übergabe an den Insolvenzverwalter</span></li>
+            <li><b>Mehrmarken-Autohaus in Singen</b><span>Ankauf der gesamten Werkstattausstattung bei einer Firmeninsolvenz</span></li>
+          </ul>
+          <a class="btn btn-line" href="projekte.html">Alle Projekte ansehen {ARR}</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec bg-papier" aria-labelledby="vertrauen-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Unsere Arbeitsweise</p>
+          <h2 id="vertrauen-title">Was Sie von uns erwarten dürfen.</h2>
+          <p class="lead">Eine Haushaltsauflösung oder ein Nachlass ist oft mit Erinnerungen verbunden. Deshalb arbeiten wir ruhig, sorgfältig und so, wie wir es mit Ihnen besprochen haben.</p>
+        </div>
+        <ul class="values">
+          <li><h3>Diskret</h3><p>Was wir in Ihren Räumen sehen, bleibt unter uns.</p></li>
+          <li><h3>Respektvoll</h3><p>Wir gehen behutsam mit Dingen um, an denen Erinnerungen hängen.</p></li>
+          <li><h3>Klar</h3><p>Besichtigung, Angebot, Räumung – Sie wissen vorher, was passiert.</p></li>
+          <li><h3>Fair</h3><p>Sachliche Bewertung und eine nachvollziehbare Wertverrechnung.</p></li>
+        </ul>
       </div>
     </section>
 
     <section class="sec kauf-home bereich-kaufhaus" aria-labelledby="kaufhaus-title">
-      <div class="wrap split center">
+      <div class="wrap kauf-grid">
         <div>
-          <p class="kicker">Schnäppchenkaufhaus Bad Saulgau</p>
-          <h2 id="kaufhaus-title">Stöbern zwischen Werkbank und Antiquität.</h2>
-          <p class="lead">Was aus Verwertungen stammt, bekommt bei uns eine zweite Chance: Maschinen, Werkzeuge und Materialien in Industrie- und Handwerksqualität, dazu Antiquitäten und hochwertiger Trödel – auf mehr als 1.250 m² und mit ständig wechselndem Sortiment.</p>
+          <p class="kicker">Schnäppchenkaufhaus Bad&nbsp;Saulgau</p>
+          <h2 id="kaufhaus-title">Was hier ankommt,<br><em>sucht ein neues Zuhause.</em></h2>
+          <p class="lead">Aus Verwertungen wird eine zweite Chance: Maschinen, Werkzeuge und Materialien in Industrie- und Handwerksqualität, dazu Antiquitäten und hochwertiger Trödel – auf mehr als 1.250&nbsp;m² und mit ständig wechselndem Sortiment.</p>
+          <ul class="fund-tags" aria-label="Was Sie bei uns finden können">
+            <li>Maschinen</li><li>Werkzeug</li><li>Material</li><li>Antiquitäten</li><li>Trödel</li>
+          </ul>
           <span class="badge">{icon("cal")}{BESUCH}</span>
           <div class="actions">
-            <a class="btn btn-brick" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
-            <a class="btn btn-line" href="{KA}" rel="noopener">Aktuelle Angebote entdecken {EXT}<span class="sr-only">(Kleinanzeigen, externe Website)</span></a>
+            <a class="btn" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
+            <a class="btn btn-line" href="{KA}" rel="noopener">Aktuelle Angebote {EXT}<span class="sr-only">(Kleinanzeigen, externe Website)</span></a>
           </div>
         </div>
-        {print_fig("werkstatt-hubwagen", "Maschinen, Geräte und ein antiker Schrank", "(max-width: 900px) 92vw, 44vw")}
+        <div class="table-prints">
+          <div class="print">{print_fig("werkstatt-hubwagen", None, "(max-width: 900px) 60vw, 34vw")}</div>
+          <div class="print">{print_fig("sammlung", None, "(max-width: 900px) 50vw, 28vw")}</div>
+        </div>
       </div>
     </section>
 """
-    body += reach_block()
-    body += faq_block(faqs, "Kurz beantwortet")
-    body += cta_a()
+    body += faq_block(faqs, "Kurz beantwortet", bg="bg-papier")
+    body += invite()
     page("index.html", "Entrümpelung &amp; Haushaltsauflösung Bad Saulgau | ReEntOpti",
          "ReEntOpti aus Bad Saulgau: Entrümpelungen, Haushaltsauflösungen, Nachlass- und Betriebsauflösungen mit Wertverrechnung – regional und überregional. Dazu das Schnäppchenkaufhaus, Besuch nach Vereinbarung.",
          graph, body)
@@ -763,12 +749,15 @@ def build_leistungen():
           <div class="svc-group"><h3>Unser Grundsatz bei jedem Auftrag</h3>{ledger([SVC["wertverrechnung"]], numbered=False)}</div>
         </div>
         <div class="sticky">
-          {print_fig("autowerkstatt", "Werkstattausstattung vor der Verwertung", "(max-width: 900px) 92vw, 30vw")}
+          <p class="kicker">Unser Grundsatz</p>
+          <h2 style="font-size:clamp(1.5rem,2.2vw,1.9rem)">Erst verwerten, dann entsorgen.</h2>
+          <p class="muted">Bei jedem Auftrag schauen wir zuerst, was noch Wert hat. Das schont die Umwelt – und kann Ihre Kosten senken.</p>
+          <a class="textlink" href="wertverrechnung.html">Zur Wertverrechnung {ARR}</a>
         </div>
       </div>
     </section>
 
-    <section class="sec bg-wall" id="sonderaufgaben" aria-labelledby="sonder-title">
+    <section class="sec bg-papier" id="sonderaufgaben" aria-labelledby="sonder-title">
       <div class="wrap split center">
         <div>
           <p class="kicker">Sonderaufgaben</p>
@@ -781,12 +770,11 @@ def build_leistungen():
       </div>
     </section>
 """
-    body += reach_block()
     body += f"""
-    <section class="sec-tight bg-brick bereich-kaufhaus" aria-labelledby="kauf-hint">
+    <section class="sec-tight bg-karton bereich-kaufhaus" aria-labelledby="kauf-hint">
       <div class="wrap split center">
         <h2 id="kauf-hint" style="margin:0">Sie möchten nicht räumen lassen, sondern einkaufen?</h2>
-        <div><p class="lead">Dann sind Sie in unserem Schnäppchenkaufhaus richtig – {BESUCH}.</p><a class="btn btn-brick" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
+        <div><p class="lead">Dann sind Sie in unserem Schnäppchenkaufhaus richtig – {BESUCH}.</p><a class="btn" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
       </div>
     </section>
 """
@@ -798,7 +786,7 @@ def build_leistungen():
 
 # ================================================================ LEISTUNGSSEITEN (Bereich A)
 def service_page(slug, title_tag, desc, h1, lead, body, faqs, image, caption, kicker="Räumen &amp; Verwerten",
-                 proc=STD_STEPS, proc_title="So läuft es ab", reach=True, extra_head=""):
+                 proc=STD_STEPS, proc_title="So läuft es ab", reach=True, extra_head="", visual=None):
     s = SVC[slug]
     trail = [("./", "Start"), ("leistungen.html", "Leistungen"), (slug + ".html", s["nav"])]
     graph = [{"@type": "Service", "@id": SITE + slug + ".html#service", "name": strip(s["title"]), "description": strip(desc),
@@ -806,21 +794,21 @@ def service_page(slug, title_tag, desc, h1, lead, body, faqs, image, caption, ki
              dict(BUSINESS), crumbs_ld(trail)]
     if faqs:
         graph.append(faq_ld(faqs))
-    html = page_head(trail, kicker, h1, lead, image=image, caption=caption, actions=a_actions(), extra=extra_head)
+    if visual is None and image is not None:
+        image = TILE_IMG[slug]          # Leitbild der Leistung (einheitlich mit dem Register)
+    html = page_head(trail, kicker, h1, lead, image=image, caption=caption, actions=a_actions(), extra=extra_head, visual=visual)
     html += body
     if proc:
         html += f"""
-    <section class="sec bg-wall" aria-labelledby="ablauf-title">
+    <section class="sec bg-papier" aria-labelledby="ablauf-title">
       <div class="wrap">
         <div class="sec-head"><p class="kicker">Ablauf</p><h2 id="ablauf-title">{proc_title}</h2></div>
         {steps(proc)}
       </div>
     </section>
 """
-    if reach:
-        html += reach_block(compact=True)
     if faqs:
-        html += faq_block(faqs, f"Fragen zu: {s['nav']}", bg="bg-wall" if not reach else "bg-wall")
+        html += faq_block(faqs, f"Fragen zu: {s['nav']}", bg="")
     html += related(slug)
     html += cta_a()
     page(slug + ".html", title_tag, desc, graph, html)
@@ -854,7 +842,7 @@ def build_services():
           <h2 id="praxis-title">Eine Wohnung unter erschwerten Bedingungen</h2>
           <p>Eine Wohnungsentrümpelung unter schwierigen Voraussetzungen – im Anschluss konnte die Immobilie über die Sparkasse zu einem guten Preis verkauft werden.</p>
         </div>
-        {print_fig("abstellkammer", "Abstellraum vor der Räumung", "(max-width: 900px) 92vw, 40vw")}
+        <div class="print">{print_fig("inspektion", None, "(max-width: 900px) 92vw, 40vw")}</div>
       </div>
     </section>
 """
@@ -884,7 +872,11 @@ def build_services():
             <li>Auf Wunsch ohne Ihre Anwesenheit – mit dem <a href="schluessel-service.html">Schlüssel-Service</a></li>
           </ul>
         </div>
-        {print_fig("raum-leer", "Leer geräumtes Zimmer nach der Auflösung", "(max-width: 900px) 92vw, 40vw")}
+        <div class="notice">
+          <h3>Bevor geräumt wird</h3>
+          <p>Sie sagen uns, was bleiben soll: Erinnerungsstücke, Fotos, Unterlagen. Erst wenn alles abgesprochen ist, beginnen wir – und was noch Wert hat, wird bei der Besichtigung eingeschätzt.</p>
+          <ul class="tags" aria-label="Beispiele für Dinge, die wir einschätzen"><li>Mobiliar</li><li>Wertgegenstände</li><li>Sammlungen</li><li>Hausrat</li></ul>
+        </div>
       </div>
     </section>
 """
@@ -918,9 +910,10 @@ def build_services():
             <li>Auf Wunsch ohne Ihre Anwesenheit – mit dem <a href="schluessel-service.html">Schlüssel-Service</a></li>
           </ul>
         </div>
-        <div>
-          {print_fig("sammlung", "Sammlerstücke", "(max-width: 900px) 92vw, 36vw")}
-          <ul class="tags" style="margin-top:1.75rem" aria-label="Beispiele für Gegenstände, die wir bewerten">
+        <div class="notice">
+          <h3>Was wir bei einem Nachlass bewerten</h3>
+          <p>Möbel, Antiquitäten und Sammlungen schätzen wir sachlich ein. Was wir ankaufen, wird bezahlt oder angerechnet – was bleiben soll, bleibt.</p>
+          <ul class="tags" aria-label="Beispiele für Gegenstände, die wir bewerten">
             <li>Münzen</li><li>Orden</li><li>Uniformen</li><li>Blechspielzeug</li><li>Puppen</li><li>Möbel</li><li>Sakrale Gegenstände</li>
           </ul>
         </div>
@@ -955,7 +948,7 @@ def build_services():
             <li>Übergabe der geräumten Immobilie</li>
           </ul>
         </div>
-        {print_fig("halle-leer", "Leer geräumte Halle", "(max-width: 900px) 92vw, 40vw")}
+        <div class="print">{print_fig("autohaus-pylon", None, "(max-width: 900px) 92vw, 40vw")}</div>
       </div>
     </section>
 
@@ -1005,10 +998,10 @@ def build_services():
       </div>
     </section>
 
-    <section class="sec-tight bg-brick bereich-kaufhaus" aria-labelledby="kauf-hint">
+    <section class="sec-tight bg-karton bereich-kaufhaus" aria-labelledby="kauf-hint">
       <div class="wrap split center">
         <div><p class="kicker">Gut zu wissen</p><h2 id="kauf-hint" style="margin:0">Sie möchten Antiquitäten <em>kaufen</em>, nicht verkaufen?</h2></div>
-        <div><p class="lead">Antiquitäten und Sammlerstücke aus unseren Verwertungen finden Sie in unserem Schnäppchenkaufhaus – {BESUCH}.</p><a class="btn btn-brick" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
+        <div><p class="lead">Antiquitäten und Sammlerstücke aus unseren Verwertungen finden Sie in unserem Schnäppchenkaufhaus – {BESUCH}.</p><a class="btn" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
       </div>
     </section>
 """
@@ -1074,16 +1067,11 @@ def build_services():
           <p>Eine pauschal kostenlose Entrümpelung oder eine garantierte Auszahlung sagen wir nicht zu. Ob und in welcher Höhe eine Anrechnung möglich ist, erfahren Sie nach der Besichtigung – nachvollziehbar und ohne Verpflichtung.</p>
         </div>
         <div class="sticky">
-          <div class="receipt" role="note" aria-label="Beispielhafter Aufbau eines Angebots mit Wertverrechnung, ohne Beträge">
-            <h3>Ihr Angebot</h3>
-            <p class="r-sub">so ist es aufgebaut</p>
-            <dl>
-              <div class="r-row"><dt>Räumung &amp; Entsorgung</dt><dd>nach Aufwand</dd></div>
-              <div class="r-row r-minus"><dt>Anrechnung verwertbarer Gegenstände</dt><dd>– nach Bewertung</dd></div>
-              <div class="r-row r-total"><dt>Ihr individueller Preis</dt><dd>nach Besichtigung</dd></div>
-            </dl>
-            <p class="r-note">Beispielhafte Darstellung ohne Beträge. Jedes Angebot wird einzeln erstellt.</p>
-          </div>
+          <ul class="values one-col">
+            <li><h3>Sachlich</h3><p>Zustand, Nachfrage und Menge entscheiden – nicht ein Pauschalbetrag.</p></li>
+            <li><h3>Nachvollziehbar</h3><p>Im Angebot sehen Sie, was angerechnet wird und wofür.</p></li>
+            <li><h3>Ohne Verpflichtung</h3><p>Sie prüfen das Angebot in Ruhe. Erst danach wird beauftragt.</p></li>
+          </ul>
         </div>
       </div>
     </section>
@@ -1100,7 +1088,7 @@ def build_services():
                  "Wie die Wertverrechnung bei ReEntOpti funktioniert: Verwertbare Gegenstände werden individuell bewertet und können die Kosten einer Entrümpelung oder Haushaltsauflösung senken.",
                  "Wertverrechnung: Was Wert hat, senkt Ihre Kosten",
                  "Bei Entrümpelungen, Haushalts-, Nachlass- und Betriebsauflösungen berücksichtigen wir, was sich noch verwerten lässt. Sachlich bewertet, individuell und ohne leere Versprechen.",
-                 body, faqs, "bibliothek", "Möbel, Bücher und Hausrat – oft mit Restwert", kicker="Unser Grundsatz", proc=proc, proc_title="Von der Besichtigung zum Angebot")
+                 body, faqs, None, None, kicker="Unser Grundsatz", proc=proc, proc_title="Von der Besichtigung zum Angebot", visual=RECEIPT)
 
     # ---------- Schlüssel-Service
     body = f"""
@@ -1152,9 +1140,9 @@ def build_kaufhaus():
              "Einen Teil unseres Sortiments bieten wir auf unserem Kleinanzeigen-Profil an. Das Angebot wechselt laufend."),
             ("Wo ist das Schnäppchenkaufhaus?", f"ReEntOpti, {STREET}, {ZIP} {CITY}.")]
     graph = [dict(BUSINESS), crumbs_ld(trail), faq_ld(faqs)]
-    actions = (f'<a class="btn btn-brick" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>'
+    actions = (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>'
                f'<a class="btn btn-line" href="{KA}" rel="noopener">Aktuelle Angebote entdecken {EXT}<span class="sr-only">(Kleinanzeigen, externe Website)</span></a>')
-    body = page_head(trail, "Stöbern &amp; Kaufen", "Schnäppchenkaufhaus Bad Saulgau",
+    body = page_head(trail, "Stöbern &amp; Kaufen", "Schnäppchen&shy;kaufhaus Bad Saulgau",
                      "Maschinen, Werkzeuge und Materialien in Industrie- und Handwerksqualität, dazu Antiquitäten und hochwertiger Trödel: Auf mehr als 1.250 m² Verkaufsfläche wechselt unser Sortiment ständig – zu moderaten Preisen.",
                      image="werkstatt-hubwagen", caption="Maschinen, Geräte und ein antiker Schrank",
                      actions=actions, extra=f'<span class="badge">{icon("cal")}{BESUCH}</span>')
@@ -1176,7 +1164,7 @@ def build_kaufhaus():
       </div>
     </section>
 
-    <section class="sec bg-brick" aria-labelledby="besuch-title">
+    <section class="sec bg-karton" aria-labelledby="besuch-title">
       <div class="wrap split">
         <div>
           <span class="badge">{icon("cal")}{BESUCH}</span>
@@ -1198,27 +1186,25 @@ def build_kaufhaus():
           <p class="kicker">Online stöbern</p>
           <h2 id="online-title">Aktuelle Angebote auf Kleinanzeigen</h2>
           <p class="lead">Nicht jeder Käufer wohnt um die Ecke. Einen Teil unseres Sortiments bieten wir deshalb auch online an – vor allem Maschinen, Ersatzteile, Werkzeuge und Betriebsausstattung.</p>
-          <a class="btn btn-brick" href="{KA}" rel="noopener">Zum Kleinanzeigen-Profil {EXT}<span class="sr-only">(externe Website)</span></a>
+          <a class="btn" href="{KA}" rel="noopener">Zum Kleinanzeigen-Profil {EXT}<span class="sr-only">(externe Website)</span></a>
         </div>
         <div class="contact-card">
           <h3>Unser Profil auf Kleinanzeigen</h3>
           <ul class="contact-lines">
-            <li><span class="lbl">Anbieter</span><span class="val" style="font-size:1.15rem">Gewerblicher Anbieter</span></li>
-            <li><span class="lbl">Aktiv seit</span><span class="val" style="font-size:1.15rem">03.01.2015</span><span class="note">Datum des Plattform-Profils – nicht das Gründungsjahr des Unternehmens.</span></li>
-            <li><span class="lbl">Im Profil</span><span class="val" style="font-size:1.15rem">„TOP Zufriedenheit“, „Besonders freundlich“</span><span class="note">Kennzeichnungen der Plattform laut öffentlichem Profil, Stand November 2026.</span></li>
+            <li><span class="lbl">Anbieter</span><span class="val sm">Gewerblicher Anbieter</span></li>
+            <li><span class="lbl">Aktiv seit</span><span class="val sm">03.01.2015</span><span class="note">Datum des Plattform-Profils – nicht das Gründungsjahr des Unternehmens.</span></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="sec-tight bg-wall" aria-labelledby="ankauf-hint">
+    <section class="sec-tight bg-papier" aria-labelledby="ankauf-hint">
       <div class="wrap split center">
         <h2 id="ankauf-hint" style="margin:0">Sie möchten Antiquitäten verkaufen statt kaufen?</h2>
         <div><p class="lead">Dann ist unser Antiquitäten-Ankauf der richtige Ansprechpartner.</p><a class="textlink" href="antiquitaeten-ankauf.html">Zum Antiquitäten-Ankauf {ARR}</a></div>
       </div>
     </section>
 """
-    body += reach_block(compact=True)
     body += faq_block(faqs, "Fragen zum Kaufhaus", sub="Sie suchen etwas Bestimmtes? Fragen Sie einfach nach.", bg="", kauf=True)
     body += cta_b()
     page(slug + ".html", "Schnäppchenkaufhaus Bad Saulgau – Besuch nach Vereinbarung | ReEntOpti",
@@ -1230,11 +1216,12 @@ def build_kaufhaus():
 GALLERY = [
     ("Wohnräume", [("bibliothek", "Wohnzimmer vor der Auflösung"), ("raum-leer", "Leer geräumtes Zimmer"),
                    ("retro-raum", "Geräumter Wohnraum"), ("inspektion", "Sichtung mit Schutzausrüstung"),
-                   ("abstellkammer", "Abstellraum vor der Räumung"), ("betonraum", "Geräumter Kellerraum")]),
+                   ("abstellkammer", "Abstellraum vor der Räumung")]),
     ("Gewerbe &amp; Industrie", [("autowerkstatt", "Werkstattausstattung"), ("halle-leer", "Geräumte Halle"),
                                  ("werkstatt-hubwagen", "Maschinen &amp; Gerätschaften"), ("autohaus-pylon", "Einsatz auf einem Gewerbehof"),
                                  ("gewerbe-fassade", "Gewerbeobjekt")]),
-    ("Außenbereiche", [("garten-winter", "Verwildertes Grundstück"), ("garten-herbst", "Grundstück &amp; Außenbereich")]),
+    ("Keller &amp; Außenbereiche", [("garten-winter", "Verwildertes Grundstück"), ("garten-herbst", "Grundstück &amp; Außenbereich"),
+                                  ("betonraum", "Geräumter Kellerraum")]),
 ]
 
 
@@ -1250,7 +1237,7 @@ def build_projekte():
         gid = re.sub(r"[^a-z]", "", strip(gname).lower())[:12]
         groups.append(f'<div class="gallery-group"><h3 id="g-{gid}">{gname}</h3><ul class="gallery" aria-labelledby="g-{gid}">{lis}</ul></div>')
     body = page_head(trail, "Projekte", "Einblicke in unsere Arbeit",
-                     "Wohnräume, Werkstätten, Hallen und Außenflächen – unverfälschte Aufnahmen aus dem Arbeitsalltag, keine Stockfotos.")
+                     "Wohnräume, Werkstätten, Hallen und Außenflächen – unverfälschte Aufnahmen aus unserem Arbeitsalltag. Keine Stockfotos, keine nachbearbeiteten Ergebnisse.")
     body += f"""
     <section class="sec" aria-labelledby="ba-title">
       <div class="wrap split center">
@@ -1264,7 +1251,7 @@ def build_projekte():
       </div>
     </section>
 
-    <section class="sec bg-wall" aria-labelledby="ref-title">
+    <section class="sec bg-papier" aria-labelledby="ref-title">
       <div class="wrap">
         <div class="sec-head"><p class="kicker">Referenzen</p><h2 id="ref-title">Ausgewählte Aufträge</h2></div>
         <ul class="refs">
@@ -1282,7 +1269,6 @@ def build_projekte():
       </div>
     </section>
 """
-    body += reach_block(compact=True, bg="bg-wall")
     body += cta_a()
     page("projekte.html", "Projekte &amp; Referenzen: Entrümpelung und Betriebsauflösung | ReEntOpti",
          "Echte Projektbilder und Referenzen von ReEntOpti: Wohnungsentrümpelung, Betriebsauflösungen bei Firmeninsolvenz, Gewerbehof vorher und nachher.",
@@ -1294,8 +1280,8 @@ def build_ueber():
     trail = [("./", "Start"), ("ueber-uns.html", "Über uns")]
     graph = [dict(BUSINESS), crumbs_ld(trail)]
     body = page_head(trail, "Über uns", "Ein Unternehmen, das anpackt – und hinschaut.",
-                     f"ReEntOpti steht seit vielen Jahren für Auflösungen, Verwertungen und besondere Fundstücke aus Bad Saulgau. Heute führt {OWNER} das Unternehmen als Inhaber.",
-                     image="inspektion", caption="Sorgfältige Sichtung vor der Räumung")
+                     f"ReEntOpti steht für Auflösungen, Verwertungen und besondere Fundstücke aus Bad Saulgau. Inhaber des Unternehmens ist {OWNER}.",
+                     visual=f'<div class="mini-room">{room_html(stage=3)}</div>')
     body += f"""
     <section class="sec" aria-labelledby="name-title">
       <div class="wrap split">
@@ -1313,12 +1299,12 @@ def build_ueber():
       </div>
     </section>
 
-    <section class="sec bg-wall" aria-labelledby="werte-title">
+    <section class="sec bg-papier" aria-labelledby="werte-title">
       <div class="wrap">
         <div class="sec-head">
           <p class="kicker">Unsere Haltung</p>
           <h2 id="werte-title">Vertrauen ist die Grundlage jedes Auftrags.</h2>
-          <p class="lead">Seit vielen Jahren arbeiten wir mit dem Vertrauen unserer Auftraggeber – weil wir mit Diskretion, Pietät, Seriosität und Fairness arbeiten.</p>
+          <p class="lead">Wer uns in seine Räume lässt, vertraut uns etwas an. Deshalb arbeiten wir mit Diskretion, Pietät, Seriosität und Fairness.</p>
         </div>
         <ul class="values">
           <li><h3>Diskretion</h3><p>Was wir sehen, bleibt unter uns. Ihre Privatsphäre ist selbstverständlich.</p></li>
@@ -1334,12 +1320,12 @@ def build_ueber():
         <div class="sec-head"><p class="kicker">Zwei Bereiche, ein Unternehmen</p><h2 id="zwei-title">Wir räumen – und wir verkaufen weiter.</h2></div>
         <div class="two-col">
           <div>
-            {print_fig("autowerkstatt", "Räumen &amp; Verwerten", "(max-width: 900px) 92vw, 40vw", ar="4 / 3")}
+            <div class="print">{print_fig("halle-leer", None, "(max-width: 900px) 92vw, 40vw", ar="4 / 3")}</div>
             <p style="margin-top:1.25rem">Entrümpelungen, Haushalts-, Nachlass- und Betriebsauflösungen, Antiquitäten-Ankauf und Schlüssel-Service.</p>
             <a class="textlink" href="leistungen.html">Zu den Leistungen {ARR}</a>
           </div>
           <div class="bereich-kaufhaus">
-            {print_fig("sammlung", "Stöbern &amp; Kaufen", "(max-width: 900px) 92vw, 40vw", ar="4 / 3")}
+            <div class="print">{print_fig("werkstatt-hubwagen", None, "(max-width: 900px) 92vw, 40vw", ar="4 / 3")}</div>
             <p style="margin-top:1.25rem">Das Schnäppchenkaufhaus in Bad Saulgau mit wechselndem Sortiment – {BESUCH}.</p>
             <a class="textlink" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
           </div>
@@ -1347,10 +1333,9 @@ def build_ueber():
       </div>
     </section>
 """
-    body += reach_block(bg="bg-wall")
     body += cta_a()
     page("ueber-uns.html", "Über ReEntOpti – Inhaber Andreas Jaschinski, Bad Saulgau",
-         "ReEntOpti aus Bad Saulgau: seit vielen Jahren Auflösungen, Verwertungen und besondere Fundstücke. Inhaber Andreas Jaschinski. Diskret, respektvoll und fair.",
+         "ReEntOpti aus Bad Saulgau: Auflösungen, Verwertungen und besondere Fundstücke. Inhaber Andreas Jaschinski. Diskret, respektvoll und fair.",
          graph, body)
 
 
@@ -1406,8 +1391,8 @@ def build_kontakt():
       </div>
     </section>
 """
-    body += reach_block(bg="bg-wall")
-    body += faq_block(faqs, "Gut zu wissen", bg="")
+    body += faq_block(faqs, "Gut zu wissen", bg="bg-papier")
+    body += invite(title="Wir freuen uns auf Ihren Anruf.")
     page("kontakt.html", "Kontakt &amp; Anfahrt | ReEntOpti Bad Saulgau",
          f"Kontakt zu ReEntOpti in Bad Saulgau: Telefon {TEL_D}, Mobil {MOB_D}, E-Mail {MAIL}. Termine für Besichtigung, Ankauf und Kaufhaus-Besuch nach Vereinbarung.",
          graph, body)
@@ -1625,7 +1610,7 @@ def build_meta():
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
     write("site.webmanifest", json.dumps({
         "name": "ReEntOpti – Recycling | Entsorgung | Optimierung", "short_name": "ReEntOpti", "start_url": "./",
-        "display": "browser", "background_color": "#F5F0E6", "theme_color": "#F5F0E6",
+        "display": "browser", "background_color": "#F2EDE3", "theme_color": "#F2EDE3",
         "icons": [{"src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"},
                   {"src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=2) + "\n")
     svc_lines = "\n".join(f"- [{strip(s['title'])}]({SITE}{s['slug']}.html): {strip(s['short'])}" for s in SERVICES)

@@ -11,6 +11,10 @@ Ein zusätzliches Git-Tag ließ sich aus der Arbeitsumgebung nicht pushen. Der P
 
 ---
 
+## 0b. Aktuell: Neukonzept „Raum für das, was kommt“ (09.12.2026)
+
+Vollständige Dokumentation in [`NEUKONZEPT-SEELE.md`](NEUKONZEPT-SEELE.md). Die folgenden Abschnitte beschreiben frühere Stände.
+
 ## 0a. Überarbeitung 6 „Seele“ (09.12.2026)
 
 Stimmung des Moodbilds (Salbeiwand im Seitenlicht, Patina-Grün, Holz, Ziegel, Beton) ohne gezeichnete Requisiten:

@@ -12,7 +12,8 @@ python3 tools/build.py --production  # Livefassung für www.reentopti.de (indexi
 
 Weitere Werkzeuge:
 - `tools/make_logo.py` erzeugt aus `tools/logo-original-kunde.png` das Logo (`assets/img/logo.webp`, `logo.png`, `logo-negativ.webp`) und die Favicons. Benötigt Pillow.
-- Schriften: Lora (Überschriften) und Nunito Sans (Grundschrift), beide OFL, lokal unter `assets/fonts/`.
+- Schriften: Fraunces (Überschriften) und Nunito Sans (Grundschrift), beide OFL, lokal unter `assets/fonts/`.
+- 3D-Raum der Startseite: `tools/room3d.py` (reines HTML/CSS 3D, Stufen per `assets/js/main.js`).
 - `tools/og-image.html` ist die Vorlage für das Teilen-Vorschaubild `assets/img/og-image.jpg` (Screenshot mit 1200 × 630 px).
 
 ## Dokumentation
