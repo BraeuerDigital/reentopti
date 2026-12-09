@@ -81,18 +81,6 @@ def print_fig(name, caption=None, sizes="(max-width: 900px) 92vw, 40vw", lazy=Tr
     return f'<figure class="{c}"{st}>{img(name, sizes, alt=alt, lazy=lazy)}</figure>'
 
 
-def frame(name, sizes, lazy=True, kind="wood", cls="", ar=None, alt=None):
-    """Echtes Projektfoto in einem Bilderrahmen, der wie im Stimmungsbild an der Wand lehnt (rein gestalterisch)."""
-    st = f' style="--ar:{ar}"' if ar else ""
-    return (f'<figure class="frame frame-{kind} {cls}"{st}><div class="frame-in">{img(name, sizes, alt=alt, lazy=lazy)}</div></figure>')
-
-
-ROOM_DECOR = """<div class="room-wall" aria-hidden="true"><div class="room-light"></div><div class="room-leaves"><img src="assets/img/blatt-schatten.svg" alt="" width="900" height="1000"></div></div>
-      <div class="room-floor" aria-hidden="true"></div>"""
-
-LAMP = """<div class="room-lamp" aria-hidden="true"><svg viewBox="0 0 120 260" focusable="false"><path d="M60 0v150" stroke="#2a2b26" stroke-width="2"/><path d="M52 150h16v14H52z" fill="#3a3b35"/><path d="M60 162c-30 0-50 22-54 46h108c-4-24-24-46-54-46z" fill="#4a4f45"/><path d="M6 208h108" stroke="#2f332c" stroke-width="3"/><ellipse cx="60" cy="210" rx="16" ry="5" fill="#fff6d8"/></svg><div class="lamp-glow"></div></div>"""
-
-
 def icon(name, cls=""):
     c = f' class="{cls}"' if cls else ""
     return f'<svg{c} aria-hidden="true" focusable="false"><use href="#i-{name}"/></svg>'
@@ -351,13 +339,12 @@ def crumbs(trail):
 
 
 def page_head(trail, kicker, h1, lead, image=None, caption=None, actions=None, extra=""):
-    fig = frame(image, "(max-width: 900px) 80vw, 30vw", lazy=False, kind="wood", cls="lean") if image else ""
+    fig = print_fig(image, caption, "(max-width: 900px) 92vw, 34vw", lazy=False) if image else ""
     act = f'<div class="actions">{actions}</div>' if actions else ""
     return f"""
-    <section class="page-head room room-lite" aria-labelledby="page-title">
-      {ROOM_DECOR}
+    <section class="page-head" aria-labelledby="page-title">
       <div class="wrap page-head-grid{'' if image else ' solo'}">
-        <div class="room-copy">
+        <div>
           {crumbs(trail)}
           <p class="kicker">{kicker}</p>
           <h1 id="page-title">{h1}</h1>
@@ -365,7 +352,7 @@ def page_head(trail, kicker, h1, lead, image=None, caption=None, actions=None, e
           {extra}
           {act}
         </div>
-        {f'<div class="room-props">{fig}</div>' if fig else ''}
+        {fig}
       </div>
     </section>
 """
@@ -536,13 +523,10 @@ def build_index():
     graph.append(faq_ld(faqs))
     privat = [s for s in SERVICES if s["group"] == "privat"]
     body = f"""
-    <section class="hero room" aria-labelledby="hero-title">
-      {ROOM_DECOR}
-      {LAMP}
+    <section class="hero bg-wall" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
-        <div class="room-copy">
-          <p class="kicker hero-kicker">Entrümpelung · Haushaltsauflösung · Nachlass · Bad Saulgau</p>
-          <h1 id="hero-title"><span class="ln">Wir schaffen Platz –</span> <span class="ln">und bewahren,</span> <span class="ln">was Wert hat.</span></h1>
+        <div>
+          <h1 id="hero-title"><span class="h1-sub">Entrümpelung · Haushaltsauflösung · Nachlass · Bad Saulgau</span>Wir schaffen Platz – und bewahren, was Wert hat.</h1>
           <p class="lead">ReEntOpti räumt Wohnungen, Häuser und ganze Betriebe – mit Ruhe, Respekt und einem geübten Blick für Dinge, die noch einen Wert haben. Was sich verwerten lässt, kann die Kosten Ihrer Auflösung senken.</p>
           <div class="actions">
             <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
@@ -554,17 +538,13 @@ def build_index():
             <li>{icon("check")}Regional und überregional</li>
           </ul>
         </div>
-        <div class="room-props props-3">
-          <div class="prop-bricks" aria-hidden="true"></div>
-          {frame("bibliothek", "(max-width: 900px) 52vw, 24vw", lazy=False, kind="green", cls="p1", ar="3 / 4.6")}
-          {frame("werkstatt-hubwagen", "(max-width: 900px) 40vw, 18vw", lazy=False, kind="wood", cls="p2", ar="4 / 5")}
-          {frame("sammlung", "(max-width: 900px) 34vw, 14vw", lazy=False, kind="white", cls="p3", ar="1 / 1")}
+        <div class="stage">
+          {print_fig("bibliothek", None, "(max-width: 900px) 92vw, 46vw", lazy=False, cls="s1")}
         </div>
       </div>
-      <button class="motion-toggle" type="button" aria-pressed="false"><span class="mt-ico" aria-hidden="true"></span><span class="mt-label">Bewegung anhalten</span></button>
     </section>
 
-    <section class="sec-tight bg-concrete paths-sec" aria-labelledby="weg-title">
+    <section class="sec-tight bg-concrete" aria-labelledby="weg-title" style="padding-top:clamp(1rem,3vw,2rem)">
       <div class="wrap">
         <h2 class="sr-only" id="weg-title">Wie können wir Ihnen helfen?</h2>
         <div class="paths">
@@ -609,7 +589,7 @@ def build_index():
           <p style="margin-top:1.5rem"><a class="textlink" href="leistungen.html">Alle Leistungen im Überblick {ARR}</a></p>
         </div>
         <div class="sticky">
-          {frame("inspektion", "(max-width: 900px) 92vw, 32vw", kind="wood", cls="hang")}
+          {print_fig("inspektion", "Sorgfältige Sichtung – wenn nötig mit Schutzausrüstung", "(max-width: 900px) 92vw, 32vw")}
         </div>
       </div>
     </section>
@@ -687,7 +667,7 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec bg-brick bereich-kaufhaus kauf-home" aria-labelledby="kaufhaus-title">
+    <section class="sec bg-brick bereich-kaufhaus" aria-labelledby="kaufhaus-title">
       <div class="wrap split center">
         <div>
           <p class="kicker">Schnäppchenkaufhaus Bad Saulgau</p>
@@ -699,7 +679,7 @@ def build_index():
             <a class="btn btn-line" href="{KA}" rel="noopener">Aktuelle Angebote entdecken {EXT}<span class="sr-only">(Kleinanzeigen, externe Website)</span></a>
           </div>
         </div>
-        <div class="brick-wall">{frame("werkstatt-hubwagen", "(max-width: 900px) 86vw, 38vw", kind="wood", cls="lean")}</div>
+        {print_fig("werkstatt-hubwagen", "Maschinen, Geräte und ein antiker Schrank", "(max-width: 900px) 92vw, 44vw")}
       </div>
     </section>
 """
