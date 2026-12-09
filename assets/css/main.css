@@ -1,8 +1,9 @@
 /* ==========================================================================
-   ReEntOpti – Stylesheet (Relaunch 12/2026, Überarbeitung 2)
-   Bildwelt „Werkstatt & Fundstück“: Putz- und Salbeitöne, Beton, Holz, Ziegel,
-   weiches Licht und Schatten für Tiefe. Markengrün #469646 exakt aus dem
-   Original-Logo. Fraunces (Überschriften) + Source Sans 3 (Text), lokal.
+   ReEntOpti – Stylesheet (Relaunch 12/2026, Überarbeitung 3: „Der Raum“)
+   Nach dem Stimmungsbild der Kundin: Salbei-Putzwand mit Licht und Zweig-
+   schatten, Betonboden, angelehnte Rahmen aus Holz, Ziegel und Werkstatt-
+   lampe. Markengrün #469646 exakt aus dem Original-Logo. Bewegung nur bei
+   prefers-reduced-motion: no-preference und jederzeit anhaltbar.
    ========================================================================== */
 
 @font-face { font-family: "Fraunces"; src: url("../fonts/fraunces.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
@@ -172,7 +173,6 @@ strong, b { font-weight: 700; }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; font-size: 1rem; color: var(--ink-2); margin-bottom: 2rem; }
 .crumbs li + li::before { content: "/"; margin-right: .35rem; opacity: .5; }
 .crumbs a { color: var(--ink-2); }
-.page-head { padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(3rem, 6.5vw, 5.5rem); }
 .page-head-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
 .page-head-grid.solo { grid-template-columns: minmax(0, 1fr); }
 .page-head-grid.solo > div { max-width: 54rem; }
@@ -182,25 +182,6 @@ strong, b { font-weight: 700; }
 .photo { margin: 0; position: relative; }
 .photo img { width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--depth); background: var(--concrete); }
 .photo.cover img { aspect-ratio: var(--ar, 4 / 3); object-fit: cover; }
-
-/* ---------------------------------------------------------------- Startseite: Einstieg */
-.hero { position: relative; overflow: hidden; padding: clamp(3rem, 6.5vw, 5.5rem) 0 clamp(4rem, 8vw, 7rem); }
-.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(3rem, 6.5vw, 5rem); background: linear-gradient(180deg, rgba(0,0,0,.06), transparent 45%), var(--concrete); }
-.hero .wrap { position: relative; z-index: 1; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
-.hero h1 .h1-sub { display: block; font: 700 1rem/1.4 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--green-text); margin-bottom: 1.5rem; }
-.hero-notes { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 2rem; font-size: 1.05rem; color: var(--ink-2); }
-.hero-notes li { display: inline-flex; align-items: center; gap: .5rem; }
-.hero-notes svg { width: 1.1rem; height: 1.1rem; color: var(--green-text); flex: none; }
-.stage { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
-.stage .s1 { grid-column: 1 / 11; grid-row: 1; }
-.stage .s1 img { aspect-ratio: 4 / 5; object-fit: cover; }
-.stage .s2 { grid-column: 7 / 13; grid-row: 1; align-self: end; margin-bottom: -3rem; z-index: 2; }
-.stage .s2 img { aspect-ratio: 1 / 1; object-fit: cover; border: 6px solid var(--plaster); }
-@media (max-width: 900px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .stage { max-width: 36rem; }
-}
 
 /* ---------------------------------------------------------------- Wegweiser */
 .paths { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: stretch; }
@@ -412,24 +393,13 @@ strong, b { font-weight: 700; }
 .toc li { margin-bottom: .35rem; }
 @media (max-width: 640px) { .toc { columns: 1; } }
 
-/* Dezente Einblendung */
-.js .rv { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
-.js .rv.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .js .rv { opacity: 1; transform: none; transition: none; }
-  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-}
 
 @media print {
   .topbar, .site-header, .callfab, .mobile-menu, .cta-band { display: none !important; }
   body { background: #fff; padding: 0; }
-  .js .rv { opacity: 1; transform: none; }
+  .rv { opacity: 1 !important; transform: none !important; }
+  .room-wall, .room-floor, .room-lamp, .motion-toggle { display: none !important; }
 }
-
-/* Seitenkopf als „Wand“ mit Licht, im Kaufhaus warm wie Ziegel und Holz */
-.page-head { background: radial-gradient(ellipse 70% 70% at 18% 10%, rgba(255, 255, 248, .55), transparent 70%), linear-gradient(180deg, var(--wall) 0%, var(--wall-2) 100%); box-shadow: inset 0 -1px 0 rgba(0,0,0,.06); }
-.bereich-kaufhaus .page-head { background: radial-gradient(ellipse 70% 70% at 18% 10%, rgba(255, 250, 244, .6), transparent 70%), linear-gradient(180deg, #F1E4D8 0%, #E4CFBF 100%); }
-.page-head .photo img { box-shadow: var(--depth); }
 
 /* Schlüssel-Service – kompakte Leiste */
 .keyband .key-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.25rem 2rem; align-items: center; }
@@ -452,3 +422,185 @@ strong, b { font-weight: 700; }
   .keyband .key-head { grid-template-columns: minmax(0, 1fr); }
   .flow.flow-row { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
 }
+
+/* ==========================================================================
+   „Der Raum“ – Materialien, Licht und Tiefe
+   ========================================================================== */
+:root {
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900' preserveAspectRatio='none'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .22 0 0 0 0 .15 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .22' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --ease-out: cubic-bezier(.16, .84, .3, 1);
+  --sage: #D6D9C7;
+  --sage-2: #C7CBB5;
+}
+
+body { background-image: var(--noise); }
+.bg-wall { background: radial-gradient(ellipse 60% 70% at 15% 10%, rgba(255, 252, 238, .55), transparent 70%), var(--noise), var(--mottle), linear-gradient(180deg, var(--wall) 0%, var(--wall-2) 100%); }
+.bg-concrete { background: var(--noise), var(--mottle), linear-gradient(180deg, var(--concrete), #E3DFD7); }
+.bg-brick { background: var(--noise), linear-gradient(180deg, var(--brick-pale), #E6D3C4); }
+.on-dark { background: radial-gradient(ellipse 55% 70% at 82% 0%, rgba(255, 240, 200, .08), transparent 70%), var(--noise), linear-gradient(180deg, var(--dark-2), var(--dark)); }
+
+/* ---------------------------------------------------------------- Raum (Startseite und Seitenköpfe) */
+.room { --floor: clamp(4.5rem, 9vw, 7.5rem); position: relative; overflow: hidden; isolation: isolate; background: var(--concrete); }
+.room-wall { position: absolute; inset: 0 0 var(--floor) 0; z-index: -2; overflow: hidden;
+  background: var(--noise), var(--mottle), radial-gradient(ellipse 80% 90% at 0% 0%, #DADDC9 0%, transparent 60%), linear-gradient(180deg, var(--sage) 0%, var(--sage-2) 100%); }
+.room-wall::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5rem; background: linear-gradient(0deg, rgba(40, 42, 30, .16), transparent); }
+.room-light { position: absolute; inset: 0; background:
+  radial-gradient(ellipse 45% 65% at 22% 30%, rgba(255, 250, 230, .55), transparent 70%),
+  linear-gradient(115deg, transparent 30%, rgba(255, 248, 222, .18) 38%, transparent 52%, rgba(255, 248, 222, .12) 60%, transparent 72%); }
+.room-leaves { position: absolute; left: -6%; top: -12%; width: min(60vw, 58rem); opacity: .2; mix-blend-mode: multiply; transform-origin: 0 0; }
+.room-leaves img { width: 100%; height: auto; }
+.room-floor { position: absolute; left: 0; right: 0; bottom: 0; height: var(--floor); z-index: -2;
+  background: radial-gradient(ellipse 50% 90% at 30% 0%, rgba(255, 250, 235, .35), transparent 70%), var(--noise), var(--mottle), linear-gradient(180deg, #A9A497 0%, #C5C0B5 14%, #D3CEC4 55%, var(--concrete) 100%); }
+.room-floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(60, 58, 48, .28); }
+.room > .wrap { position: relative; z-index: 1; }
+.room-copy { position: relative; z-index: 2; }
+.room .lead { color: #4A4C43; }
+.room .kicker { color: #245A28; }
+.bereich-kaufhaus .room .kicker { color: #66402A; }
+.room .btn-line { border-color: var(--ink); }
+.room .crumbs ol, .room .crumbs a { color: #4A4C43; }
+
+.hero { padding: clamp(3rem, 6vw, 5.5rem) 0 0; }
+.hero .wrap { padding-bottom: calc(var(--floor) * .42); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: end; }
+.hero .room-copy { align-self: center; padding-bottom: calc(var(--floor) * .75); }
+.hero-kicker { margin-bottom: 1.5rem; }
+.hero h1 { font-size: clamp(2.3rem, 4.6vw, 4rem); }
+.hero h1 .ln { display: block; }
+.hero-notes { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 2rem; font-size: 1.02rem; color: #4A4C43; }
+.hero-notes li { display: inline-flex; align-items: center; gap: .5rem; }
+.hero-notes svg { width: 1.1rem; height: 1.1rem; color: var(--green-text); flex: none; }
+
+/* Angelehnte Rahmen */
+.room-props { position: relative; }
+.props-3 { height: clamp(26rem, 42vw, 39rem); }
+.props-3 .frame { position: absolute; bottom: 0; }
+.props-3 .p1 { left: 8%; width: 46%; --rot: -2.4deg; z-index: 1; }
+.props-3 .p2 { left: 47%; width: 34%; --rot: 1.8deg; z-index: 2; }
+.props-3 .p3 { right: 0; width: 25%; --rot: -1.2deg; z-index: 3; }
+
+.frame { margin: 0; position: relative; --rot: 0deg; transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotate(var(--rot)); transform-origin: 50% 100%; will-change: transform; }
+.frame-in { position: relative; padding: clamp(7px, .9vw, 13px); border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.28), inset 0 2px 2px rgba(255,255,255,.18), 0 2px 3px rgba(0,0,0,.18), 22px 28px 40px -18px rgba(30, 28, 18, .55), 50px 40px 70px -40px rgba(30, 28, 18, .35); }
+.frame-in img { width: 100%; aspect-ratio: var(--ar, 4 / 3); object-fit: cover; outline: 1px solid rgba(0,0,0,.35); background: var(--concrete); }
+.frame::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -12px; height: 22px; z-index: -1; background: radial-gradient(ellipse at center, rgba(28, 26, 18, .5), transparent 70%); filter: blur(3px); }
+.frame-wood .frame-in { background: var(--grain), linear-gradient(135deg, #8E6842 0%, #6A4A2D 48%, #805C3A 100%); }
+.frame-green .frame-in { background: var(--noise), radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.15), transparent 60%), linear-gradient(135deg, #6C8466 0%, #55694F 60%, #61775A 100%); padding: clamp(10px, 1.3vw, 18px); }
+.frame-white .frame-in { background: var(--noise), linear-gradient(135deg, #F1ECE2, #DDD6C8); }
+.frame.hang { --rot: 0deg; max-width: 34rem; }
+.frame.lean { --rot: 1.6deg; }
+
+.prop-bricks { position: absolute; left: -4%; bottom: 0; width: 17%; aspect-ratio: 1 / 1.05; z-index: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,.18), transparent 30%, rgba(255,240,220,.12) 60%, rgba(0,0,0,.2)), url("../img/ziegel.svg") 0 0 / 220px auto; border-radius: 2px;
+  box-shadow: 14px 18px 30px -14px rgba(30, 20, 10, .6); }
+.prop-bricks::before { content: ""; position: absolute; left: 12%; right: -6%; top: -16%; height: 18%; background: inherit; border-radius: 2px; box-shadow: 0 6px 10px -6px rgba(0,0,0,.5); }
+.prop-bricks::after { content: ""; position: absolute; left: 0; right: -10%; bottom: -10px; height: 20px; background: radial-gradient(ellipse at center, rgba(28,26,18,.45), transparent 70%); filter: blur(3px); z-index: -1; }
+@media (max-width: 900px) { .prop-bricks { left: -2%; } }
+
+/* Werkstattlampe */
+.room-lamp { position: absolute; top: 0; right: clamp(8%, 14vw, 22%); width: clamp(56px, 6vw, 92px); z-index: 0; transform-origin: 50% 0; }
+.room-lamp svg { width: 100%; height: auto; overflow: visible; }
+.lamp-glow { position: absolute; left: 50%; top: 62%; width: 34rem; height: 26rem; border-radius: 50%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 244, 210, .32), rgba(255, 244, 210, 0)); }
+
+/* Bewegung anhalten */
+.motion-toggle { position: absolute; left: var(--gut); bottom: .9rem; z-index: 3; display: inline-flex; align-items: center; gap: .55rem; min-height: 2.5rem; padding: .4rem .9rem; border: 1px solid rgba(34, 35, 31, .25); border-radius: 999px; background: rgba(247, 245, 240, .72); color: var(--ink); font: 600 .92rem/1 var(--sans); cursor: pointer; }
+.motion-toggle:hover { background: #F7F5F0; }
+.mt-ico { width: .7rem; height: .8rem; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.motion-off .mt-ico { border: 0; width: 0; height: 0; border-left: .65rem solid currentColor; border-top: .42rem solid transparent; border-bottom: .42rem solid transparent; }
+
+/* Seitenköpfe als ruhigerer Raum */
+.room-lite { --floor: clamp(3.5rem, 7vw, 5.5rem); }
+.room-lite .room-leaves { opacity: .13; width: min(70vw, 52rem); }
+.page-head { padding: clamp(2.5rem, 5.5vw, 4.5rem) 0 0; }
+.page-head .wrap { padding-bottom: calc(var(--floor) * .45); }
+.page-head .room-copy { padding-bottom: calc(var(--floor) * .75); }
+.page-head-grid { align-items: end; }
+.page-head .room-props { justify-self: center; width: min(100%, 27rem); }
+.page-head-grid.solo .room-copy { padding-bottom: calc(var(--floor) * .9); }
+
+/* Kaufhaus: Ziegelwand hinter den Rahmen */
+.brick-wall, .bereich-kaufhaus .page-head .room-props { position: relative; padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.5rem, 3.5vw, 3rem) 0; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 245, 230, .18), transparent 40%, rgba(40, 20, 10, .25)), url("../img/ziegel.svg") 0 0 / 384px auto;
+  box-shadow: inset 0 0 60px rgba(30, 15, 5, .35), var(--depth); }
+.brick-wall { padding-bottom: 2.2rem; width: 100%; max-width: 36rem; justify-self: center; }
+.brick-wall::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.2rem; background: var(--noise), linear-gradient(180deg, #8F8A7F, #BDB8AD); border-radius: 0 0 2px 2px; }
+.brick-wall .frame { z-index: 1; margin-bottom: -.6rem; }
+.bereich-kaufhaus .page-head .room-props { width: min(100%, 30rem); padding-bottom: 0; }
+.bereich-kaufhaus .room-wall { background: var(--noise), var(--mottle), radial-gradient(ellipse 80% 90% at 0% 0%, #F4E9DE 0%, transparent 60%), linear-gradient(180deg, #EBDDD0 0%, #DCC6B5 100%); }
+
+/* Wegweiser wie zwei Türen */
+.paths-sec { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+.path-a { background: var(--noise), linear-gradient(160deg, #2F3529 0%, var(--dark) 100%); }
+.path-b { background: var(--noise), linear-gradient(160deg, #F3E7DC 0%, var(--brick-pale) 100%); }
+.path::after { content: ""; position: absolute; inset: .9rem; border: 1px solid rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .05); border-radius: 2px; pointer-events: none; }
+.path-b::after { border-color: rgba(120, 60, 30, .12); }
+
+/* Vorher/Nachher im Holzrahmen */
+.compare .ba { border: clamp(8px, 1vw, 13px) solid transparent; border-image: none; background: var(--grain), linear-gradient(135deg, #8E6842 0%, #6A4A2D 48%, #805C3A 100%); background-origin: border-box; box-shadow: inset 0 0 0 1px rgba(0,0,0,.3), 22px 28px 40px -18px rgba(30, 28, 18, .55), 50px 40px 70px -40px rgba(30, 28, 18, .35); border-radius: 2px; }
+
+/* Holzboden im Fußbereich */
+.site-footer { background: var(--grain), var(--noise), linear-gradient(180deg, #2E251C, #241D16); }
+
+/* Kleine Bewegungen beim Zeigen und Tippen */
+.btn { transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .2s var(--ease-out), box-shadow .2s ease; }
+.btn:hover { transform: translateY(-2px); }
+.svc-list .go svg { transition: transform .25s var(--ease-out); }
+.svc-list a:hover .go svg { transform: translateX(3px); }
+.gallery img { transition: box-shadow .3s ease, transform .4s var(--ease-out); }
+
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hero .room-copy { padding-bottom: 1rem; }
+  .props-3 { height: clamp(18rem, 74vw, 26rem); max-width: 34rem; }
+  .room-lamp { display: none; }
+  .room-leaves { width: 120vw; }
+  .page-head .room-copy { padding-bottom: 1.5rem; }
+}
+@media (max-width: 900px) { .motion-toggle { top: .6rem; bottom: auto; left: auto; right: var(--gut); min-height: 2.2rem; font-size: .85rem; } .hero { padding-top: 3.5rem; } }
+
+/* ---------------------------------------------------------------- Bewegung (nur wenn erwünscht) */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .hero .room-leaves { animation: leaves 16s ease-in-out infinite alternate; }
+  html:not(.motion-off) .hero .room-lamp { animation: lamp 6.5s ease-in-out infinite alternate; }
+  html:not(.motion-off) .hero .room-light { animation: light 11s ease-in-out infinite alternate; }
+
+  .js .hero .room-copy > *, .js .hero h1 .ln { animation: rise 1s var(--ease-out) backwards; }
+  .js .hero .hero-kicker { animation-delay: .05s; }
+  .js .hero h1 .ln:nth-child(1) { animation-delay: .15s; }
+  .js .hero h1 .ln:nth-child(2) { animation-delay: .27s; }
+  .js .hero h1 .ln:nth-child(3) { animation-delay: .39s; }
+  .js .hero h1 { animation: none; }
+  .js .hero .lead { animation-delay: .55s; }
+  .js .hero .actions { animation-delay: .68s; }
+  .js .hero .hero-notes { animation-delay: .8s; }
+  .js .room-props .frame { animation: settle 1.3s var(--ease-out) backwards; }
+  .js .props-3 .p1 { animation-delay: .35s; }
+  .js .props-3 .p2 { animation-delay: .55s; }
+  .js .props-3 .p3 { animation-delay: .75s; }
+  .js .page-head .room-copy > * { animation: rise .9s var(--ease-out) backwards; }
+  .js .page-head .room-copy > :nth-child(2) { animation-delay: .08s; }
+  .js .page-head .room-copy > :nth-child(3) { animation-delay: .16s; }
+  .js .page-head .room-copy > :nth-child(n+4) { animation-delay: .26s; }
+  .js .page-head .frame { animation-delay: .3s; }
+  .js .room-floor, .js .room-wall { animation: fade 1.2s ease backwards; }
+
+  .rv { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity .9s var(--ease-out), transform 1s var(--ease-out); transition-delay: var(--d, 0s); }
+  .rv.in { opacity: 1; transform: none; }
+  .rv-img { clip-path: inset(14% 0 0 0); transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-out), clip-path 1.2s var(--ease-out); transition-delay: var(--d, 0s); }
+  .rv-img.in { clip-path: inset(0 0 0 0); }
+  .frame.rv { transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) + 40px), 0) rotate(calc(var(--rot) + 2deg)); }
+  .frame.rv.in { transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotate(var(--rot)); }
+  .site-header { transition: box-shadow .3s ease, background-color .3s ease; }
+  .scrolled .site-header { box-shadow: 0 1px 0 var(--line), 0 14px 30px -18px rgba(25, 25, 15, .55); }
+}
+@media (prefers-reduced-motion: reduce) { .motion-toggle { display: none; } html { scroll-behavior: auto; } }
+
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 26px, 0); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes settle { from { opacity: 0; transform: translate3d(0, 46px, 0) rotate(calc(var(--rot) + 3deg)); } 60% { opacity: 1; } to { opacity: 1; transform: translate3d(0, 0, 0) rotate(var(--rot)); } }
+@keyframes leaves { from { transform: rotate(-1.4deg) translate3d(-8px, 0, 0); } to { transform: rotate(1.6deg) translate3d(10px, 6px, 0); } }
+@keyframes lamp { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+@keyframes light { from { opacity: .85; } to { opacity: 1; } }

@@ -214,10 +214,14 @@
   </div>
   <main id="main">
 
-    <section class="hero bg-wall" aria-labelledby="hero-title">
+    <section class="hero room" aria-labelledby="hero-title">
+      <div class="room-wall" aria-hidden="true"><div class="room-light"></div><div class="room-leaves"><img src="assets/img/blatt-schatten.svg" alt="" width="900" height="1000"></div></div>
+      <div class="room-floor" aria-hidden="true"></div>
+      <div class="room-lamp" aria-hidden="true"><svg viewBox="0 0 120 260" focusable="false"><path d="M60 0v150" stroke="#2a2b26" stroke-width="2"/><path d="M52 150h16v14H52z" fill="#3a3b35"/><path d="M60 162c-30 0-50 22-54 46h108c-4-24-24-46-54-46z" fill="#4a4f45"/><path d="M6 208h108" stroke="#2f332c" stroke-width="3"/><ellipse cx="60" cy="210" rx="16" ry="5" fill="#fff6d8"/></svg><div class="lamp-glow"></div></div>
       <div class="wrap hero-grid">
-        <div>
-          <h1 id="hero-title"><span class="h1-sub">Entrümpelung · Haushaltsauflösung · Nachlass · Bad Saulgau</span>Wir schaffen Platz – und bewahren, was Wert hat.</h1>
+        <div class="room-copy">
+          <p class="kicker hero-kicker">Entrümpelung · Haushaltsauflösung · Nachlass · Bad Saulgau</p>
+          <h1 id="hero-title"><span class="ln">Wir schaffen Platz –</span> <span class="ln">und bewahren,</span> <span class="ln">was Wert hat.</span></h1>
           <p class="lead">ReEntOpti räumt Wohnungen, Häuser und ganze Betriebe – mit Ruhe, Respekt und einem geübten Blick für Dinge, die noch einen Wert haben. Was sich verwerten lässt, kann die Kosten Ihrer Auflösung senken.</p>
           <div class="actions">
             <a class="btn" href="tel:+4975815371070"><svg aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>Jetzt anrufen</a>
@@ -229,14 +233,17 @@
             <li><svg aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Regional und überregional</li>
           </ul>
         </div>
-        <div class="stage">
-          <figure class="photo s1"><img src="assets/img/bibliothek-md.webp" srcset="assets/img/bibliothek-sm.webp 560w, assets/img/bibliothek-md.webp 900w, assets/img/bibliothek-lg.webp 1111w" sizes="(max-width: 900px) 80vw, 38vw" width="1111" height="1415" fetchpriority="high" decoding="async" alt="Wohnzimmer mit Bücherwand, grünen Ohrensesseln und Stehlampe vor der Auflösung"></figure>
-          <figure class="photo s2"><img src="assets/img/sammlung-md.webp" srcset="assets/img/sammlung-sm.webp 560w, assets/img/sammlung-md.webp 900w, assets/img/sammlung-lg.webp 945w" sizes="(max-width: 900px) 46vw, 22vw" width="945" height="1086" fetchpriority="high" decoding="async" alt="Sammlerstücke: alte Puppen, Teddybär, Blechspielzeug, Zinnfiguren, Wandteller, Münzen und Ringe"></figure>
+        <div class="room-props props-3">
+          <div class="prop-bricks" aria-hidden="true"></div>
+          <figure class="frame frame-green p1" style="--ar:3 / 4.6"><div class="frame-in"><img src="assets/img/bibliothek-md.webp" srcset="assets/img/bibliothek-sm.webp 560w, assets/img/bibliothek-md.webp 900w, assets/img/bibliothek-lg.webp 1111w" sizes="(max-width: 900px) 52vw, 24vw" width="1111" height="1415" fetchpriority="high" decoding="async" alt="Wohnzimmer mit Bücherwand, grünen Ohrensesseln und Stehlampe vor der Auflösung"></div></figure>
+          <figure class="frame frame-wood p2" style="--ar:4 / 5"><div class="frame-in"><img src="assets/img/werkstatt-hubwagen-md.webp" srcset="assets/img/werkstatt-hubwagen-sm.webp 560w, assets/img/werkstatt-hubwagen-md.webp 900w, assets/img/werkstatt-hubwagen-lg.webp 1440w" sizes="(max-width: 900px) 40vw, 18vw" width="1448" height="1086" fetchpriority="high" decoding="async" alt="Halle mit Palettenhubwagen, Kompressoren, Maschinen und einem antiken Holzschrank"></div></figure>
+          <figure class="frame frame-white p3" style="--ar:1 / 1"><div class="frame-in"><img src="assets/img/sammlung-md.webp" srcset="assets/img/sammlung-sm.webp 560w, assets/img/sammlung-md.webp 900w, assets/img/sammlung-lg.webp 945w" sizes="(max-width: 900px) 34vw, 14vw" width="945" height="1086" fetchpriority="high" decoding="async" alt="Sammlerstücke: alte Puppen, Teddybär, Blechspielzeug, Zinnfiguren, Wandteller, Münzen und Ringe"></div></figure>
         </div>
       </div>
+      <button class="motion-toggle" type="button" aria-pressed="false"><span class="mt-ico" aria-hidden="true"></span><span class="mt-label">Bewegung anhalten</span></button>
     </section>
 
-    <section class="sec-tight bg-concrete" aria-labelledby="weg-title" style="padding-top:clamp(1rem,3vw,2rem)">
+    <section class="sec-tight bg-concrete paths-sec" aria-labelledby="weg-title">
       <div class="wrap">
         <h2 class="sr-only" id="weg-title">Wie können wir Ihnen helfen?</h2>
         <div class="paths">
@@ -281,7 +288,7 @@
           <p style="margin-top:1.5rem"><a class="textlink" href="leistungen.html">Alle Leistungen im Überblick <svg aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a></p>
         </div>
         <div class="sticky">
-          <figure class="photo"><img src="assets/img/inspektion-md.webp" srcset="assets/img/inspektion-sm.webp 560w, assets/img/inspektion-md.webp 900w, assets/img/inspektion-lg.webp 1440w" sizes="(max-width: 900px) 92vw, 32vw" width="1448" height="1086" loading="lazy" decoding="async" alt="Mitarbeiter in Schutzanzug und Atemschutzmaske sichtet ein altes Bücherregal"></figure>
+          <figure class="frame frame-wood hang"><div class="frame-in"><img src="assets/img/inspektion-md.webp" srcset="assets/img/inspektion-sm.webp 560w, assets/img/inspektion-md.webp 900w, assets/img/inspektion-lg.webp 1440w" sizes="(max-width: 900px) 92vw, 32vw" width="1448" height="1086" loading="lazy" decoding="async" alt="Mitarbeiter in Schutzanzug und Atemschutzmaske sichtet ein altes Bücherregal"></div></figure>
         </div>
       </div>
     </section>
@@ -366,7 +373,7 @@
       </div>
     </section>
 
-    <section class="sec bg-brick bereich-kaufhaus" aria-labelledby="kaufhaus-title">
+    <section class="sec bg-brick bereich-kaufhaus kauf-home" aria-labelledby="kaufhaus-title">
       <div class="wrap split center">
         <div>
           <p class="kicker">Schnäppchenkaufhaus Bad Saulgau</p>
@@ -378,7 +385,7 @@
             <a class="btn btn-line" href="https://www.kleinanzeigen.de/pro/reentopti" rel="noopener">Aktuelle Angebote entdecken <svg aria-hidden="true" focusable="false"><use href="#i-ext"/></svg><span class="sr-only">(Kleinanzeigen, externe Website)</span></a>
           </div>
         </div>
-        <figure class="photo"><img src="assets/img/werkstatt-hubwagen-md.webp" srcset="assets/img/werkstatt-hubwagen-sm.webp 560w, assets/img/werkstatt-hubwagen-md.webp 900w, assets/img/werkstatt-hubwagen-lg.webp 1440w" sizes="(max-width: 900px) 92vw, 44vw" width="1448" height="1086" loading="lazy" decoding="async" alt="Halle mit Palettenhubwagen, Kompressoren, Maschinen und einem antiken Holzschrank"></figure>
+        <div class="brick-wall"><figure class="frame frame-wood lean"><div class="frame-in"><img src="assets/img/werkstatt-hubwagen-md.webp" srcset="assets/img/werkstatt-hubwagen-sm.webp 560w, assets/img/werkstatt-hubwagen-md.webp 900w, assets/img/werkstatt-hubwagen-lg.webp 1440w" sizes="(max-width: 900px) 86vw, 38vw" width="1448" height="1086" loading="lazy" decoding="async" alt="Halle mit Palettenhubwagen, Kompressoren, Maschinen und einem antiken Holzschrank"></div></figure></div>
       </div>
     </section>
 

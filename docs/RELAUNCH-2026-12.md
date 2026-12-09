@@ -11,6 +11,20 @@ Ein zusätzliches Git-Tag ließ sich aus der Arbeitsumgebung nicht pushen. Der P
 
 ---
 
+## 0. Überarbeitung 3 (09.12.2026): „Der Raum“ mit Bewegung
+
+Auf Wunsch der Kundin wurde die Seite noch einmal komplett nach ihrem Stimmungsbild überarbeitet (Salbei-Putzwand mit Licht und Zweigschatten, Betonboden, alte Türen und Rahmen, Ziegel, Holz, Werkstattlampe).
+
+| Element | Umsetzung |
+|---|---|
+| Einstieg Startseite | Ein „Raum“: Salbei-Putzwand mit Sonnenlicht und weichem Zweigschatten, hängende Werkstattlampe mit Lichtkegel, Betonboden mit Sockelschatten. Drei echte Projektfotos stehen in Rahmen (alt-grün gestrichen, Holz, weiß) an die Wand gelehnt, daneben ein Ziegelstapel |
+| Seitenköpfe | Derselbe Raum in ruhiger Form: Wand, Licht, Schatten, Boden, ein angelehnter Holzrahmen. Im Kaufhaus ist die Wand warm verputzt und der Rahmen lehnt vor einer Ziegelwand |
+| Materialien | Feine Putz- und Betonstruktur auf allen Flächen, Holzmaserung im Fußbereich (Holzboden), Holzrahmen um den Vorher/Nachher-Vergleich, Ziegelwand im Kaufhaus-Bereich, Türfüllungen bei den Wegweisern |
+| Bewegung | Beim Laden steigen die Überschrift-Zeilen und Texte nacheinander auf, die Rahmen „setzen sich“ an die Wand. Die Zweigschatten wiegen sich langsam, die Lampe pendelt leicht. Beim Scrollen blenden Abschnitte, Listen und Fotos gestaffelt ein, Fotos öffnen sich wie ein Vorhang. Die Rahmen bewegen sich beim Scrollen und mit der Maus leicht unterschiedlich (Tiefe). |
+| Barrierefreiheit der Bewegung | Ein Knopf „Bewegung anhalten“ im Einstieg stoppt alle dauerhaften Bewegungen (WCAG 2.2.2). Bei der Systemeinstellung „Bewegung reduzieren“ gibt es keinerlei Animation, Inhalte sind sofort sichtbar. Ohne JavaScript ist alles sichtbar |
+| Grafiken | Zweigschatten und Ziegelwand sind selbst erzeugte, rein dekorative Vektorgrafiken (`tools/make_textures.py`), keine KI-Bilder. Alle Fotos bleiben echte Projektfotos |
+| Kontraste | Grüne Kicker im Raum in dunklerem Logogrün `#245A28` (4,9:1 auf der Wand), Fließtext `#4A4C43` (5,3:1) |
+
 ## 1. Das Designkonzept: „Bodenständig, hochwertig, authentisch, handwerklich, vertrauenswürdig“
 
 Stand nach der zweiten Feedbackrunde (09.12.2026). Vorlage war ein Stimmungsbild der Kundin: salbeigrüne Wand, alte Holztüren, Backstein, Betonboden, weiches Licht mit Schatten. Daraus wurde ein ruhiges, räumliches Erscheinungsbild abgeleitet.
