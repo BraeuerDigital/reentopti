@@ -682,8 +682,8 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec" aria-labelledby="projekte-title">
-      <div class="wrap split center">
+    <section class="sec-tight praxis" aria-labelledby="projekte-title">
+      <div class="wrap split">
         {compare("hof-metall", "hof-tor", "Gewerbehof", HOF_CAP, "(max-width: 900px) 92vw, 40vw")}
         <div>
           <p class="kicker">Aus der Praxis</p>
