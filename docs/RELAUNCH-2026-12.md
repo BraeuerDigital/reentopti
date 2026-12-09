@@ -11,6 +11,21 @@ Ein zusätzliches Git-Tag ließ sich aus der Arbeitsumgebung nicht pushen. Der P
 
 ---
 
+## 0a. Überarbeitung 6 „Seele“ (09.12.2026)
+
+Stimmung des Moodbilds (Salbeiwand im Seitenlicht, Patina-Grün, Holz, Ziegel, Beton) ohne gezeichnete Requisiten:
+
+| Bereich | Umsetzung |
+|---|---|
+| Flächen | Kalkputz #EEEEE4, Salbeiwand #DCDFCE mit warmem Seitenlicht (Verlauf von links), Beton #D6D3C9, Karten auf Papier #FAF8F2 |
+| Dunkle Flächen | Patina-Grün #33483A (Wert-Abschnitt, „Alle Leistungen“), dunkles Holz #2E261F (Fußbereich, Bänder) |
+| Schrift | Lora (Überschriften, warm, ruhig) und Nunito Sans (Grundschrift, Buttons, Navigation), keine Versalien mehr in Buttons/Navigation |
+| Buttons | dunkles Logogrün #2A632D (Kontrast 7:1), Logogrün #469646 bleibt Akzent |
+| Fotos | gemeinsamer warmer Lichtlook (Filter + Seitenlicht-Verlauf + weiche Vignette) |
+| Erhalten | Logo, kompakte Größen, 3er-Karten mobil, Umbruchregeln, keine Unterstreichungen, 3D-Kompass mit Bewegung |
+
+Backup vorher: Branch `backup/vor-runde-6-seele`.
+
 ## 0. Aktuelles Konzept „Werkhalle“ (Überarbeitung 5, 09.12.2026)
 
 Auf Wunsch der Kundin ein komplett neues Konzept. Geblieben ist nur das Original-Logo. Inhalte, rechtliche Vorgaben, echte Fotos, keine Nummerierungen und Bildunterschriften, Telefonnummer nur auf Kontakt/Impressum/Datenschutz und der fixierte Button „Jetzt anrufen“ gelten weiter. Die Abschnitte 1 und 2 beschreiben frühere Runden und sind durch diese Tabelle überholt.
@@ -18,7 +33,7 @@ Auf Wunsch der Kundin ein komplett neues Konzept. Geblieben ist nur das Original
 | Element | Umsetzung |
 |---|---|
 | Idee | Bodenständig wie eine Werkhalle, hochwertig wie ein guter Katalog: große, kräftige Schlagzeilen, viel Ruhe, echte Fotos als Bildstreifen und Kacheln |
-| Typografie | **Barlow Condensed** (kräftige Schmalschrift, verwandt mit der Logo-Schrift) für Überschriften, Navigation und Buttons, **Barlow** für Fließtext. Lokal eingebunden (OFL), Fraunces und Source Sans entfernt |
+| Typografie (bis Runde 5) | **Barlow Condensed** (kräftige Schmalschrift, verwandt mit der Logo-Schrift) für Überschriften, Navigation und Buttons, **Barlow** für Fließtext. Lokal eingebunden (OFL), Fraunces und Source Sans entfernt |
 | Farben | Kalk `#F5F3EE`, Stein `#ECE8E0`, Mooreiche `#1F1B17` für dunkle Bänder und Footer, Logo-Grün `#469646` als Akzent (kleine Schrift `#2A632D`), Messing `#C49A55` für das Schnäppchenkaufhaus, Kontaktband in dunklem Logo-Grün |
 | Startseite | Große Schlagzeile in Versalien, daneben Text und Buttons, darunter ein Streifen aus drei echten Fotos und ein dunkles Band mit Einsatzgebiet. Zwei Wege als Karten mit Foto. Leistungen als Bildkacheln. Wertverrechnung auf dunklem Band |
 | Fotos | Einheitliche, leicht warme Bildanmutung per CSS-Filter (Sättigung, Kontrast), keine Bearbeitung der Originaldateien |

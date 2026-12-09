@@ -195,7 +195,7 @@ def head(title, desc, path, graph, body_cls=""):
   <meta name="description" content="{desc}">
   <link rel="canonical" href="{canon}">
   <meta name="robots" content="{robots}">
-  <meta name="theme-color" content="#F5F3EE">
+  <meta name="theme-color" content="#EEEEE4">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="ReEntOpti">
@@ -210,8 +210,8 @@ def head(title, desc, path, graph, body_cls=""):
   <link rel="icon" href="assets/img/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" href="assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/lora-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/nunito-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/main.css?v={asset_v("assets/css/main.css")}">
   <script>document.documentElement.className='js'</script>
 {jsonld(graph)}</head>
@@ -1553,14 +1553,14 @@ def build_404():
   <meta name="robots" content="noindex">
   <link rel="icon" href="/icon-32.png" type="image/png">
   <style>
-    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem; background: #F5F3EE; color: #1F1B17; font: 18px/1.6 "Barlow", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }}
+    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem; background: #DCDFCE; color: #26221D; font: 17px/1.7 "Nunito Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }}
     main {{ max-width: 38rem; }}
-    .no {{ font: 700 clamp(5rem, 20vw, 9rem)/.9 "Barlow Condensed", "Arial Narrow", sans-serif; color: #469646; margin: 0 0 .5rem; }}
-    h1 {{ font: 700 clamp(2rem, 5vw, 3rem)/1.05 "Barlow Condensed", "Arial Narrow", sans-serif; margin: 0 0 1rem; }}
+    .no {{ font: 600 clamp(5rem, 20vw, 9rem)/.9 Georgia, serif; color: #469646; margin: 0 0 .5rem; }}
+    h1 {{ font: 600 clamp(1.7rem, 4vw, 2.4rem)/1.15 Georgia, serif; margin: 0 0 1rem; }}
     p {{ color: #5E5950; }}
     .row {{ display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }}
     a {{ color: inherit; }}
-    a.btn {{ display: inline-flex; align-items: center; min-height: 3rem; padding: .7rem 1.3rem; border-radius: 2px; background: #469646; color: #fff; font: 700 1.3rem/1.1 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; text-decoration: none; border: 2px solid #469646; }}
+    a.btn {{ display: inline-flex; align-items: center; min-height: 3rem; padding: .7rem 1.3rem; border-radius: 2px; background: #2A632D; color: #fff; font: 700 1.05rem/1.2 system-ui, sans-serif; text-decoration: none; border: 2px solid #2A632D; }}
     a.btn.line {{ background: transparent; color: #1F1B17; border-color: #1F1B17; }}
     a:focus-visible {{ outline: 3px solid #1F1B17; outline-offset: 3px; }}
   </style>
