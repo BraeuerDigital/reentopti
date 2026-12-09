@@ -430,3 +430,25 @@ strong, b { font-weight: 700; }
 .page-head { background: radial-gradient(ellipse 70% 70% at 18% 10%, rgba(255, 255, 248, .55), transparent 70%), linear-gradient(180deg, var(--wall) 0%, var(--wall-2) 100%); box-shadow: inset 0 -1px 0 rgba(0,0,0,.06); }
 .bereich-kaufhaus .page-head { background: radial-gradient(ellipse 70% 70% at 18% 10%, rgba(255, 250, 244, .6), transparent 70%), linear-gradient(180deg, #F1E4D8 0%, #E4CFBF 100%); }
 .page-head .photo img { box-shadow: var(--depth); }
+
+/* Schlüssel-Service – kompakte Leiste */
+.keyband .key-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.25rem 2rem; align-items: center; }
+.key-seal { width: 4.75rem; height: 4.75rem; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid rgba(156, 203, 146, .45); color: var(--green-soft); background: rgba(156, 203, 146, .07); }
+.key-seal svg { width: 2.8rem; height: 2.8rem; }
+.keyband .kicker { margin-bottom: .35rem; }
+.keyband h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); margin-bottom: .4rem; }
+.keyband .key-text p:last-child { margin: 0; color: var(--on-dark-2); max-width: 42rem; }
+.flow.flow-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.25rem; padding-top: 1.75rem; border-top: 1px solid rgba(255, 255, 255, .12); }
+.flow-row li { padding-top: 1.1rem; }
+.flow-row li::before { width: 1.75rem; height: 3px; }
+.flow-row h3 { font-size: 1.1rem; margin-bottom: .3rem; }
+.flow-row p { font-size: .98rem; line-height: 1.5; }
+@media (max-width: 900px) {
+  .keyband .key-head { grid-template-columns: auto minmax(0, 1fr); }
+  .keyband .key-head .btn { grid-column: 1 / -1; justify-self: start; }
+  .flow.flow-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .keyband .key-head { grid-template-columns: minmax(0, 1fr); }
+  .flow.flow-row { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+}
