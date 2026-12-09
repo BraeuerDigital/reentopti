@@ -506,7 +506,12 @@ def cta_b():
 """
 
 
+HEAD_COLON = re.compile(r"(<h[1-3][^>]*>)([^<]*?):\s+([^<]*</h[1-3]>)")
+
+
 def write(name, html):
+    # Kundenwunsch: in Überschriften nach dem Doppelpunkt immer neue Zeile
+    html = HEAD_COLON.sub(r"\1\2:<br>\3", html)
     with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
         f.write(html)
     print("geschrieben:", name)
