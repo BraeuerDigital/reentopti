@@ -398,11 +398,17 @@ TILE_IMG = {"entruempelungen": "abstellkammer", "haushaltsaufloesungen": "retro-
             "recycling-entsorgung": "hof-metall", "wertverrechnung": "halle-leer"}
 
 
+SHY = {"Haushaltsauflösung": "Haushalts&shy;auflösung", "Nachlassverwertung": "Nachlass&shy;verwertung",
+       "Betriebsauflösung": "Betriebs&shy;auflösung", "Wertverrechnung": "Wert&shy;verrechnung",
+       "Entrümpelung": "Entrüm&shy;pelung", "Antiquitäten-Ankauf": "Antiquitäten-&#8203;Ankauf",
+       "Schlüssel-Service": "Schlüssel-&#8203;Service", "Verwertung &amp; Entsorgung": "Verwertung &amp; Entsorgung"}
+
+
 def tiles(items, all_tile=True):
     out = []
     for s_ in items:
         out.append(f'<li class="tile"><a href="{s_["slug"]}.html"><figure class="photo">{img(TILE_IMG[s_["slug"]], "(max-width: 520px) 92vw, (max-width: 1000px) 46vw, 22vw", alt="")}</figure>'
-                   f'<span class="tx"><span class="t">{s_["title"]}{ARR}</span><span class="d">{s_["short"]}</span></span></a></li>')
+                   f'<span class="tx"><span class="t">{SHY.get(s_["title"], s_["title"])}{ARR}</span><span class="d">{s_["short"]}</span></span></a></li>')
     if all_tile:
         out.append(f'<li class="tile tile-all"><a href="leistungen.html"><span class="tx"><span class="t">Alle Leistungen{ARR}</span><span class="d">Inklusive Wertverrechnung – im Überblick</span></span></a></li>')
     return '<ul class="tiles">' + "".join(out) + "</ul>"

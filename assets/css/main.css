@@ -494,7 +494,7 @@ strong, b { font-weight: 600; }
   .tiles, .split .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
   .tile .photo img { aspect-ratio: 1 / 1; }
   .tile .tx { padding: .5rem .55rem .65rem; }
-  .tile .t { font-size: .98rem; line-height: 1.05; hyphens: auto; overflow-wrap: anywhere; }
+  .tile .t { font-size: .98rem; line-height: 1.05; hyphens: manual; overflow-wrap: normal; }
   .tile .t svg, .tile .d { display: none; }
   .tile-all a { min-height: 0; padding: .55rem; }
   .tile-all .t { font-size: 1.15rem; }
