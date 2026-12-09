@@ -21,6 +21,7 @@ Stand nach der zweiten Feedbackrunde (09.12.2026). Vorlage war ein Stimmungsbild
 | Flächen | Kalkputz `#EFECE4`, Salbei-Wand `#E3E4D8` mit weichem Lichtverlauf, Beton `#DCD8CF`, dunkles Werkstatt-Grün-Schwarz `#22261F` |
 | Kaufhaus (Bereich B) | Backstein/Ziegel `#A24E30` mit hellem Ziegelton `#EEDFD3` und Holzbraun `#7C4F30` für Text |
 | Raum und Tiefe | Deutlich größere Abschnittsabstände, mehrstufige weiche Schatten auf Fotos und Karten, Lichtverläufe auf den Wandflächen, überlappende Fotos im Hero |
+| Größen | Nach Feedbackrunde 3 insgesamt kompakter: Grundgröße 93,75 % (Nutzereinstellungen im Browser bleiben wirksam), kleinere Überschriften und Abschnittsabstände. Button-Schrift bleibt bei 18,75 px fett, damit Weiß auf Logo-Grün die WCAG-Großtext-Regel erfüllt |
 | Typografie | **Fraunces** für Überschriften, **Source Sans 3** für Fließtext, beide lokal eingebunden |
 | Bilder | Echte Projektfotos ohne Bildunterschriften, als hochwertige Abzüge mit Schatten |
 | Listen | Leistungen, Abläufe und Werte ohne Nummerierung |
