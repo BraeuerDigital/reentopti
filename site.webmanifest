@@ -3,10 +3,18 @@
   "short_name": "ReEntOpti",
   "start_url": "./",
   "display": "browser",
-  "background_color": "#0e1011",
-  "theme_color": "#0e1011",
+  "background_color": "#F5F0E6",
+  "theme_color": "#F5F0E6",
   "icons": [
-    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }

@@ -1,165 +1,186 @@
 #!/usr/bin/env python3
-"""Erzeugt alle HTML-Seiten der ReEntOpti-Website aus gemeinsamen Bausteinen.
+"""Erzeugt sämtliche Seiten der ReEntOpti-Website aus gemeinsamen Bausteinen.
 
-Aufruf (im Repo-Ordner):  python3 tools/build.py
-Gemeinsame Teile (Kopf, Navigation, Footer, Kontakt-Band) werden hier gepflegt.
-Datenschutz, Impressum und 404 sind eigenständige Dateien und werden NICHT erzeugt.
+Aufruf im Repo-Ordner:
+  python3 tools/build.py               -> Entwicklungsversion (GitHub Pages): alle Seiten mit noindex
+  python3 tools/build.py --production  -> Livegang auf www.reentopti.de: indexierbar
+
+Gepflegt werden hier: Kopf, Navigation, Footer, alle Inhaltsseiten, Impressum, Datenschutz,
+404, Weiterleitungsseiten, sitemap.xml, robots.txt, llms.txt und site.webmanifest.
+Es gibt keine Abhängigkeiten außer Python 3.
 """
 import json
 import os
-from urllib.parse import quote
+import re
+import sys
+from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://www.reentopti.de/"
+PRODUCTION = "--production" in sys.argv
+SITE = "https://www.reentopti.de/"          # endgültige Domain (Canonical, Sitemap, strukturierte Daten)
+TODAY = date.today().isoformat()
+
+# ---------------------------------------------------------------- Bestätigte Kontaktdaten (keine weiteren erfinden)
+OWNER = "Andreas Jaschinski"
 TEL, TEL_D = "+4975815371070", "07581 537 10 70"
 MOB, MOB_D = "+491711916049", "0171 191 60 49"
 FAX_D = "07581 537 10 71"
 MAIL = "reentopti@web.de"
+STREET, ZIP, CITY = "Moosheimer Straße 11", "88348", "Bad Saulgau"
 KA = "https://www.kleinanzeigen.de/pro/reentopti"
-MAPS = "https://www.google.com/maps/search/?api=1&amp;query=ReEntOpti%2C+Moosheimer+Str.+11%2C+88348+Bad+Saulgau"
-YEAR = "2026"
+MAPS = "https://www.google.com/maps/search/?api=1&query=ReEntOpti%2C+Moosheimer+Stra%C3%9Fe+11%2C+88348+Bad+Saulgau"
 
-IMG = {  # Originalmaße (Breite, Höhe)
+EINSATZ = ("Mit unserem Standort in Bad Saulgau sind wir regional und überregional für Sie im Einsatz. "
+           "Auch weiter entfernte Aufträge übernehmen wir nach individueller Absprache. "
+           "Kontaktieren Sie uns gerne, um die Möglichkeiten für Ihr Projekt zu besprechen.")
+BESUCH = "Besuch nach Vereinbarung"
+
+# ---------------------------------------------------------------- Bilder (Originalmaße)
+IMG = {
     "abstellkammer": (1440, 1080), "autohaus-pylon": (1449, 1086), "autowerkstatt": (1448, 1086),
     "betonraum": (1440, 1080), "bibliothek": (1111, 1415), "garten-herbst": (1448, 1086),
     "garten-winter": (1448, 1086), "gewerbe-fassade": (1448, 1086), "halle-leer": (1460, 1078),
     "hof-metall": (1088, 1445), "hof-tor": (1088, 1445), "inspektion": (1448, 1086),
     "raum-leer": (1078, 1460), "retro-raum": (1448, 1086), "sammlung": (945, 1086),
-    "team": (1348, 1167), "werkstatt-hubwagen": (1448, 1086),
+    "werkstatt-hubwagen": (1448, 1086),
 }
-
 ALT = {
-    "abstellkammer": "Vollgestellte Abstellkammer mit Gartengeräten, Kisten und Planen",
-    "autohaus-pylon": "Arbeiten an einem Werbepylon auf einem Gewerbehof, im Hintergrund ein Lastwagen",
+    "abstellkammer": "Vollgestellter Abstellraum mit Gartengeräten, Kisten, Säcken und Planen",
+    "autohaus-pylon": "Mitarbeiter bauen auf einem Gewerbehof einen Werbepylon ab, im Hintergrund ein Lastwagen",
     "autowerkstatt": "Kfz-Werkstatt mit blauen Hebebühnen, Werkbänken und Werkzeugwagen",
-    "betonraum": "Vollständig geräumter Kellerraum mit Betonwänden",
-    "bibliothek": "Wohnzimmer mit Bücherwand, grünen Sesseln und Stehlampe vor der Auflösung",
-    "garten-herbst": "Grundstück mit Rasenfläche, Stützmauer und Bäumen im Spätherbst",
+    "betonraum": "Geräumter Kellerraum mit Betonwänden und leerem Boden",
+    "bibliothek": "Wohnzimmer mit Bücherwand, grünen Ohrensesseln und Stehlampe vor der Auflösung",
+    "garten-herbst": "Grundstück mit Rasenfläche, Stützmauer und kahlen Bäumen",
     "garten-winter": "Verwildertes, verschneites Grundstück mit Gestrüpp",
     "gewerbe-fassade": "Gewerbegebäude mit großen Hallentoren und Schaufenstern",
     "halle-leer": "Leer geräumte Halle mit rotem Fliesenboden",
-    "hof-metall": "Gestapelte Metallprofile und Leitern im verschneiten Hof vor einem blauen Tor",
-    "hof-tor": "Frei geräumter Hof vor einem Gebäude mit blauem Tor",
+    "hof-metall": "Gestapelte Metallprofile und Leitern im verschneiten Hof vor einem blauen Hallentor",
+    "hof-tor": "Derselbe Hof nach der Räumung: freie Fläche vor dem blauen Hallentor",
     "inspektion": "Mitarbeiter in Schutzanzug und Atemschutzmaske sichtet ein altes Bücherregal",
     "raum-leer": "Leer geräumtes Zimmer mit hellem Teppichboden",
     "retro-raum": "Leer geräumter Raum mit Holzdecke und gemusterter Tapete",
-    "sammlung": "Sammlerstücke: alte Puppen, Teddybär, Madonnenfigur, Blechspielzeug, Zinnfiguren, Münzen und Ringe",
-    "team": "Persönliches Beratungsgespräch am Schreibtisch im Büro von ReEntOpti",
+    "sammlung": "Sammlerstücke: alte Puppen, Teddybär, Blechspielzeug, Zinnfiguren, Wandteller, Münzen und Ringe",
     "werkstatt-hubwagen": "Halle mit Palettenhubwagen, Kompressoren, Maschinen und einem antiken Holzschrank",
 }
 
 
-def img(name, sizes="(max-width: 900px) 92vw, 45vw", alt=None, cls="", lazy=True, attrs=""):
+def img(name, sizes="(max-width: 900px) 92vw, 45vw", alt=None, lazy=True, cls=""):
     w, h = IMG[name]
     lg = min(w, 1440)
-    src = f"assets/img/{name}-md.webp"
     srcset = f"assets/img/{name}-sm.webp 560w, assets/img/{name}-md.webp 900w, assets/img/{name}-lg.webp {lg}w"
     a = ALT[name] if alt is None else alt
-    load = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
+    load = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high" decoding="async"'
     c = f' class="{cls}"' if cls else ""
-    return (f'<img{c} src="{src}" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{h}"{load}{attrs} alt="{a}">')
+    return f'<img{c} src="assets/img/{name}-md.webp" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{h}"{load} alt="{a}">'
+
+
+def print_fig(name, caption=None, sizes="(max-width: 900px) 92vw, 40vw", lazy=True, cls="", alt=None, ar=None):
+    cap = f"<figcaption>{caption}</figcaption>" if caption else ""
+    c = "print" + ("" if caption else " no-cap") + (f" {cls}" if cls else "") + (" cover" if ar else "")
+    st = f' style="--ar:{ar}"' if ar else ""
+    return f'<figure class="{c}"{st}>{img(name, sizes, alt=alt, lazy=lazy)}{cap}</figure>'
 
 
 def icon(name, cls=""):
     c = f' class="{cls}"' if cls else ""
-    return f'<svg{c} aria-hidden="true"><use href="#i-{name}"/></svg>'
+    return f'<svg{c} aria-hidden="true" focusable="false"><use href="#i-{name}"/></svg>'
 
 
-ARR = icon("arrow", "arr")
-
-# ---------------------------------------------------------------- Leistungen
-SERVICES = [
-    dict(slug="entruempelungen", nav="Entrümpelungen", title="Entrümpelungen", img="inspektion", topic="Entrümpelung",
-         short="Wohnungen, Häuser, Grundstücke – auch Härtefälle"),
-    dict(slug="haushaltsaufloesungen", nav="Haushaltsauflösungen", title="Haushaltsauflösungen", img="bibliothek", topic="Haushaltsauflösung",
-         short="Kostenlose Besichtigung und Wertverrechnung"),
-    dict(slug="nachlassverwertungen", nav="Nachlassverwertung", title="Nachlassverwertung", img="retro-raum", topic="Nachlassverwertung",
-         short="Mit Pietät, Diskretion und Wertverrechnung"),
-    dict(slug="betriebsaufloesungen", nav="Betriebsauflösungen", title="Betriebsauflösungen", img="autowerkstatt", topic="Betriebsauflösung",
-         short="Handel, Handwerk und Industrie – auch bei Insolvenz"),
-    dict(slug="antiquitaeten-ankauf", nav="Antiquitäten-Ankauf", title="Antiquitäten-Ankauf", img="sammlung", topic="Antiquitäten-Ankauf",
-         short="Barzahlung nach ehrlicher, sachlicher Bewertung"),
-    dict(slug="recycling-entsorgung", nav="Recycling &amp; Entsorgung", title="Recycling &amp; Entsorgung", img="hof-metall", topic="Recycling &amp; Entsorgung",
-         short="Entsorgung aller Art – sach- und fachgerecht"),
-    dict(slug="schnaeppchenkaufhaus", nav="Schnäppchenkaufhaus", title="Schnäppchenkaufhaus", img="werkstatt-hubwagen", topic="Schnäppchenkaufhaus",
-         short="Mehr als 1.250 m² Verkaufsfläche – und online"),
-]
-SVC = {s["slug"]: s for s in SERVICES}
-
-NAV = [
-    ("leistungen.html", "Leistungen"),
-    ("antiquitaeten-ankauf.html", "Ankauf"),
-    ("schnaeppchenkaufhaus.html", "Kaufhaus"),
-    ("projekte.html", "Projekte"),
-    ("ueber-uns.html", "Über uns"),
-    ("kontakt.html", "Kontakt"),
-]
+ARR = icon("arrow")
+EXT = icon("ext")
 
 SPRITE = """  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></g></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></g></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-    <symbol id="i-gavel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.1 2.1 0 0 1-3-3l8-8"/><path d="m16 16 6-6M8 8l6-6M9 7l8 8M21 11l-8-8"/></g></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></g></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
-    <symbol id="i-drag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></symbol>
-    <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></g></symbol>
+    <symbol id="i-key" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="40" r="13"/><circle cx="20" cy="40" r="4.5"/><path d="M29.5 31 52 8.5M44 16.5l6 6M38 22.5l5 5"/></g></symbol>
+    <symbol id="i-compass" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="21" stroke-dasharray="2 5"/><path d="M32 13l6 19-6 19-6-19z"/><path d="M32 3v5M32 56v5M3 32h5M56 32h5"/></g></symbol>
   </svg>"""
 
+# ---------------------------------------------------------------- Informationsarchitektur
+# Geschäftsbereich A – Dienstleistungen und Verwertungen
+SERVICES = [
+    dict(slug="entruempelungen", nav="Entrümpelungen", title="Entrümpelung", short="Wohnungen, Häuser, Keller, Dachböden und Grundstücke – auch schwierige Fälle", group="privat"),
+    dict(slug="haushaltsaufloesungen", nav="Haushaltsauflösungen", title="Haushaltsauflösung", short="Vollständige Auflösung mit Bewertung und Wertverrechnung", group="privat"),
+    dict(slug="nachlassverwertungen", nav="Nachlassverwertung", title="Nachlassverwertung", short="Für Erben und Angehörige – mit Pietät, Diskretion und Sorgfalt", group="privat"),
+    dict(slug="antiquitaeten-ankauf", nav="Antiquitäten-Ankauf", title="Antiquitäten-Ankauf", short="Sie möchten verkaufen? Wir bewerten und kaufen an", group="privat"),
+    dict(slug="schluessel-service", nav="Schlüssel-Service", title="Schlüssel-Service", short="Für Angehörige, Erben und Eigentümer, die nicht vor Ort sein können", group="privat"),
+    dict(slug="betriebsaufloesungen", nav="Betriebsauflösungen", title="Betriebsauflösung", short="Handel, Handwerk und Industrie – Bewertung, Ankauf, Räumung", group="gewerbe"),
+    dict(slug="recycling-entsorgung", nav="Verwertung &amp; Entsorgung", title="Verwertung &amp; Entsorgung", short="Erst verwerten, dann fachgerecht entsorgen", group="gewerbe"),
+    dict(slug="wertverrechnung", nav="Wertverrechnung", title="Wertverrechnung", short="Verwertbares kann die Kosten Ihrer Auflösung senken", group="prinzip"),
+]
+SVC = {s["slug"]: s for s in SERVICES}
+A_PAGES = [s["slug"] + ".html" for s in SERVICES] + ["leistungen.html"]
+
+
+def strip(html):
+    return re.sub(r"<[^>]+>", "", html).replace("&amp;", "&").replace("&nbsp;", " ").replace("&shy;", "").replace("­", "")
+
+
+# ---------------------------------------------------------------- Strukturierte Daten
+ADDRESS = {"@type": "PostalAddress", "streetAddress": STREET, "postalCode": ZIP,
+           "addressLocality": CITY, "addressRegion": "Baden-Württemberg", "addressCountry": "DE"}
 BUSINESS = {
-    "@type": ["LocalBusiness", "Store"],
+    "@type": "LocalBusiness",
     "@id": SITE + "#business",
     "name": "ReEntOpti",
     "alternateName": "ReEntOpti – Recycling | Entsorgung | Optimierung",
-    "description": "Entrümpelungen, Haushaltsauflösungen, Nachlassverwertungen und Betriebsauflösungen mit Wertverrechnung, Antiquitäten-Ankauf, Recycling und Entsorgung sowie ein Schnäppchenkaufhaus mit mehr als 1.250 m² Verkaufsfläche in Bad Saulgau.",
+    "description": ("Entrümpelungen, Haushaltsauflösungen, Nachlassverwertungen und Betriebsauflösungen mit Wertverrechnung, "
+                    "Antiquitäten-Ankauf, Schlüssel-Service sowie ein Schnäppchenkaufhaus (Besuch nach Vereinbarung). "
+                    "Standort Bad Saulgau, regional und überregional nach individueller Absprache im Einsatz."),
     "url": SITE,
-    "logo": SITE + "assets/img/logo-full-light.png",
+    "logo": SITE + "assets/img/logo.png",
     "image": SITE + "assets/img/og-image.jpg",
     "telephone": "+49 7581 5371070",
     "faxNumber": "+49 7581 5371071",
     "email": MAIL,
-    "address": {"@type": "PostalAddress", "streetAddress": "Moosheimer Straße 11", "postalCode": "88348",
-                "addressLocality": "Bad Saulgau", "addressRegion": "Baden-Württemberg", "addressCountry": "DE"},
-    "hasMap": MAPS.replace("&amp;", "&"),
+    "address": ADDRESS,
+    "hasMap": MAPS,
     "sameAs": [KA],
-    "founder": {"@type": "Person", "name": "Wolfgang Jaschinski", "jobTitle": "Inhaber, zugelassener Auktionator und Versteigerer"},
-    "vatID": "DE203910816",
-    "paymentAccepted": "Bargeld",
+    "employee": {"@type": "Person", "name": OWNER, "jobTitle": "Inhaber"},
     "knowsAbout": ["Entrümpelung", "Haushaltsauflösung", "Nachlassverwertung", "Betriebsauflösung",
-                   "Antiquitäten-Ankauf", "Versteigerung", "Recycling", "Entsorgung"],
+                   "Antiquitäten-Ankauf", "Wertverrechnung", "Verwertung", "Entsorgung"],
+    "department": {"@type": "Store", "@id": SITE + "schnaeppchenkaufhaus.html#store", "name": "ReEntOpti Schnäppchenkaufhaus",
+                   "description": "Wechselndes Sortiment aus Verwertungen: Maschinen, Werkzeuge, Materialien, Antiquitäten und hochwertiger Trödel. Besuch nach Vereinbarung.",
+                   "url": SITE + "schnaeppchenkaufhaus.html", "telephone": "+49 7581 5371070", "address": ADDRESS},
 }
 
 
 def jsonld(graph):
     return ('  <script type="application/ld+json">\n' +
-            json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=2) +
+            json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1) +
             "\n  </script>\n")
 
 
 def faq_ld(items):
     return {"@type": "FAQPage", "mainEntity": [
-        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in items]}
-
-
-def strip(html):
-    import re
-    return re.sub(r"<[^>]+>", "", html).replace("&amp;", "&").replace("&nbsp;", " ")
+        {"@type": "Question", "name": strip(q), "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in items]}
 
 
 def crumbs_ld(trail):
     return {"@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": strip(n), "item": SITE + (u if u != "./" else "")}
+        {"@type": "ListItem", "position": i + 1, "name": strip(n), "item": SITE + ("" if u == "./" else u)}
         for i, (u, n) in enumerate(trail)]}
 
 
+def webpage_ld(path, title, desc):
+    return {"@type": "WebPage", "@id": SITE + ("" if path == "index.html" else path) + "#webpage",
+            "url": SITE + ("" if path == "index.html" else path), "name": strip(title), "description": strip(desc),
+            "inLanguage": "de-DE", "isPartOf": {"@id": SITE + "#website"}, "about": {"@id": SITE + "#business"}}
+
+
 # ---------------------------------------------------------------- Rahmen
-def head(title, desc, path, graph, og_title=None):
+def head(title, desc, path, graph, body_cls=""):
     canon = SITE + ("" if path == "index.html" else path)
+    robots = "index, follow, max-image-preview:large" if PRODUCTION else "noindex, nofollow"
+    graph = [webpage_ld(path, title, desc)] + graph
     return f"""<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -168,28 +189,29 @@ def head(title, desc, path, graph, og_title=None):
   <title>{title}</title>
   <meta name="description" content="{desc}">
   <link rel="canonical" href="{canon}">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0e1011">
-  <meta name="geo.region" content="DE-BW">
-  <meta name="geo.placename" content="Bad Saulgau">
+  <meta name="robots" content="{robots}">
+  <meta name="theme-color" content="#F5F0E6">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="ReEntOpti">
-  <meta property="og:title" content="{og_title or title}">
+  <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
   <meta property="og:url" content="{canon}">
   <meta property="og:image" content="{SITE}assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ReEntOpti – Entrümpelung, Verwertung und Schnäppchenkaufhaus in Bad Saulgau">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" href="assets/fonts/heros-cn-700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/main.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.className='js'</script>
 {jsonld(graph)}</head>
+<body{f' class="{body_cls}"' if body_cls else ''}>
 """
 
 
@@ -197,133 +219,116 @@ def header(active):
     def cur(href):
         return ' aria-current="page"' if href == active else ""
     sub = "".join(f'<li><a href="{s["slug"]}.html"{cur(s["slug"] + ".html")}>{s["nav"]}</a></li>' for s in SERVICES)
-    items = []
-    for href, label in NAV:
-        if href == "leistungen.html":
-            is_cur = active == href or active in [s["slug"] + ".html" for s in SERVICES[:6]]
-            c = ' aria-current="page"' if is_cur else ""
-            items.append(f'<li class="has-sub"><a href="{href}"{c}>{label}</a><div class="sub"><ul>{sub}</ul></div></li>')
-        else:
-            items.append(f'<li><a href="{href}"{cur(href)}>{label}</a></li>')
-    mm = []
-    for href, label in NAV:
-        mm.append(f'<li><a href="{href}">{label}</a></li>')
-        if href == "leistungen.html":
-            mm.append('<li class="mm-sub-wrap" style="counter-increment:none;border:0">' +
-                      '<div class="mm-sub">' + "".join(f'<a href="{s["slug"]}.html">{s["nav"]}</a>' for s in SERVICES[:6]) + '</div></li>')
-    return f"""<body>
-  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+    a_cur = ' class="is-current"' if active in A_PAGES and active != "antiquitaeten-ankauf.html" else ""
+    if active == "leistungen.html":
+        a_cur = ' aria-current="page"'
+    mm_a = "".join(f'<li><a href="{s["slug"]}.html">{s["nav"]}</a></li>' for s in SERVICES)
+    return f"""  <a class="skip-link" href="#main">Zum Inhalt springen</a>
 {SPRITE}
-
+  <div class="topbar" role="region" aria-label="Schnellzugang">
+    <div class="wrap">
+      <span>Räumen, auflösen, verwerten: <a href="tel:{TEL}">{TEL_D}</a></span>
+      <span class="tb-kauf">Stöbern &amp; kaufen: <a href="schnaeppchenkaufhaus.html">Schnäppchenkaufhaus</a> – {BESUCH}</span>
+    </div>
+  </div>
   <header class="site-header" id="top">
     <div class="wrap bar">
-      <a class="brand" href="./" aria-label="ReEntOpti – zur Startseite">
-        <img src="assets/img/logo-dark.webp" width="600" height="156" alt="ReEntOpti">
-      </a>
+      <a class="brand" href="./"><img src="assets/img/logo.svg" width="330" height="214" alt="ReEntOpti – zur Startseite"></a>
       <nav class="nav" aria-label="Hauptnavigation">
         <ul>
-          {''.join(items)}
+          <li><a href="leistungen.html"{a_cur}>Räumen &amp; Verwerten</a>
+            <div class="sub"><ul>{sub}<li class="sub-all"><a href="leistungen.html">Alle Leistungen im Überblick</a></li></ul></div></li>
+          <li><a href="antiquitaeten-ankauf.html"{cur("antiquitaeten-ankauf.html")}>Ankauf</a></li>
+          <li class="nav-kauf"><a href="schnaeppchenkaufhaus.html"{cur("schnaeppchenkaufhaus.html")}>Kaufhaus</a></li>
+          <li><a href="projekte.html"{cur("projekte.html")}>Projekte</a></li>
+          <li><a href="ueber-uns.html"{cur("ueber-uns.html")}>Über uns</a></li>
+          <li><a href="kontakt.html"{cur("kontakt.html")}>Kontakt</a></li>
         </ul>
       </nav>
-      <div class="head-cta">
-        <a class="head-phone" href="tel:{TEL}" aria-label="Anrufen: {TEL_D}">{icon("phone")}<span class="num">{TEL_D}</span></a>
-        <a class="btn" href="kontakt.html">Anfrage stellen</a>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menü öffnen"><span></span></button>
-      </div>
+      <a class="head-call" href="tel:{TEL}"><small>Jetzt anrufen</small><span>{TEL_D}</span></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><i aria-hidden="true"></i><span class="menu-btn-label">Menü</span></button>
     </div>
   </header>
-
   <div class="mobile-menu" id="mobile-menu">
     <nav aria-label="Mobile Navigation">
-      <ol>
-        {''.join(mm)}
-      </ol>
+      <h2>Räumen &amp; Verwerten</h2>
+      <ul>{mm_a}<li><a href="leistungen.html">Alle Leistungen</a></li></ul>
+      <h2>Stöbern &amp; Kaufen</h2>
+      <ul><li class="mm-kauf"><a href="schnaeppchenkaufhaus.html">Schnäppchenkaufhaus</a></li></ul>
+      <h2>Unternehmen</h2>
+      <ul><li><a href="projekte.html">Projekte</a></li><li><a href="ueber-uns.html">Über uns</a></li><li><a href="kontakt.html">Kontakt</a></li></ul>
     </nav>
     <div class="mm-contact">
-      <a class="btn" href="tel:{TEL}">{icon("phone")}{TEL_D}</a>
-      <a class="btn btn-ghost" href="mailto:{MAIL}">{icon("mail")}{MAIL}</a>
+      <a class="btn" href="tel:{TEL}">{icon("phone")}Anrufen: {TEL_D}</a>
+      <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}E-Mail schreiben</a>
     </div>
   </div>
 """
 
 
-def cta_band(topic=None, title="Reden wir über<br><span class=\"accent\">Ihr Objekt.</span>"):
-    q = f"?thema={quote(strip(topic))}" if topic else ""
-    return f"""
-    <section class="cta-band" aria-labelledby="cta-title">
-      <div class="wrap cta-grid">
-        <div>
-          <p class="eyebrow rv">Kostenlos &amp; unverbindlich</p>
-          <h2 class="rv" id="cta-title" style="--d:.1s;margin-top:1.2rem">{title}</h2>
-          <a class="bigtel rv" style="--d:.2s" href="tel:{TEL}" aria-label="Jetzt anrufen: {TEL_D}">{TEL_D}</a>
-        </div>
-        <div class="cta-side rv" style="--d:.25s">
-          <a class="btn" href="kontakt.html{q}#anfrage">Anfrage stellen {ARR}</a>
-          <a class="btn btn-ghost" href="tel:{MOB}">{icon("phone")}Mobil: {MOB_D}</a>
-          <a class="btn btn-ghost" href="mailto:{MAIL}">{icon("mail")}{MAIL}</a>
-          <p>Moosheimer Str. 11 · 88348 Bad Saulgau · Besichtigung und Angebot kostenlos</p>
-        </div>
-      </div>
-    </section>
-"""
-
-
-def footer():
+def footer(kauf=False):
     svc = "".join(f'<li><a href="{s["slug"]}.html">{s["nav"]}</a></li>' for s in SERVICES)
+    if kauf:
+        bar = (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Anrufen</a>'
+               f'<a class="btn btn-ochre" href="{KA}" rel="noopener">Angebote{EXT}<span class="sr-only"> auf Kleinanzeigen (externe Website)</span></a>')
+    else:
+        bar = (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Anrufen</a>'
+               f'<a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}E-Mail</a>')
     return f"""
-  <footer class="site-footer">
+  <footer class="site-footer on-deep">
     <div class="wrap">
       <div class="foot-grid">
         <div>
-          <img src="assets/img/logo-full-dark.webp" width="1166" height="414" loading="lazy" alt="ReEntOpti – Recycling | Entsorgung | Optimierung">
-          <p>Entrümpelungen, Haushaltsauflösungen, Nachlassverwertungen und Betriebsauflösungen mit Wertverrechnung – aus Bad Saulgau.</p>
+          <img class="foot-logo" src="assets/img/logo-negativ.svg" width="330" height="214" loading="lazy" alt="ReEntOpti – Recycling, Entsorgung, Optimierung">
+          <p>Auflösungen, Verwertungen und besondere Fundstücke. Mit Standort in Bad Saulgau – regional und überregional nach Absprache im Einsatz.</p>
         </div>
         <div>
-          <h2>Leistungen</h2>
+          <h2>Räumen &amp; Verwerten</h2>
           <ul>{svc}</ul>
         </div>
         <div>
-          <h2>Kontakt</h2>
+          <h2>Stöbern &amp; Kaufen</h2>
           <ul>
-            <li><a href="tel:{TEL}">{TEL_D}</a></li>
-            <li><a href="tel:{MOB}">{MOB_D}</a></li>
-            <li><a href="mailto:{MAIL}">{MAIL}</a></li>
-            <li>Moosheimer Str. 11<br>88348 Bad Saulgau</li>
-            <li><a href="{KA}" target="_blank" rel="noopener">Kleinanzeigen-Shop ↗</a></li>
+            <li><a href="schnaeppchenkaufhaus.html">Schnäppchenkaufhaus</a></li>
+            <li class="foot-kauf">{BESUCH}</li>
+            <li><a href="{KA}" rel="noopener">Aktuelle Angebote auf Kleinanzeigen<span class="sr-only"> (externe Website)</span> ↗</a></li>
           </ul>
-        </div>
-        <div>
-          <h2>Unternehmen</h2>
+          <h2 style="margin-top:2rem">Unternehmen</h2>
           <ul>
             <li><a href="ueber-uns.html">Über uns</a></li>
             <li><a href="projekte.html">Projekte</a></li>
-            <li><a href="kontakt.html">Kontakt &amp; FAQ</a></li>
             <li><a href="impressum.html">Impressum</a></li>
             <li><a href="datenschutz.html">Datenschutz</a></li>
           </ul>
         </div>
+        <div>
+          <h2>Kontakt</h2>
+          <ul>
+            <li>Telefon <a href="tel:{TEL}">{TEL_D}</a></li>
+            <li>Mobil <a href="tel:{MOB}">{MOB_D}</a></li>
+            <li><a href="mailto:{MAIL}">{MAIL}</a></li>
+            <li>ReEntOpti<br>{STREET}<br>{ZIP} {CITY}</li>
+            <li><a href="{MAPS}" rel="noopener">Route planen (Google Maps)<span class="sr-only">, externe Website</span> ↗</a></li>
+            <li>Termine nach Vereinbarung</li>
+          </ul>
+        </div>
       </div>
-      <p class="foot-word" aria-hidden="true"><b>Re</b>Ent<b>Opti</b></p>
       <div class="foot-bottom">
-        <span>© <span data-year>{YEAR}</span> ReEntOpti · Inhaber Wolfgang Jaschinski</span>
+        <span>© {date.today().year} ReEntOpti · Inhaber {OWNER} · Bad Saulgau</span>
         <a href="#top">Nach oben ↑</a>
       </div>
     </div>
   </footer>
-
-  <div class="actionbar" aria-label="Schnellkontakt">
-    <a class="btn" href="tel:{TEL}">{icon("phone")}Anrufen</a>
-    <a class="btn btn-ghost" href="kontakt.html#anfrage">Anfrage</a>
-  </div>
+  <div class="actionbar" role="region" aria-label="Schnellkontakt">{bar}</div>
 """
 
 
 LIGHTBOX = f"""
   <dialog class="lightbox" id="lightbox" aria-label="Bildansicht">
-    <div class="lb-top"><span class="lb-count"></span><button class="lb-btn lb-close" type="button" aria-label="Schließen">{icon("close")}</button></div>
+    <div class="lb-top"><span class="lb-count" aria-live="polite"></span><button class="lb-btn lb-close" type="button" aria-label="Großansicht schließen">{icon("close")}</button></div>
     <div class="lb-stage">
       <button class="lb-btn lb-prev" type="button" aria-label="Vorheriges Bild">{icon("left")}</button>
-      <img alt="">
+      <img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
       <button class="lb-btn lb-next" type="button" aria-label="Nächstes Bild">{icon("right")}</button>
     </div>
     <p class="lb-cap"></p>
@@ -331,39 +336,30 @@ LIGHTBOX = f"""
 """
 
 
-def end(cycle=False, lightbox=False):
-    s = LIGHTBOX if lightbox else ""
-    if cycle:
-        s += '  <script src="assets/js/cycle.js" defer></script>\n'
-    s += '  <script src="assets/js/main.js" defer></script>\n</body>\n</html>\n'
-    return s
+def end(lightbox=False):
+    return (LIGHTBOX if lightbox else "") + '  <script src="assets/js/main.js" defer></script>\n</body>\n</html>\n'
 
 
-def page_hero(trail, eyebrow, h1, lead, image=None, caption=None, actions=None, facts=None):
-    cr = []
+def crumbs(trail):
+    out = []
     for i, (u, n) in enumerate(trail):
-        if i == len(trail) - 1:
-            cr.append(f'<li><span aria-current="page">{n}</span></li>')
-        else:
-            cr.append(f'<li><a href="{u}">{n}</a></li>')
-    fig = ""
-    if image:
-        cap = f"<figcaption>{caption}</figcaption>" if caption else ""
-        fig = f'<figure class="fade" style="--d:.5s">{img(image, "(max-width: 900px) 92vw, 40vw", lazy=False)}{cap}</figure>'
-    act = f'<div class="hero-actions fade" style="--d:.45s">{actions}</div>' if actions else ""
-    fa = ""
-    if facts:
-        fa = '<ul class="facts fade" style="--d:.6s">' + "".join(f"<li>{icon('check')}{f}</li>" for f in facts) + "</ul>"
+        out.append(f'<li><span aria-current="page">{n}</span></li>' if i == len(trail) - 1 else f'<li><a href="{u}">{n}</a></li>')
+    return f'<nav class="crumbs" aria-label="Brotkrumen"><ol>{"".join(out)}</ol></nav>'
+
+
+def page_head(trail, kicker, h1, lead, image=None, caption=None, actions=None, extra=""):
+    fig = print_fig(image, caption, "(max-width: 900px) 92vw, 34vw", lazy=False) if image else ""
+    act = f'<div class="actions">{actions}</div>' if actions else ""
     return f"""
-    <section class="page-hero" aria-labelledby="page-title">
-      <div class="wrap page-hero-grid{'' if image else ' solo'}">
+    <section class="page-head" aria-labelledby="page-title">
+      <div class="wrap page-head-grid{'' if image else ' solo'}">
         <div>
-          <nav class="crumbs fade" style="--d:.05s" aria-label="Brotkrumen"><ol>{''.join(cr)}</ol></nav>
-          <p class="eyebrow fade" style="--d:.15s;margin-top:2rem">{eyebrow}</p>
-          <h1 id="page-title"><span class="line"><span style="--d:.2s">{h1}</span></span></h1>
-          <p class="lead fade" style="--d:.35s">{lead}</p>
+          {crumbs(trail)}
+          <p class="kicker">{kicker}</p>
+          <h1 id="page-title">{h1}</h1>
+          <p class="lead">{lead}</p>
+          {extra}
           {act}
-          {fa}
         </div>
         {fig}
       </div>
@@ -371,88 +367,132 @@ def page_hero(trail, eyebrow, h1, lead, image=None, caption=None, actions=None, 
 """
 
 
-def std_actions(topic):
-    return (f'<a class="btn" href="kontakt.html?thema={quote(strip(topic))}#anfrage">Kostenlose Besichtigung anfragen {ARR}</a>'
-            f'<a class="btn btn-ghost" href="tel:{TEL}">{icon("phone")}{TEL_D}</a>')
+def a_actions(primary="Besichtigung vereinbaren"):
+    return (f'<a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen: {TEL_D}</a>'
+            f'<a class="btn btn-line" href="kontakt.html">{primary}</a>')
 
 
-def faq_html(items, light=True):
-    out = []
-    for q, a in items:
-        out.append(f'<details class="rv"><summary>{q}</summary><div class="ans"><p>{a}</p></div></details>')
-    return "\n".join(out)
-
-
-def faq_section(items, title="Häufige Fragen", sub="Ihre Frage ist nicht dabei? Rufen Sie einfach an – wir nehmen uns Zeit."):
+def faq_block(items, title, sub="Ihre Frage ist nicht dabei? Rufen Sie an – wir nehmen uns Zeit für Sie.", bg="bg-kraft", kauf=False):
+    det = "\n".join(f'<details><summary>{q}</summary><div class="ans"><p>{a}</p></div></details>' for q, a in items)
+    btn = "btn-ochre" if kauf else ""
     return f"""
-    <section class="light sec faq" id="faq" aria-labelledby="faq-title">
-      <div class="wrap faq-grid">
+    <section class="sec {bg} faq" aria-labelledby="faq-title">
+      <div class="wrap split">
         <div class="sticky">
-          <p class="eyebrow rv">FAQ</p>
-          <h2 class="h-m rv" id="faq-title" style="--d:.1s;margin:1.2rem 0 1.2rem">{title}</h2>
-          <p class="lead rv" style="--d:.2s">{sub}</p>
-          <a class="btn btn-dark rv" style="--d:.3s" href="tel:{TEL}">{icon("phone")}{TEL_D}</a>
+          <p class="kicker">Häufige Fragen</p>
+          <h2 id="faq-title">{title}</h2>
+          <p class="muted">{sub}</p>
+          <a class="btn {btn}" href="tel:{TEL}">{icon("phone")}{TEL_D}</a>
         </div>
         <div>
-{faq_html(items)}
+{det}
         </div>
       </div>
     </section>
 """
 
 
-def more_services(exclude):
-    links = "".join(
-        f'<a href="{s["slug"]}.html"><span>{s["title"]}<small>{s["short"]}</small></span>{icon("arrow")}</a>'
-        for s in SERVICES if s["slug"] != exclude)
+def steps(items, cls=""):
+    return f'<ol class="steps {cls}">' + "".join(f"<li><h3>{t}</h3><p>{p}</p></li>" for t, p in items) + "</ol>"
+
+
+def ledger(items, numbered=True):
+    rows = []
+    for i, s in enumerate(items):
+        no = f'<span class="no" aria-hidden="true">{i + 1:02d}</span>' if numbered else '<span class="no" aria-hidden="true">–</span>'
+        rows.append(f'<li><a href="{s["slug"]}.html">{no}<span class="t">{s["title"]}</span><span class="d">{s["short"]}</span><span class="go" aria-hidden="true">{ARR}</span></a></li>')
+    return '<ul class="ledger">' + "".join(rows) + "</ul>"
+
+
+def related(exclude):
+    items = [s for s in SERVICES if s["slug"] != exclude]
     return f"""
-    <section class="light sec" style="padding-top:0" aria-labelledby="more-title">
+    <section class="sec" aria-labelledby="more-title">
       <div class="wrap">
-        <p class="eyebrow rv">Alles aus einer Hand</p>
-        <h2 class="h-m rv" id="more-title" style="margin:1.2rem 0 2rem">Weitere Leistungen</h2>
-        <div class="more rv">{links}</div>
+        <div class="sec-head"><p class="kicker">Räumen &amp; Verwerten</p><h2 id="more-title">Weitere Leistungen</h2></div>
+        {ledger(items)}
       </div>
     </section>
 """
 
 
-def compare(before, after, ratio, label, caption_l, caption_r, sizes, d=0):
-    return f"""<figure class="compare rv" style="--d:{d}s">
-            <div class="ba" style="aspect-ratio: {ratio}">
-              {img(before, sizes, alt="Vorher: " + ALT[before])}
-              <div class="after">{img(after, sizes, alt="Nachher: " + ALT[after])}</div>
-              <span class="handle" aria-hidden="true"></span>
-              <span class="lbl l" aria-hidden="true">Vorher</span>
-              <span class="lbl r" aria-hidden="true">Nachher</span>
-              <input type="range" min="0" max="100" value="50" aria-label="Vorher-Nachher-Vergleich {label}: Regler nach rechts zeigt mehr Vorher, nach links mehr Nachher">
-            </div>
-            <figcaption><b>{caption_l}</b><span>{caption_r}</span></figcaption>
-          </figure>"""
+def reach_block(compact=False, bg=""):
+    h = "Wo wir im Einsatz sind" if not compact else "Auch außerhalb von Bad Saulgau?"
+    return f"""
+    <section class="sec-tight {bg}" aria-labelledby="reach-title">
+      <div class="wrap reach">
+        <svg class="reach-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#i-compass"/></svg>
+        <div class="narrow">
+          <h2 id="reach-title">{h}</h2>
+          <p class="lead">{EINSATZ}</p>
+          <a class="textlink" href="kontakt.html">Möglichkeiten besprechen {ARR}</a>
+        </div>
+      </div>
+    </section>
+"""
 
 
-def proc(steps):
-    return '<ol class="proc rv">' + "".join(f"<li><h3>{t}</h3><p>{p}</p></li>" for t, p in steps) + "</ol>"
+def compare(before, after, label, cap, sizes="(max-width: 900px) 92vw, 50vw"):
+    w, h = IMG[before]
+    return f"""<figure class="compare">
+          <div class="ba" style="aspect-ratio:{w} / {h}">
+            {img(before, sizes, alt="Vorher: " + ALT[before])}
+            <div class="after">{img(after, sizes, alt="Nachher: " + ALT[after])}</div>
+            <span class="handle" aria-hidden="true"></span>
+            <span class="lbl l" aria-hidden="true">Vorher</span>
+            <span class="lbl r" aria-hidden="true">Nachher</span>
+            <input type="range" min="0" max="100" value="50" aria-label="Vorher-Nachher-Vergleich {label}. Pfeiltasten verschieben die Trennlinie: links zeigt mehr Nachher, rechts mehr Vorher.">
+            <span class="focus-ring" aria-hidden="true"></span>
+          </div>
+          <figcaption>{cap}</figcaption>
+        </figure>"""
 
 
-STD_STEPS = [
-    ("Anfrage", "Rufen Sie an oder schreiben Sie uns – gern auch nur mit ein paar Eckdaten."),
-    ("Kostenlose Besichtigung", "Wir sehen uns das Objekt an und prüfen, was noch Wert hat."),
-    ("Angebot", "Sie erhalten ein kostenloses, unverbindliches Angebot – Wertgegenstände werden verrechnet."),
-    ("Räumung &amp; Übergabe", "Wir räumen nach Ihren Vorgaben, entsorgen fachgerecht und übergeben das Objekt."),
-]
+HOF_CAP = ("<b>Gewerbehof:</b> vorher gelagerte Metallprofile und Leitern, nachher die freie Hoffläche. "
+           "Beide Aufnahmen zeigen dasselbe blaue Hallentor.")
 
 
-def svc_jsonld(slug, name, desc, trail, faqs):
-    g = [
-        {"@type": "Service", "@id": SITE + slug + ".html#service", "name": name, "description": desc,
-         "serviceType": name, "provider": {"@id": SITE + "#business"},
-         "url": SITE + slug + ".html"},
-        dict(BUSINESS),
-        crumbs_ld(trail),
-    ]
-    if faqs:
-        g.append(faq_ld(faqs))
-    return g
+def cta_a(title="Sprechen wir über Ihr Vorhaben."):
+    return f"""
+    <section class="cta-band on-deep" aria-labelledby="cta-title">
+      <div class="wrap cta-grid">
+        <div>
+          <p class="kicker">Persönlich beraten lassen</p>
+          <h2 id="cta-title">{title}</h2>
+          <a class="bigtel" href="tel:{TEL}">{TEL_D}</a>
+          <p class="lead">Ein kurzes Gespräch klärt meist schon das Wichtigste. Danach vereinbaren wir bei Bedarf einen Besichtigungstermin – unverbindlich.</p>
+        </div>
+        <div class="cta-side">
+          <a class="btn btn-paper" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
+          <a class="btn btn-line" href="tel:{MOB}">{icon("phone")}Mobil: {MOB_D}</a>
+          <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Anfrage per E-Mail senden</a>
+          <p>{STREET} · {ZIP} {CITY} · regional und überregional nach Absprache</p>
+        </div>
+      </div>
+    </section>
+"""
+
+
+def cta_b():
+    return f"""
+    <section class="cta-band cta-kauf" aria-labelledby="cta-title">
+      <div class="wrap cta-grid">
+        <div>
+          <p class="kicker">Schnäppchenkaufhaus</p>
+          <h2 id="cta-title">Etwas Bestimmtes gesucht? Fragen Sie einfach.</h2>
+          <a class="bigtel" href="tel:{TEL}">{TEL_D}</a>
+          <p class="lead">Ob Maschine, Werkzeug oder Antiquität: Rufen Sie an, fragen Sie nach dem aktuellen Bestand und vereinbaren Sie Ihren Besuch.</p>
+        </div>
+        <div class="cta-side">
+          <span class="stamp" style="--stamp-bg:var(--ochre-pale)">{icon("cal")}{BESUCH}</span>
+          <a class="btn" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>
+          <a class="btn btn-line" href="{KA}" rel="noopener">Zum Kleinanzeigen-Profil {EXT}<span class="sr-only">(externe Website)</span></a>
+          <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Per E-Mail nachfragen</a>
+          <p>ReEntOpti · {STREET} · {ZIP} {CITY}</p>
+        </div>
+      </div>
+    </section>
+"""
 
 
 def write(name, html):
@@ -461,1111 +501,1137 @@ def write(name, html):
     print("geschrieben:", name)
 
 
+def page(path, title, desc, graph, body, active=None, kauf=False, lightbox=False):
+    html = head(title, desc, path, graph, "bereich-kaufhaus" if kauf else "")
+    html += header(active or path)
+    html += '  <main id="main">\n' + body + "  </main>\n"
+    html += footer(kauf) + end(lightbox)
+    write(path, html)
+
+
+# ---------------------------------------------------------------- Wiederkehrende Inhalte
+STD_STEPS = [
+    ("Anruf oder E-Mail", "Sie schildern uns kurz Ihr Anliegen: Art und Ort des Objekts, ungefährer Umfang, gewünschter Zeitraum."),
+    ("Besichtigung", "Wir sehen uns das Objekt vor Ort an und schätzen ein, welche Gegenstände verwertbar sind."),
+    ("Angebot", "Sie erhalten ein nachvollziehbares Angebot. Verwertbares wird – wo möglich – angerechnet."),
+    ("Räumung &amp; Übergabe", "Wir räumen nach Ihren Vorgaben, entsorgen fachgerecht und übergeben das Objekt besenrein."),
+]
+Q_EINSATZ = ("Sind Sie nur in Bad Saulgau tätig?",
+             "Nein. " + EINSATZ)
+Q_BESICHT = ("Was kostet die Besichtigung?",
+             "Beratung, Besichtigung und Angebot sind bei uns kostenlos und unverbindlich.")
+Q_WERT = ("Werden verwertbare Gegenstände angerechnet?",
+          "Wenn verwertbare Gegenstände vorhanden sind, können sie im Angebot berücksichtigt werden und so die Kosten senken. "
+          "Ob und in welcher Höhe das möglich ist, hängt vom Einzelfall ab und wird bei der Besichtigung eingeschätzt. "
+          "Eine kostenlose Räumung oder eine Auszahlung können wir pauschal nicht zusagen.")
+
+
 # ================================================================ STARTSEITE
 def build_index():
-    cards = []
-    for i, s in enumerate(SERVICES[:6]):
-        cards.append(f"""<a class="card tilt rv" style="--d:{i * 0.06:.2f}s" href="{s['slug']}.html">
-            {img(s['img'], '(max-width: 600px) 92vw, (max-width: 980px) 46vw, 30vw', alt='')}
-            <span class="c-arrow" aria-hidden="true">{icon('arrow')}</span>
-            <span class="c-body"><h3>{s['title']}</h3><p>{s['short']}</p></span>
-          </a>""")
-    faqs_short = []
     graph = [dict(BUSINESS), {"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": "ReEntOpti",
                               "inLanguage": "de-DE", "publisher": {"@id": SITE + "#business"}}]
-    graph[0]["hasOfferCatalog"] = {"@type": "OfferCatalog", "name": "Leistungen", "itemListElement": [
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": strip(s["title"]), "url": SITE + s["slug"] + ".html"}}
-        for s in SERVICES]}
-    html = head("Entrümpelung &amp; Haushaltsauflösung in Bad Saulgau | ReEntOpti",
-                "ReEntOpti aus Bad Saulgau: Entrümpelungen, Haushaltsauflösungen, Nachlassverwertung und Betriebsauflösungen mit Wertverrechnung. Antiquitäten-Ankauf gegen Barzahlung. Kostenlose Besichtigung – Tel. 07581 537 10 70.",
-                "index.html", graph, og_title="ReEntOpti – Raum schaffen. Werte erhalten.")
-    html += header("index.html")
-    html += f"""
-  <main id="main">
-
+    faqs = [Q_EINSATZ, Q_BESICHT, Q_WERT,
+            ("Kann ich das Schnäppchenkaufhaus spontan besuchen?",
+             f"Der Besuch des Schnäppchenkaufhauses ist derzeit ausschließlich nach Vereinbarung möglich. Rufen Sie uns an unter {TEL_D} – wir stimmen gerne einen Termin mit Ihnen ab."),
+            ("Muss ich bei der Räumung anwesend sein?",
+             "Nicht zwingend. Mit unserem Schlüssel-Service können Räumungen nach individueller Absprache, Beauftragung und Prüfung Ihrer Berechtigung auch ohne Ihre Anwesenheit erfolgen.")]
+    graph.append(faq_ld(faqs))
+    privat = [s for s in SERVICES if s["group"] == "privat"]
+    body = f"""
     <section class="hero" aria-labelledby="hero-title">
-      <canvas class="hero-canvas" aria-hidden="true"></canvas>
-      <div class="hero-orbit" aria-hidden="true">
-        <span><b>Re</b>cycling</span>
-        <span><b>Ent</b>sorgung</span>
-        <span><b>Opti</b>mierung</span>
-      </div>
-      <div class="wrap hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow fade" style="--d:.1s">Entrümpelung · Haushaltsauflösung · Verwertung</p>
-          <h1 class="h-xl" id="hero-title">
-            <span class="line"><span style="--d:.15s">Raum schaffen.</span></span>
-            <span class="line"><span class="accent" style="--d:.3s">Werte erhalten.</span></span>
-          </h1>
-          <p class="lead fade" style="--d:.55s">Wir räumen Wohnungen, Häuser, Grundstücke und ganze Betriebe in Bad Saulgau – diskret, fair und fachgerecht. Was noch Wert hat, verrechnen wir mit Ihrem Auftrag.</p>
-          <div class="hero-actions fade" style="--d:.7s">
-            <a class="btn" href="kontakt.html#anfrage">Kostenlose Besichtigung anfragen {ARR}</a>
-            <a class="btn btn-ghost" href="tel:{TEL}">{icon('phone')}{TEL_D}</a>
+      <div class="wrap hero-grid">
+        <div>
+          <h1 id="hero-title"><span class="h1-sub">Entrümpelung · Haushaltsauflösung · Nachlass · Bad Saulgau</span>Wir schaffen Platz – und bewahren, was Wert hat.</h1>
+          <p class="lead">ReEntOpti räumt Wohnungen, Häuser und ganze Betriebe – mit Ruhe, Respekt und einem geübten Blick für Dinge, die noch einen Wert haben. Was sich verwerten lässt, kann die Kosten Ihrer Auflösung senken.</p>
+          <div class="actions">
+            <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen: {TEL_D}</a>
+            <a class="btn btn-line" href="kontakt.html">Besichtigung vereinbaren</a>
           </div>
-          <ul class="hero-proof fade" style="--d:.9s">
-            <li><strong>Kostenlos &amp; unverbindlich</strong>Beratung, Besichtigung und Angebot</li>
-            <li><strong>Mit Wertverrechnung</strong>Wert- und Gebrauchsgegenstände werden angerechnet</li>
-            <li><strong>Vom Fachmann</strong>Zugelassener Auktionator &amp; Versteigerer</li>
+          <ul class="hero-notes">
+            <li>{icon("check")}Persönliche Beratung</li>
+            <li>{icon("check")}Besichtigung &amp; Angebot kostenlos</li>
+            <li>{icon("check")}Regional und überregional</li>
           </ul>
         </div>
-        <div class="hero-card fade" style="--d:1.1s">
-          <figure>
-            <img src="assets/img/team-sm.webp" srcset="assets/img/team-sm.webp 560w, assets/img/team-md.webp 900w" sizes="300px" width="1348" height="1167" alt="{ALT['team']}">
-            <figcaption><small>Persönlich vor Ort</small>Diskret. Seriös. Fair.</figcaption>
-          </figure>
+        <div class="collage">
+          {print_fig("bibliothek", "Wohnraum vor der Auflösung", "(max-width: 900px) 56vw, 30vw", lazy=False, cls="c1")}
+          {print_fig("sammlung", "Sammlerstücke", "(max-width: 900px) 44vw, 20vw", lazy=False, cls="c2")}
+          {print_fig("werkstatt-hubwagen", "Maschinen &amp; Gerätschaften", "(max-width: 900px) 44vw, 18vw", lazy=False, cls="c3")}
         </div>
-      </div>
-      <div class="hero-meta" aria-hidden="true">
-        <a class="scroll-cue" href="#leistungen" tabindex="-1"><i></i>Scrollen</a>
-        <span class="coords">Bad Saulgau · 48,02° N · 9,50° O</span>
       </div>
     </section>
 
-    <section class="light sec" id="leistungen" aria-labelledby="leistungen-title">
+    <section class="sec-tight" aria-labelledby="weg-title" style="padding-top:0">
       <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow rv">Leistungen</p>
-          <h2 class="h-l rv" id="leistungen-title" style="--d:.1s">Vom Keller bis<br>zum Dachboden.</h2>
-          <p class="lead rv" style="--d:.2s">Ob einzelne Wohnung oder komplette Produktionsstätte: Sie bekommen alles aus einer Hand.</p>
-        </div>
-        <div class="cards">
-          {''.join(cards)}
-        </div>
-        <div class="cards-foot rv">
-          <p>Etwas Besonderes? Auch Sonderaufgaben übernehmen wir auf Anfrage.</p>
-          <a class="btn btn-ghost" href="leistungen.html" style="--fg:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-l)">Alle Leistungen im Überblick {ARR}</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="dark sec" id="vorher-nachher" aria-labelledby="ba-title">
-      <div class="wrap ba-split">
-        {compare('abstellkammer', 'betonraum', '4 / 3', 'Abstellkammer', 'Abstellkammer', 'Komplett geräumt', '(max-width: 900px) 92vw, 58vw')}
-        <div>
-          <p class="eyebrow rv">Vorher / Nachher</p>
-          <h2 class="h-l rv" id="ba-title" style="--d:.1s">Der Unterschied <span class="accent">auf einen Blick.</span></h2>
-          <p class="lead rv" style="--d:.2s">Echte Aufnahmen aus unseren Einsätzen – ziehen Sie den Regler.</p>
-          <a class="btn btn-ghost rv" style="--d:.3s" href="projekte.html">Alle Projekte ansehen {ARR}</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="keyserv sec" id="schluessel-service" aria-labelledby="key-title">
-      <svg class="big-key" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg>
-      <div class="wrap">
-        <div class="keyserv-head">
-          <div>
-            <p class="eyebrow rv">Schlüssel-Service</p>
-            <h2 class="h-l rv" style="--d:.1s" id="key-title">Sie müssen nicht<br>vor Ort sein.</h2>
+        <h2 class="sr-only" id="weg-title">Wie können wir Ihnen helfen?</h2>
+        <div class="signpost">
+          <div class="sign sign-a">
+            <p class="kicker">Räumen &amp; Verwerten</p>
+            <h2>Sie möchten räumen, auflösen oder verwerten lassen?</h2>
+            <p class="who">Für Privatpersonen, Angehörige und Erben, Immobilieneigentümer sowie Unternehmen aus Handel, Handwerk und Industrie.</p>
+            <ul class="sign-links">
+              <li><a href="entruempelungen.html">Entrümpelung {ARR}</a></li>
+              <li><a href="haushaltsaufloesungen.html">Haushaltsauflösung {ARR}</a></li>
+              <li><a href="nachlassverwertungen.html">Nachlassverwertung {ARR}</a></li>
+              <li><a href="betriebsaufloesungen.html">Betriebsauflösung {ARR}</a></li>
+              <li><a href="antiquitaeten-ankauf.html">Antiquitäten verkaufen {ARR}</a></li>
+              <li><a href="schluessel-service.html">Schlüssel-Service {ARR}</a></li>
+            </ul>
+            <a class="btn btn-paper" href="tel:{TEL}">{icon("phone")}Persönlich beraten lassen</a>
           </div>
-          <p class="lead rv" style="--d:.2s">Sie wohnen weit weg, haben keine Zeit – oder der Abschied fällt schwer? Auf Wunsch läuft die Räumung komplett kontaktlos.</p>
-        </div>
-        <ol class="steps" id="steps">
-          <li class="rv"><h3>Schlüssel einwerfen</h3><p>Sie werfen den Schlüssel bei uns in der Moosheimer Str. 11 in Bad Saulgau in den Briefkasten.</p></li>
-          <li class="rv" style="--d:.1s"><h3>Besichtigung &amp; Angebot</h3><p>Wir besichtigen das Objekt und erstellen Ihnen ein Angebot.</p></li>
-          <li class="rv" style="--d:.2s"><h3>Räumung nach Vorgabe</h3><p>Wir räumen exakt nach Ihren Vorgaben – Wertgegenstände werden verrechnet.</p></li>
-          <li class="rv" style="--d:.3s"><h3>Abnahme</h3><p>Zum Abschluss nehmen Sie das geräumte Objekt ab.</p></li>
-        </ol>
-        <div class="keyserv-cta rv">
-          <a class="btn btn-white" href="kontakt.html?thema=Schl%C3%BCssel-Service#anfrage">Schlüssel-Service anfragen {ARR}</a>
+          <div class="sign sign-b">
+            <p class="kicker">Stöbern &amp; Kaufen</p>
+            <h2>Sie suchen Werkzeug, Maschinen oder besondere Fundstücke?</h2>
+            <p class="who">Für Sammler, Handwerker, Gewerbetreibende, Wiederverkäufer und alle, die gern stöbern.</p>
+            <span class="stamp">{icon("cal")}{BESUCH}</span>
+            <ul class="sign-links">
+              <li><a href="schnaeppchenkaufhaus.html">Das Schnäppchenkaufhaus entdecken {ARR}</a></li>
+              <li><a href="{KA}" rel="noopener">Aktuelle Angebote auf Kleinanzeigen<span class="sr-only"> (externe Website)</span> {EXT}</a></li>
+            </ul>
+            <a class="btn" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="light sec" id="kaufhaus" aria-labelledby="kaufhaus-title">
+    <section class="sec" aria-labelledby="leistungen-title">
+      <div class="wrap split wide-left">
+        <div>
+          <div class="sec-head">
+            <p class="kicker">Unsere Leistungen</p>
+            <h2 id="leistungen-title">Vom Keller bis zur Werkhalle.</h2>
+            <p class="lead">Ob eine einzelne Wohnung oder ein kompletter Betrieb: Sie haben einen Ansprechpartner, der bewertet, räumt, verwertet und fachgerecht entsorgt.</p>
+          </div>
+          {ledger(privat + [SVC["betriebsaufloesungen"], SVC["recycling-entsorgung"]])}
+          <p style="margin-top:1.5rem"><a class="textlink" href="leistungen.html">Alle Leistungen im Überblick {ARR}</a></p>
+        </div>
+        <div class="sticky">
+          {print_fig("inspektion", "Sorgfältige Sichtung – wenn nötig mit Schutzausrüstung", "(max-width: 900px) 92vw, 32vw")}
+        </div>
+      </div>
+    </section>
+
+    <section class="sec bg-kraft" aria-labelledby="wert-title">
+      <div class="wrap split center">
+        <div>
+          <p class="kicker">Wertverrechnung</p>
+          <h2 id="wert-title">Was noch Wert hat, wird berücksichtigt.</h2>
+          <p class="lead">Möbel, Antiquitäten, Sammlungen, Werkzeuge oder Maschinen: Viele Dinge aus einem Haushalt oder Betrieb haben noch einen wirtschaftlichen Wert. Wir schätzen sie bei der Besichtigung ein und können sie im Angebot anrechnen.</p>
+          <p>So arbeitet der Wert Ihrer Gegenstände für Sie – sachlich bewertet und nachvollziehbar. Wie viel angerechnet werden kann, hängt immer vom Einzelfall ab.</p>
+          <a class="textlink" href="wertverrechnung.html">So funktioniert die Wertverrechnung {ARR}</a>
+        </div>
+        <div class="receipt" role="note" aria-label="Beispielhafter Aufbau eines Angebots mit Wertverrechnung, ohne Beträge">
+          <h3>Ihr Angebot</h3>
+          <p class="r-sub">so ist es aufgebaut</p>
+          <dl>
+            <div class="r-row"><dt>Räumung &amp; Entsorgung</dt><dd>nach Aufwand</dd></div>
+            <div class="r-row r-minus"><dt>Anrechnung verwertbarer Gegenstände</dt><dd>– nach Bewertung</dd></div>
+            <div class="r-row r-total"><dt>Ihr individueller Preis</dt><dd>nach Besichtigung</dd></div>
+          </dl>
+          <p class="r-note">Ob eine Anrechnung möglich ist, klären wir bei der Besichtigung. Pauschale Zusagen machen wir bewusst nicht.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="vertrauen-title">
       <div class="wrap">
         <div class="sec-head">
-          <p class="eyebrow rv">Kaufen statt wegwerfen</p>
-          <h2 class="h-l rv" id="kaufhaus-title" style="--d:.1s">Stöbern – vor Ort<br>und online.</h2>
-          <p class="lead rv" style="--d:.2s">Was wir verwerten, findet ein neues Zuhause: in unserem Schnäppchenkaufhaus in Bad Saulgau und in unserem Kleinanzeigen-Shop.</p>
+          <p class="kicker">Worauf Sie sich verlassen können</p>
+          <h2 id="vertrauen-title">Diskret. Respektvoll. Verlässlich.</h2>
+          <p class="lead">Eine Haushaltsauflösung oder ein Nachlass ist oft mit Erinnerungen und Abschied verbunden. Deshalb arbeiten wir ruhig, sorgfältig und so, wie wir es mit Ihnen besprochen haben.</p>
         </div>
-        <div class="duo">
-          <a class="panel img tilt rv" href="schnaeppchenkaufhaus.html" style="text-decoration:none">
-            {img('werkstatt-hubwagen', '(max-width: 900px) 92vw, 52vw', alt='')}
-            <span class="big">1.250<sup> m²</sup></span>
-            <h3>Schnäppchenkaufhaus</h3>
-            <p>Mehr als 1.250 m² Verkaufsfläche: Maschinen, Werkzeuge, Antikes und hochwertiger Trödel – zu moderaten Preisen.</p>
-            <span class="btn btn-white">Zum Kaufhaus {ARR}</span>
-          </a>
-          {ka_panel()}
+        <ul class="values">
+          <li><h3>Diskretion</h3><p>Was wir in Ihren Räumen sehen, bleibt unter uns.</p></li>
+          <li><h3>Pietät</h3><p>Wir gehen respektvoll mit Dingen um, an denen Erinnerungen hängen.</p></li>
+          <li><h3>Klare Absprachen</h3><p>Besichtigung, Angebot, Räumung – Sie wissen vorher, was passiert.</p></li>
+          <li><h3>Fairness</h3><p>Sachliche Bewertung und eine nachvollziehbare Wertverrechnung.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec bg-kraft" aria-labelledby="projekte-title">
+      <div class="wrap split center">
+        {compare("hof-metall", "hof-tor", "Gewerbehof", HOF_CAP, "(max-width: 900px) 92vw, 40vw")}
+        <div>
+          <p class="kicker">Aus der Praxis</p>
+          <h2 id="projekte-title">Echte Einsätze statt Hochglanz.</h2>
+          <p class="lead">Unsere Projektbilder stammen aus dem Arbeitsalltag – von der Wohnung bis zur Werkstatt.</p>
+          <ul class="checks">
+            <li>Schlossereibetrieb nahe Schwäbisch Gmünd: Ankauf mit gesamtem Maschinen- und Fuhrpark, Übergabe an den Insolvenzverwalter</li>
+            <li>Mehrmarken-Autohaus in Singen: Ankauf der gesamten Werkstattausstattung im Rahmen einer Firmeninsolvenz</li>
+            <li>Wohnungsentrümpelung unter erschwerten Bedingungen</li>
+          </ul>
+          <a class="btn btn-line" href="projekte.html">Projekte ansehen {ARR}</a>
         </div>
       </div>
     </section>
 
-    <section class="light sec" style="padding-top:0" id="ueber-uns" aria-labelledby="about-title">
-      <div class="wrap about-compact">
-        <div class="frame rv">{img('team', '(max-width: 900px) 92vw, 42vw')}</div>
+    <section class="sec on-deep" aria-labelledby="key-title">
+      <div class="wrap split">
         <div>
-          <p class="eyebrow rv">Über uns</p>
-          <h2 class="h-l rv" id="about-title" style="--d:.1s;margin:1.2rem 0 1.4rem">Hinter jedem Auftrag steht ein Mensch.</h2>
-          <p class="lead rv" style="--d:.2s">Seit vielen Jahren genießen wir das volle Vertrauen unserer Auftraggeber. Inhaber Wolfgang Jaschinski ist zugelassener Auktionator und Versteigerer.</p>
-          <ul class="vchips rv" style="--d:.25s"><li>Diskretion</li><li>Pietät</li><li>Seriosität</li><li>Fairness</li></ul>
-          <a class="btn btn-dark rv" style="--d:.3s" href="ueber-uns.html">Mehr über ReEntOpti {ARR}</a>
+          <svg class="key-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#i-key"/></svg>
+          <p class="kicker">Schlüssel-Service</p>
+          <h2 id="key-title">Sie können nicht vor Ort sein? Wir übernehmen das.</h2>
+          <p class="lead">Für Angehörige und Erben, die weit entfernt wohnen, für Eigentümer mit wenig Zeit – oder wenn der Abschied schwerfällt.</p>
+          <a class="btn btn-paper" href="schluessel-service.html">Mehr zum Schlüssel-Service {ARR}</a>
         </div>
+        <div>
+          {steps([("Absprache", "Wir klären Umfang, Wünsche und Ihre Berechtigung für das Objekt."),
+                  ("Schlüsselübergabe", "Die Übergabe des Schlüssels vereinbaren wir individuell mit Ihnen."),
+                  ("Räumung nach Vorgabe", "Wir räumen so, wie es beauftragt ist, und halten Sie auf dem Laufenden."),
+                  ("Abnahme", "Sie nehmen das geräumte Objekt ab und erhalten den Schlüssel zurück.")])}
+        </div>
+      </div>
+    </section>
+
+    <section class="sec bg-ochre bereich-kaufhaus" aria-labelledby="kaufhaus-title">
+      <div class="wrap split center">
+        <div>
+          <p class="kicker">Schnäppchenkaufhaus Bad Saulgau</p>
+          <h2 id="kaufhaus-title">Stöbern zwischen Werkbank und Antiquität.</h2>
+          <p class="lead">Was aus Verwertungen stammt, bekommt bei uns eine zweite Chance: Maschinen, Werkzeuge und Materialien in Industrie- und Handwerksqualität, dazu Antiquitäten und hochwertiger Trödel – auf mehr als 1.250 m² und mit ständig wechselndem Sortiment.</p>
+          <span class="stamp">{icon("cal")}{BESUCH}</span>
+          <div class="actions">
+            <a class="btn btn-ochre" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
+            <a class="btn btn-line" href="{KA}" rel="noopener">Aktuelle Angebote entdecken {EXT}<span class="sr-only">(Kleinanzeigen, externe Website)</span></a>
+          </div>
+        </div>
+        {print_fig("werkstatt-hubwagen", "Maschinen, Geräte und ein antiker Schrank", "(max-width: 900px) 92vw, 44vw")}
       </div>
     </section>
 """
-    html += cta_band()
-    html += "  </main>\n" + footer() + end(cycle=True)
-    write("index.html", html)
+    body += reach_block()
+    body += faq_block(faqs, "Kurz beantwortet")
+    body += cta_a()
+    page("index.html", "Entrümpelung &amp; Haushaltsauflösung Bad Saulgau | ReEntOpti",
+         "ReEntOpti aus Bad Saulgau: Entrümpelungen, Haushaltsauflösungen, Nachlass- und Betriebsauflösungen mit Wertverrechnung – regional und überregional. Dazu das Schnäppchenkaufhaus, Besuch nach Vereinbarung.",
+         graph, body)
 
 
-def ka_panel(cls="rv", d=".1s"):
-    return f"""<div class="panel ka {cls}" style="--d:{d}">
-            <div class="ka-top">
-              <span class="ka-mark"><i></i>Online-Shop</span>
-              <span class="ka-since">seit<b>2015</b></span>
-            </div>
-            <div>
-              <h3>Unser Shop auf Kleinanzeigen</h3>
-              <p style="margin-top:.8rem">Als gewerblicher Anbieter verkaufen wir auf Kleinanzeigen – vor allem Maschinen, Ersatzteile, Werkzeuge und Betriebsausstattung aus Verwertungen.</p>
-              <ul class="chips" aria-label="Schwerpunkte im Shop">
-                <li class="tag">Maschinen &amp; Anlagen</li><li class="tag">Ersatzteile</li><li class="tag">Werkzeuge</li><li class="tag">Betriebsausstattung</li>
-              </ul>
-            </div>
-            <div>
-              <a class="btn" href="{KA}" target="_blank" rel="noopener">Zum Kleinanzeigen-Shop {icon('ext')}</a>
-              <p class="ka-note" style="margin-top:.8rem">Externer Link zu kleinanzeigen.de – das aktuelle Angebot wechselt laufend.</p>
-            </div>
-          </div>"""
-
-
-# ================================================================ LEISTUNGEN (Übersicht)
+# ================================================================ LEISTUNGEN (Übersicht Bereich A)
 def build_leistungen():
-    rows = []
-    for i, s in enumerate(SERVICES):
-        rows.append(f"""<a class="svc-row rv" href="{s['slug']}.html" data-img="{s['img']}">
-            <span class="svc-title">{s['title']}</span>
-            <span class="svc-sub">{s['short']}</span>
-            <span class="svc-icon" aria-hidden="true">{icon('arrow')}</span>
-          </a>""")
     trail = [("./", "Start"), ("leistungen.html", "Leistungen")]
     graph = [dict(BUSINESS), crumbs_ld(trail),
              {"@type": "ItemList", "name": "Leistungen von ReEntOpti", "itemListElement": [
                  {"@type": "ListItem", "position": i + 1, "name": strip(s["title"]), "url": SITE + s["slug"] + ".html"}
                  for i, s in enumerate(SERVICES)]}]
-    html = head("Leistungen: Entrümpelung, Haushaltsauflösung, Verwertung | ReEntOpti Bad Saulgau",
-                "Alle Leistungen von ReEntOpti in Bad Saulgau: Entrümpelungen, Haushaltsauflösungen, Nachlassverwertung, Betriebsauflösungen, Antiquitäten-Ankauf, Recycling und Entsorgung, Schnäppchenkaufhaus.",
-                "leistungen.html", graph)
-    html += header("leistungen.html")
-    html += "  <main id=\"main\">\n"
-    html += page_hero(trail, "Leistungen", "Alles aus einer Hand.",
-                      "Vom einzelnen Keller bis zur kompletten Produktionsstätte: Wir räumen, bewerten, verwerten und entsorgen – und verrechnen, was noch Wert hat.",
-                      facts=["Kostenlose Besichtigung", "Kostenloses Angebot", "Wertverrechnung", "Zugelassener Auktionator"])
-    html += f"""
-    <section class="light sec services" aria-labelledby="idx-title">
-      <div class="wrap">
-        <h2 class="sr-only" id="idx-title">Leistungsübersicht</h2>
-        <div class="svc-list">
-          {''.join(rows)}
+    privat = [s for s in SERVICES if s["group"] == "privat"]
+    gew = [s for s in SERVICES if s["group"] == "gewerbe"]
+    body = page_head(trail, "Räumen &amp; Verwerten", "Unsere Leistungen im Überblick",
+                     "Wir räumen, bewerten, verwerten und entsorgen – für Privatpersonen, Erben und Eigentümer ebenso wie für Unternehmen. Was noch Wert hat, kann im Angebot angerechnet werden.",
+                     actions=a_actions())
+    body += f"""
+    <section class="sec" aria-labelledby="liste-title">
+      <div class="wrap split wide-left">
+        <div>
+          <h2 class="sr-only" id="liste-title">Leistungen nach Zielgruppe</h2>
+          <div class="ledger-group"><h3>Für Privatpersonen, Angehörige und Erben</h3>{ledger(privat)}</div>
+          <div class="ledger-group"><h3>Für Unternehmen, Handwerk und Gewerbe</h3>{ledger(gew)}</div>
+          <div class="ledger-group"><h3>Unser Grundsatz bei jedem Auftrag</h3>{ledger([SVC["wertverrechnung"]], numbered=False)}</div>
+        </div>
+        <div class="sticky">
+          {print_fig("autowerkstatt", "Werkstattausstattung vor der Verwertung", "(max-width: 900px) 92vw, 30vw")}
         </div>
       </div>
-      <div class="svc-preview" aria-hidden="true"></div>
     </section>
 
-    <section class="dark sec" id="sonderaufgaben" aria-labelledby="sonder-title">
+    <section class="sec bg-kraft" id="sonderaufgaben" aria-labelledby="sonder-title">
       <div class="wrap split center">
         <div>
-          <p class="eyebrow rv">Sonderaufgaben</p>
-          <h2 class="h-l rv" id="sonder-title" style="--d:.1s">Passt in keine<br><span class="accent">Schublade?</span></h2>
+          <p class="kicker">Sonderaufgaben</p>
+          <h2 id="sonder-title">Passt Ihr Anliegen in keine Schublade?</h2>
         </div>
-        <div class="prose">
-          <p class="lead rv">Nicht jede Aufgabe lässt sich einer Kategorie zuordnen. Schildern Sie uns Ihr Anliegen – wir sagen Ihnen ehrlich, ob und wie wir helfen können.</p>
-          <div class="hero-actions rv" style="--d:.1s">
-            <a class="btn" href="kontakt.html?thema=Sonderaufgabe#anfrage">Anliegen schildern {ARR}</a>
-            <a class="btn btn-ghost" href="tel:{TEL}">{icon('phone')}{TEL_D}</a>
-          </div>
+        <div>
+          <p class="lead">Nicht jede Aufgabe lässt sich einer Kategorie zuordnen. Schildern Sie uns Ihr Vorhaben – wir sagen Ihnen ehrlich, ob und wie wir helfen können.</p>
+          <div class="actions"><a class="btn" href="tel:{TEL}">{icon("phone")}Anliegen besprechen</a><a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Anfrage per E-Mail senden</a></div>
         </div>
       </div>
     </section>
 """
-    html += cta_band()
-    html += "  </main>\n" + footer() + end()
-    write("leistungen.html", html)
+    body += reach_block()
+    body += f"""
+    <section class="sec-tight bg-ochre bereich-kaufhaus" aria-labelledby="kauf-hint">
+      <div class="wrap split center">
+        <h2 id="kauf-hint" style="margin:0">Sie möchten nicht räumen lassen, sondern einkaufen?</h2>
+        <div><p class="lead">Dann sind Sie in unserem Schnäppchenkaufhaus richtig – {BESUCH}.</p><a class="btn btn-ochre" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
+      </div>
+    </section>
+"""
+    body += cta_a()
+    page("leistungen.html", "Leistungen: Entrümpelung, Auflösung &amp; Verwertung | ReEntOpti",
+         "Entrümpelungen, Haushaltsauflösungen, Nachlassverwertung, Betriebsauflösungen, Antiquitäten-Ankauf, Schlüssel-Service und Wertverrechnung – von ReEntOpti aus Bad Saulgau, regional und überregional.",
+         graph, body)
 
 
-# ================================================================ LEISTUNGSSEITEN
-def service_page(slug, title_tag, desc, h1, lead, body, faqs, steps=STD_STEPS, caption=None, svc_name=None,
-                 hero_img=None, eyebrow="Leistung", actions=None):
+# ================================================================ LEISTUNGSSEITEN (Bereich A)
+def service_page(slug, title_tag, desc, h1, lead, body, faqs, image, caption, kicker="Räumen &amp; Verwerten",
+                 proc=STD_STEPS, proc_title="So läuft es ab", reach=True, extra_head=""):
     s = SVC[slug]
     trail = [("./", "Start"), ("leistungen.html", "Leistungen"), (slug + ".html", s["nav"])]
-    graph = svc_jsonld(slug, svc_name or strip(s["title"]), strip(desc), trail, faqs)
-    html = head(title_tag, desc, slug + ".html", graph)
-    html += header(slug + ".html")
-    html += "  <main id=\"main\">\n"
-    html += page_hero(trail, eyebrow, h1, lead, image=hero_img or s["img"], caption=caption,
-                      actions=actions or std_actions(s["topic"]))
+    graph = [{"@type": "Service", "@id": SITE + slug + ".html#service", "name": strip(s["title"]), "description": strip(desc),
+              "serviceType": strip(s["title"]), "provider": {"@id": SITE + "#business"}, "url": SITE + slug + ".html"},
+             dict(BUSINESS), crumbs_ld(trail)]
+    if faqs:
+        graph.append(faq_ld(faqs))
+    html = page_head(trail, kicker, h1, lead, image=image, caption=caption, actions=a_actions(), extra=extra_head)
     html += body
-    if steps:
+    if proc:
         html += f"""
-    <section class="light sec" aria-labelledby="ablauf-title">
+    <section class="sec bg-kraft" aria-labelledby="ablauf-title">
       <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow rv">Ablauf</p>
-          <h2 class="h-l rv" id="ablauf-title" style="--d:.1s">So einfach geht's.</h2>
-          <p class="lead rv" style="--d:.2s">Klare Schritte, ein Ansprechpartner – und Sie wissen jederzeit, woran Sie sind.</p>
-        </div>
-        {proc(steps)}
+        <div class="sec-head"><p class="kicker">Ablauf</p><h2 id="ablauf-title">{proc_title}</h2></div>
+        {steps(proc)}
       </div>
     </section>
 """
+    if reach:
+        html += reach_block(compact=True)
     if faqs:
-        html += faq_section(faqs, title=f"Fragen zu {s['nav']}")
-    html += more_services(slug)
-    html += cta_band(topic=s["topic"])
-    html += "  </main>\n" + footer() + end()
-    write(slug + ".html", html)
+        html += faq_block(faqs, f"Fragen zu: {s['nav']}", bg="bg-kraft" if not reach else "bg-kraft")
+    html += related(slug)
+    html += cta_a()
+    page(slug + ".html", title_tag, desc, graph, html)
 
 
 def build_services():
-    # ---------- Entrümpelungen
+    # ---------- Entrümpelung
     body = f"""
-    <section class="light sec" aria-labelledby="umfang-title">
+    <section class="sec" aria-labelledby="umfang-title">
       <div class="wrap split">
         <div>
-          <p class="eyebrow rv">Leistungsumfang</p>
-          <h2 class="h-l rv" id="umfang-title" style="--d:.1s">Geringer Aufwand.<br><span class="accent">Hoher Erfolg.</span></h2>
-          <ul class="check-list rv" style="--d:.2s">
-            <li>Entrümpelung von Wohnungen, Häusern und Grundstücken</li>
-            <li>Auch Härtefälle – etwa Messie-Wohnungen oder nach Mietnomaden</li>
-            <li>Kostenlose Beratung und kostenloses Angebot</li>
-            <li>Fachmännische Räumung unter Beachtung aller gesetzlichen Bestimmungen</li>
-            <li>Sach- und fachgerechte Entsorgung</li>
-            <li>Vorhandene Wert- und Gebrauchsgegenstände werden verrechnet</li>
-          </ul>
-          <div class="note-box rv"><b>Aus der Praxis</b>Eine Wohnungsentrümpelung unter erschwerten Bedingungen – anschließend wurde die Immobilie über die Sparkasse zu einem guten Preis verkauft.</div>
+          <p class="kicker">Leistungsumfang</p>
+          <h2 id="umfang-title">Wieder Luft zum Atmen.</h2>
+          <p class="lead">Ob vollgestellter Keller, Dachboden, Garage, Wohnung, Haus oder Grundstück: Wir räumen gründlich und trennen dabei, was verwertet und was entsorgt wird.</p>
         </div>
+        <ul class="checks">
+          <li>Entrümpelung von Wohnungen, Häusern, Kellern, Dachböden, Garagen und Grundstücken</li>
+          <li>Auch schwierige Fälle – etwa stark vermüllte Wohnungen oder Wohnungen nach Mietnomaden</li>
+          <li>Kostenlose Beratung, Besichtigung und ein unverbindliches Angebot</li>
+          <li>Räumung unter Beachtung der gesetzlichen Bestimmungen</li>
+          <li>Sach- und fachgerechte Entsorgung</li>
+          <li>Verwertbare Gegenstände können angerechnet werden – <a href="wertverrechnung.html">zur Wertverrechnung</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec-tight" aria-labelledby="praxis-title" style="padding-top:0">
+      <div class="wrap split center">
         <div>
-          {compare('abstellkammer', 'betonraum', '4 / 3', 'Abstellkammer', 'Abstellkammer', 'Komplett geräumt', '(max-width: 900px) 92vw, 45vw')}
-          <p class="compare-hint rv" style="color:var(--muted-l)">{icon('drag')}Regler ziehen zum Vergleichen</p>
+          <p class="kicker">Aus der Praxis</p>
+          <h2 id="praxis-title">Eine Wohnung unter erschwerten Bedingungen</h2>
+          <p>Eine Wohnungsentrümpelung unter schwierigen Voraussetzungen – im Anschluss konnte die Immobilie über die Sparkasse zu einem guten Preis verkauft werden.</p>
         </div>
+        {print_fig("abstellkammer", "Abstellraum vor der Räumung", "(max-width: 900px) 92vw, 40vw")}
       </div>
     </section>
 """
-    faqs = [
-        ("Was kostet die Besichtigung?", "Nichts. Beratung, Besichtigung und Angebot sind bei uns kostenlos und unverbindlich."),
-        ("Übernehmen Sie auch Messie-Wohnungen?", "Ja. Wir übernehmen auch Härtefälle wie Messie-Wohnungen oder Wohnungen nach Mietnomaden – unter Beachtung aller gesetzlichen Bestimmungen und mit sach- und fachgerechter Entsorgung."),
-        ("Werden Wertgegenstände angerechnet?", "Ja. Vorhandene Wert- und Gebrauchsgegenstände verrechnen wir mit dem Auftrag."),
-    ]
-    service_page("entruempelungen", "Entrümpelung in Bad Saulgau – auch Härtefälle | ReEntOpti",
-                 "Entrümpelung von Wohnungen, Häusern und Grundstücken in Bad Saulgau – auch Messie-Wohnungen. Kostenlose Beratung und Angebot, Wertverrechnung, fachgerechte Entsorgung.",
-                 "Entrümpelungen", "Wohnungen, Häuser, Grundstücke – und auch die schweren Fälle. Wir räumen fachmännisch, entsorgen fachgerecht und verrechnen, was noch Wert hat. Sie werden wieder aufatmen können.",
-                 body, faqs, caption="Sichtung mit Schutzausrüstung", svc_name="Entrümpelung")
+    faqs = [Q_BESICHT,
+            ("Übernehmen Sie auch stark vermüllte Wohnungen?",
+             "Ja. Wir übernehmen auch schwierige Fälle, etwa stark vermüllte Wohnungen oder Wohnungen nach Mietnomaden – mit der nötigen Sorgfalt und fachgerechter Entsorgung."),
+            Q_WERT, Q_EINSATZ]
+    service_page("entruempelungen", "Entrümpelung Bad Saulgau – Wohnung, Haus, Keller | ReEntOpti",
+                 "Entrümpelung von Wohnungen, Häusern, Kellern und Grundstücken – auch schwierige Fälle. Kostenlose Besichtigung, fachgerechte Entsorgung, Wertverrechnung. ReEntOpti, Bad Saulgau.",
+                 "Entrümpelung in Bad Saulgau und darüber hinaus",
+                 "Wir räumen Wohnungen, Häuser, Keller, Dachböden und Grundstücke – gründlich, fachgerecht und mit Blick für das, was noch Wert hat.",
+                 body, faqs, "inspektion", "Sichtung mit Schutzausrüstung")
 
-    # ---------- Haushaltsauflösungen
+    # ---------- Haushaltsauflösung
     body = f"""
-    <section class="light sec" aria-labelledby="umfang-title">
+    <section class="sec" aria-labelledby="umfang-title">
       <div class="wrap split">
-        <figure class="media tall rv">{img('raum-leer', '(max-width: 900px) 92vw, 45vw')}</figure>
         <div>
-          <p class="eyebrow rv">Leistungsumfang</p>
-          <h2 class="h-l rv" id="umfang-title" style="--d:.1s">Erst bewerten.<br><span class="accent">Dann räumen.</span></h2>
-          <p class="lead rv" style="--d:.15s">Jede Haushaltsauflösung beginnt bei uns mit einer kostenlosen Besichtigung. Dabei schauen wir genau hin – denn was Wert hat, senkt Ihre Kosten.</p>
-          <ul class="check-list rv" style="--d:.2s">
-            <li>Kostenlose Besichtigung des aufzulösenden Objekts</li>
-            <li>Prüfung auf Wertgegenstände, Mobiliar und mobiles Anlagevermögen</li>
-            <li>Einschätzung, ob sich eine Versteigerung lohnt – durch einen zugelassenen Auktionator</li>
+          <p class="kicker">Leistungsumfang</p>
+          <h2 id="umfang-title">Erst bewerten, dann räumen.</h2>
+          <p class="lead">Jede Haushaltsauflösung beginnt bei uns mit einer Besichtigung. Dabei schauen wir genau hin – denn was noch Wert hat, kann Ihre Kosten senken.</p>
+          <ul class="checks">
+            <li>Kostenlose Besichtigung des Haushalts</li>
+            <li>Einschätzung von Mobiliar, Wertgegenständen, Sammlungen und Hausrat</li>
             <li>Haushaltsauflösung mit Wertverrechnung</li>
-            <li>Auf Wunsch kontaktlos mit unserem Schlüssel-Service</li>
+            <li>Auf Wunsch persönliche Gegenstände und Unterlagen sichern, bevor geräumt wird</li>
+            <li>Auf Wunsch ohne Ihre Anwesenheit – mit dem <a href="schluessel-service.html">Schlüssel-Service</a></li>
           </ul>
         </div>
-      </div>
-    </section>
-
-    <section class="keyserv sec" aria-labelledby="key-title">
-      <svg class="big-key" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg>
-      <div class="wrap">
-        <div class="keyserv-head">
-          <div>
-            <p class="eyebrow rv">Schlüssel-Service</p>
-            <h2 class="h-l rv" style="--d:.1s" id="key-title">Sie müssen nicht<br>vor Ort sein.</h2>
-          </div>
-          <p class="lead rv" style="--d:.2s">Ideal, wenn Sie weit weg wohnen oder der Abschied schwerfällt.</p>
-        </div>
-        <ol class="steps" id="steps">
-          <li class="rv"><h3>Schlüssel einwerfen</h3><p>In unseren Briefkasten in der Moosheimer Str. 11, Bad Saulgau.</p></li>
-          <li class="rv" style="--d:.1s"><h3>Besichtigung &amp; Angebot</h3><p>Wir besichtigen das Objekt und erstellen ein Angebot.</p></li>
-          <li class="rv" style="--d:.2s"><h3>Räumung nach Vorgabe</h3><p>Wir räumen exakt nach Ihren Vorgaben.</p></li>
-          <li class="rv" style="--d:.3s"><h3>Abnahme</h3><p>Sie nehmen das geräumte Objekt ab.</p></li>
-        </ol>
+        {print_fig("raum-leer", "Leer geräumtes Zimmer nach der Auflösung", "(max-width: 900px) 92vw, 40vw")}
       </div>
     </section>
 """
-    faqs = [
-        ("Was passiert bei der Besichtigung?", "Wir prüfen kostenlos, welche Wertgegenstände, welches Mobiliar und welches mobile Anlagevermögen vorhanden sind – und ob sich eine Versteigerung lohnt."),
-        ("Muss ich bei der Haushaltsauflösung dabei sein?", "Nicht zwingend. Mit unserem Schlüssel-Service werfen Sie den Schlüssel bei uns in den Briefkasten. Wir besichtigen, erstellen ein Angebot, räumen nach Ihren Vorgaben und Sie nehmen das Objekt zum Schluss ab."),
-        ("Werden Möbel und Wertsachen verrechnet?", "Ja. Wir lösen Haushalte mit Wertverrechnung auf – verwertbare Gegenstände werden mit dem Auftrag verrechnet."),
-    ]
-    service_page("haushaltsaufloesungen", "Haushaltsauflösung in Bad Saulgau mit Wertverrechnung | ReEntOpti",
-                 "Haushaltsauflösungen in Bad Saulgau mit kostenloser Besichtigung und Wertverrechnung. Bewertung durch zugelassenen Auktionator, auf Wunsch kontaktlos per Schlüssel-Service.",
-                 "Haushalts&shy;auflösungen", "Vom Keller bis zum Dachboden – mit kostenloser Besichtigung, ehrlicher Bewertung und Wertverrechnung. Auf Wunsch, ohne dass Sie vor Ort sein müssen.",
-                 body, faqs, caption="Wohnraum vor der Auflösung", svc_name="Haushaltsauflösung")
+    faqs = [("Was passiert bei der Besichtigung?",
+             "Wir sehen uns den Haushalt an, besprechen Ihre Wünsche und schätzen ein, welche Gegenstände verwertbar sind. Darauf baut unser Angebot auf."),
+            ("Kann ich Erinnerungsstücke vorher heraussuchen?",
+             "Selbstverständlich. Sagen Sie uns, was Sie behalten möchten – wir räumen erst, wenn alles abgesprochen ist."),
+            Q_WERT,
+            ("Muss ich bei der Haushaltsauflösung dabei sein?",
+             "Nicht zwingend. Mit unserem Schlüssel-Service ist eine Auflösung nach individueller Absprache, Beauftragung und Prüfung Ihrer Berechtigung auch ohne Ihre Anwesenheit möglich."),
+            Q_EINSATZ]
+    service_page("haushaltsaufloesungen", "Haushaltsauflösung Bad Saulgau mit Wertverrechnung | ReEntOpti",
+                 "Haushaltsauflösung mit kostenloser Besichtigung, sachlicher Bewertung und Wertverrechnung. Auf Wunsch mit Schlüssel-Service. ReEntOpti aus Bad Saulgau – regional und überregional.",
+                 "Haushaltsauflösung mit Wertverrechnung",
+                 "Vom Keller bis zum Dachboden: Wir lösen Haushalte vollständig auf, bewerten fair und rechnen verwertbare Gegenstände an. Auf Wunsch, ohne dass Sie vor Ort sein müssen.",
+                 body, faqs, "bibliothek", "Wohnraum vor der Auflösung")
 
     # ---------- Nachlassverwertung
     body = f"""
-    <section class="light sec" aria-labelledby="umfang-title">
+    <section class="sec" aria-labelledby="umfang-title">
       <div class="wrap split">
         <div>
-          <p class="eyebrow rv">Mit Pietät</p>
-          <h2 class="h-l rv" id="umfang-title" style="--d:.1s">Erinnerungen<br><span class="accent">mit Respekt behandeln.</span></h2>
-          <p class="lead rv" style="--d:.15s">Ein Nachlass ist mehr als ein Inventar. Wir gehen behutsam vor, bewerten ehrlich und verrechnen, was Wert hat – mit Diskretion, Pietät, Seriosität und Fairness.</p>
-          <ul class="check-list rv" style="--d:.2s">
-            <li>Nachlassverwertung mit Wertverrechnung</li>
+          <p class="kicker">Mit Pietät und Sorgfalt</p>
+          <h2 id="umfang-title">Erinnerungen mit Respekt behandeln.</h2>
+          <p class="lead">Ein Nachlass ist mehr als ein Inventar. Wir nehmen uns Zeit, gehen behutsam vor und besprechen jeden Schritt mit Ihnen.</p>
+          <ul class="checks">
+            <li>Persönliche Beratung von Erben und Angehörigen</li>
+            <li>Sachliche Bewertung von Möbeln, Antiquitäten und Sammlungen</li>
             <li>Ankauf von Antiquitäten und Sammlungen</li>
-            <li>Ehrliche, sachliche Bewertung durch einen zugelassenen Auktionator und Versteigerer</li>
-            <li>Auf Wunsch kontaktlos mit unserem Schlüssel-Service</li>
+            <li>Nachlassverwertung mit Wertverrechnung</li>
+            <li>Auf Wunsch ohne Ihre Anwesenheit – mit dem <a href="schluessel-service.html">Schlüssel-Service</a></li>
           </ul>
         </div>
         <div>
-          <figure class="media tall rv" style="margin:0">{img('sammlung', '(max-width: 900px) 92vw, 45vw')}</figure>
-          <ul class="chips rv" aria-label="Beispiele für angekaufte Gegenstände aus Nachlässen">
-            <li class="tag">Münzen</li><li class="tag">Orden</li><li class="tag">Uniformen</li><li class="tag">Blechspielzeug</li><li class="tag">Puppen</li><li class="tag">Möbel</li><li class="tag">Sakrale Gegenstände</li>
+          {print_fig("sammlung", "Sammlerstücke", "(max-width: 900px) 92vw, 36vw")}
+          <ul class="tags" style="margin-top:1.75rem" aria-label="Beispiele für Gegenstände, die wir bewerten">
+            <li>Münzen</li><li>Orden</li><li>Uniformen</li><li>Blechspielzeug</li><li>Puppen</li><li>Möbel</li><li>Sakrale Gegenstände</li>
           </ul>
         </div>
       </div>
     </section>
 """
-    faqs = [
-        ("Kaufen Sie Gegenstände aus dem Nachlass an?", "Ja. Wir kaufen Antiquitäten und Sammlungen an – zum Beispiel Münzen, Orden, Uniformen, Blechspielzeug, Puppen, Möbel und sakrale Gegenstände."),
-        ("Wer bewertet den Nachlass?", "Wolfgang Jaschinski, Inhaber von ReEntOpti und zugelassener Auktionator und Versteigerer – ehrlich und sachlich."),
-        ("Ich wohne nicht in der Nähe – geht das trotzdem?", "Ja. Mit unserem Schlüssel-Service werfen Sie den Schlüssel in unseren Briefkasten; wir besichtigen, erstellen ein Angebot und räumen nach Ihren Vorgaben."),
-    ]
-    service_page("nachlassverwertungen", "Nachlassverwertung in Bad Saulgau | ReEntOpti",
-                 "Nachlassverwertung in Bad Saulgau mit Wertverrechnung: Ankauf von Antiquitäten und Sammlungen, Bewertung durch zugelassenen Auktionator. Diskret, pietätvoll, fair.",
-                 "Nachlass&shy;verwertung", "Mit Pietät, Diskretion und Wertverrechnung. Wir bewerten ehrlich, kaufen Antiquitäten und Sammlungen an und kümmern uns um den Rest.",
-                 body, faqs, caption="Geräumter Wohnraum", svc_name="Nachlassverwertung")
+    faqs = [("Wie gehen Sie mit persönlichen Dingen um?",
+             "Diskret und respektvoll. Wir besprechen vorab, was Sie behalten möchten und wie mit persönlichen Unterlagen umgegangen werden soll."),
+            ("Kaufen Sie Gegenstände aus dem Nachlass an?",
+             "Ja. Wir kaufen Antiquitäten und Sammlungen an – zum Beispiel Münzen, Orden, Uniformen, Blechspielzeug, Puppen, Möbel und sakrale Gegenstände. Andere verwertbare Gegenstände können im Angebot angerechnet werden."),
+            ("Ich wohne nicht in der Nähe – geht das trotzdem?",
+             "Ja. Mit unserem Schlüssel-Service ist eine Nachlassverwertung nach individueller Absprache, Beauftragung und Prüfung Ihrer Berechtigung auch ohne Ihre Anwesenheit möglich. " + EINSATZ),
+            Q_WERT]
+    service_page("nachlassverwertungen", "Nachlassverwertung &amp; Nachlassauflösung | ReEntOpti Bad Saulgau",
+                 "Nachlassverwertung für Erben und Angehörige: diskret, mit Pietät, sachlicher Bewertung, Ankauf von Antiquitäten und Wertverrechnung. ReEntOpti aus Bad Saulgau.",
+                 "Nachlassverwertung für Erben und Angehörige",
+                 "Wenn ein Haushalt nach einem Todesfall aufgelöst werden muss, braucht es Ruhe, Diskretion und einen verlässlichen Partner. Wir bewerten sachlich, kaufen an, was sich verwerten lässt, und kümmern uns um den Rest.",
+                 body, faqs, "retro-raum", "Geräumter Wohnraum", reach=False)
 
-    # ---------- Betriebsauflösungen
-    gal = "".join(f'<figure class="media rv" style="--d:{i * 0.08:.2f}s;margin:0;border-radius:4px;overflow:hidden">{img(n, "(max-width: 900px) 46vw, 30vw")}</figure>'
-                  for i, n in enumerate(["halle-leer", "gewerbe-fassade", "autohaus-pylon"]))
+    # ---------- Betriebsauflösung
     body = f"""
-    <section class="light sec" aria-labelledby="umfang-title">
+    <section class="sec" aria-labelledby="umfang-title">
       <div class="wrap split">
         <div>
-          <p class="eyebrow rv">Leistungsumfang</p>
-          <h2 class="h-l rv" id="umfang-title" style="--d:.1s">Handel. Handwerk.<br><span class="accent">Industrie.</span></h2>
-          <ul class="check-list rv" style="--d:.2s">
+          <p class="kicker">Handel · Handwerk · Industrie</p>
+          <h2 id="umfang-title">Vom Warenlager bis zur Produktionsstätte.</h2>
+          <ul class="checks">
             <li>Bewertung von Anlagen, Fahrzeugen, Maschinen und Warenlager</li>
-            <li>Verwertung bzw. Ankauf von betrieblichem Umlaufvermögen</li>
+            <li>Verwertung oder Ankauf von betrieblichem Umlaufvermögen</li>
             <li>Räumung kompletter Unternehmen und Produktionsstätten</li>
             <li>Auch bei Firmeninsolvenzen – in Abstimmung mit Insolvenzverwaltern und Vermietern</li>
-            <li>Langjährige Erfahrung</li>
+            <li>Übergabe der geräumten Immobilie</li>
           </ul>
         </div>
-        <div>
-          {compare('hof-metall', 'hof-tor', '1088 / 1445', 'Gewerbehof', 'Gewerbehof', 'Metall verwertet', '(max-width: 900px) 92vw, 40vw')}
-        </div>
+        {print_fig("halle-leer", "Leer geräumte Halle", "(max-width: 900px) 92vw, 40vw")}
       </div>
     </section>
 
-    <section class="dark sec" aria-labelledby="ref-title">
+    <section class="sec-tight" aria-labelledby="ref-title" style="padding-top:0">
       <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow rv">Referenzen</p>
-          <h2 class="h-l rv" id="ref-title" style="--d:.1s">Aus der Praxis.</h2>
-          <p class="lead rv" style="--d:.2s">Zwei Beispiele für Betriebsauflösungen im Rahmen von Firmeninsolvenzen.</p>
-        </div>
-        <div class="refs" style="grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));margin-top:0">
-          <article class="ref rv">
-            <span class="kind">Betriebsauflösung · Insolvenz</span>
-            <h3>Schlossereibetrieb nahe Schwäbisch Gmünd</h3>
-            <p>Ankauf des Betriebs mit gesamtem Maschinen- und Fuhrpark.</p>
-            <p class="res">{icon('check')}Übergabe der Immobilie an den Insolvenzverwalter</p>
-          </article>
-          <article class="ref rv" style="--d:.1s">
-            <span class="kind">Betriebsauflösung · Insolvenz</span>
-            <h3>Mehrmarken-Autohaus in Singen</h3>
-            <p>Im Rahmen einer Firmeninsolvenz: Ankauf der gesamten Werkstattausstattung.</p>
-            <p class="res">{icon('check')}Übergabe der Immobilie an den Vermieter</p>
-          </article>
-        </div>
-        <div class="cards" style="margin-top:clamp(1rem,2vw,1.6rem)">{gal}</div>
+        <div class="sec-head"><p class="kicker">Referenzen</p><h2 id="ref-title">Zwei Beispiele aus Firmeninsolvenzen</h2></div>
+        <ul class="refs">
+          <li><p class="r-cat">Betriebsauflösung · Insolvenz</p><h3>Schlossereibetrieb nahe Schwäbisch Gmünd</h3><p>Ankauf des Betriebs mit gesamtem Maschinen- und Fuhrpark.</p><p>Übergabe der Immobilie an den Insolvenzverwalter.</p></li>
+          <li><p class="r-cat">Betriebsauflösung · Insolvenz</p><h3>Mehrmarken-Autohaus in Singen</h3><p>Ankauf der gesamten Werkstattausstattung.</p><p>Übergabe der Immobilie an den Vermieter.</p></li>
+        </ul>
       </div>
     </section>
 """
-    steps = [
-        ("Erstgespräch", "Sie schildern uns Betrieb, Umfang und Zeitrahmen – vertraulich."),
-        ("Bewertung", "Wir bewerten Anlagen, Fahrzeuge, Maschinen und Warenlager vor Ort."),
-        ("Ankauf &amp; Verwertung", "Wir kaufen an oder verwerten das betriebliche Umlaufvermögen."),
-        ("Räumung &amp; Übergabe", "Wir räumen und übergeben die Immobilie – etwa an Vermieter oder Insolvenzverwalter."),
-    ]
-    faqs = [
-        ("Übernehmen Sie Betriebsauflösungen bei Insolvenz?", "Ja. Wir arbeiten auch bei Firmeninsolvenzen – in Abstimmung mit Insolvenzverwaltern und Vermietern – und übergeben die Immobilie anschließend geräumt."),
-        ("Was bewerten Sie?", "Anlagen, Fahrzeuge, Maschinen und Warenlager. Betriebliches Umlaufvermögen verwerten wir oder kaufen es an."),
-        ("Für welche Branchen?", "Für Betriebe aus Handel, Handwerk und Industrie – bis hin zur Räumung kompletter Unternehmen und Produktionsstätten."),
-    ]
-    service_page("betriebsaufloesungen", "Betriebsauflösung &amp; Firmenräumung – auch bei Insolvenz | ReEntOpti",
-                 "Betriebsauflösungen in Handel, Handwerk und Industrie: Bewertung, Ankauf und Verwertung von Maschinen, Fahrzeugen und Warenlager, Räumung kompletter Unternehmen – auch bei Insolvenz.",
-                 "Betriebs&shy;auflösungen", "Wir bewerten, verwerten und räumen – vom Warenlager bis zur kompletten Produktionsstätte. Auch bei Firmeninsolvenzen, in Abstimmung mit Insolvenzverwaltern und Vermietern.",
-                 body, faqs, steps=steps, caption="Werkstattausstattung", svc_name="Betriebsauflösung")
+    proc = [("Vertrauliches Erstgespräch", "Sie schildern uns Betrieb, Umfang und Zeitrahmen."),
+            ("Bewertung vor Ort", "Wir bewerten Anlagen, Fahrzeuge, Maschinen und Warenlager."),
+            ("Ankauf &amp; Verwertung", "Wir kaufen an oder verwerten das betriebliche Umlaufvermögen."),
+            ("Räumung &amp; Übergabe", "Wir räumen und übergeben die Immobilie – etwa an Vermieter oder Insolvenzverwalter.")]
+    faqs = [("Übernehmen Sie Betriebsauflösungen bei Insolvenz?",
+             "Ja. Wir arbeiten auch bei Firmeninsolvenzen – in Abstimmung mit Insolvenzverwaltern und Vermietern – und übergeben die Immobilie anschließend geräumt."),
+            ("Was bewerten Sie?", "Anlagen, Fahrzeuge, Maschinen und Warenlager. Betriebliches Umlaufvermögen verwerten wir oder kaufen es an."),
+            ("Für welche Branchen?", "Für Betriebe aus Handel, Handwerk und Industrie – bis hin zur Räumung kompletter Unternehmen und Produktionsstätten."),
+            Q_EINSATZ]
+    service_page("betriebsaufloesungen", "Betriebsauflösung &amp; Firmenauflösung | ReEntOpti Bad Saulgau",
+                 "Betriebsauflösungen für Handel, Handwerk und Industrie: Bewertung und Ankauf von Maschinen, Anlagen und Warenlager, Räumung – auch bei Insolvenz. Regional und überregional.",
+                 "Betriebsauflösung für Handel, Handwerk und Industrie",
+                 "Wir bewerten, kaufen an, verwerten und räumen – vom Warenlager bis zur kompletten Produktionsstätte. Auch bei Firmeninsolvenzen, in Abstimmung mit Insolvenzverwaltern und Vermietern.",
+                 body, faqs, "autowerkstatt", "Werkstattausstattung", kicker="Für Unternehmen", proc=proc)
 
-    # ---------- Antiquitäten-Ankauf
-    chips = ["Altgold &amp; Zahngold", "Gold- &amp; Silbermünzen", "Blechspielzeug", "Puppen", "Möbel", "Bilder &amp; Ölgemälde",
-             "Porzellan", "Orden &amp; Uniformen", "Säbel, Dolche, Helme, Pickelhauben", "Postkarten", "Sakrale Gegenstände", "Komplette Sammlungen"]
+    # ---------- Antiquitäten-Ankauf (Sie verkaufen an uns)
     body = f"""
-    <section class="light sec ankauf" aria-labelledby="ankauf-title">
-      <div class="wrap ankauf-grid">
-        <div class="ankauf-media rv">
-          <div class="frame">{img('sammlung', '(max-width: 900px) 92vw, 45vw', attrs=' data-parallax="0.12"')}</div>
-          <div class="seal" aria-hidden="true">
-            <svg viewBox="0 0 100 100"><defs><path id="circ" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><text><textPath href="#circ">Ehrlich · Sachlich · Barzahlung · Ehrlich · Sachlich · Barzahlung ·</textPath></text></svg>
-            <span>Auktionator<small>zugelassen</small></span>
-          </div>
-        </div>
-        <div>
-          <p class="eyebrow rv">Was wir ankaufen</p>
-          <h2 class="h-l rv" id="ankauf-title" style="--d:.1s">Wertvolles erkennen.<br><span class="accent">Fair bezahlen.</span></h2>
-          <p class="lead rv" style="--d:.2s">Eine kleine Auswahl – bieten Sie uns gern alles an. Der Verkauf von Wertgegenständen ist Vertrauenssache und setzt Kompetenz und Fairness voraus.</p>
-          <ul class="chips rv" style="--d:.25s" aria-label="Beispiele für angekaufte Gegenstände">
-            {''.join(f'<li class="tag">{c}</li>' for c in chips)}
-          </ul>
-          <ul class="promise rv" style="--d:.3s">
-            <li><strong>Barzahlung</strong>Zu einem moderaten Ankaufspreis</li>
-            <li><strong>Ehrliche Bewertung</strong>Sachlich und nachvollziehbar</li>
-            <li><strong>Hausbesuch</strong>Auf Wunsch kommen wir zu Ihnen</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-"""
-    steps = [
-        ("Termin vereinbaren", "Kostenlos und unverbindlich – telefonisch oder per Anfrage."),
-        ("Im Geschäft oder bei Ihnen", "Sie kommen zu uns nach Bad Saulgau – oder wir kommen auf Wunsch zu Ihnen nach Hause."),
-        ("Ehrliche Bewertung", "Wolfgang Jaschinski, zugelassener Auktionator und Versteigerer, bewertet sachlich."),
-        ("Barzahlung", "Ein moderater Ankaufspreis, damit beide Seiten zufrieden sind – in bar."),
-    ]
-    faqs = [
-        ("Was kaufen Sie an?", "Zum Beispiel Altgold und Zahngold, Gold- und Silbermünzen, Blechspielzeug, Möbel, Bilder und Ölgemälde, Porzellan, Orden, Uniformen, Säbel, Dolche, Helme, Pickelhauben, Postkarten und komplette Sammlungen. Bieten Sie uns gern alles an."),
-        ("Wie wird bezahlt?", "In bar – nach einer ehrlichen, sachlichen Bewertung zu einem moderaten Ankaufspreis."),
-        ("Kommen Sie auch zu mir nach Hause?", "Ja, auf Wunsch. Alternativ besuchen Sie uns im Geschäft in der Moosheimer Str. 11 in Bad Saulgau. Der Termin ist kostenlos und unverbindlich."),
-    ]
-    service_page("antiquitaeten-ankauf", "Antiquitäten-Ankauf in Bad Saulgau – Barzahlung | ReEntOpti",
-                 "Ankauf von Antiquitäten, Sammlungen, Münzen, Altgold, Blechspielzeug, Orden und mehr in Bad Saulgau. Ehrliche Bewertung durch zugelassenen Auktionator, Barzahlung, Hausbesuch.",
-                 "Antiquitäten-Ankauf", "Ehrliche, sachliche Bewertung durch einen zugelassenen Auktionator und Versteigerer – und Barzahlung. Im Geschäft oder auf Wunsch bei Ihnen zu Hause.",
-                 body, faqs, steps=steps, caption="Sammlerstücke", svc_name="Antiquitäten-Ankauf", eyebrow="Ankauf")
-
-    # ---------- Recycling & Entsorgung
-    body = f"""
-    <section class="light sec" aria-labelledby="umfang-title">
+    <section class="sec" aria-labelledby="umfang-title">
       <div class="wrap split">
         <div>
-          <p class="eyebrow rv">Kreislauf statt Container</p>
-          <h2 class="h-l rv" id="umfang-title" style="--d:.1s">Erst verwerten.<br><span class="accent">Dann entsorgen.</span></h2>
-          <p class="lead rv" style="--d:.15s">Was noch gut ist, bekommt ein zweites Leben – im Ankauf, in der Versteigerung, in unserem Schnäppchenkaufhaus oder online. Erst der Rest wird entsorgt.</p>
-          <ul class="check-list rv" style="--d:.2s">
-            <li>Recycling und Entsorgung aller Art</li>
-            <li>Sach- und fachgerecht, unter Beachtung aller gesetzlichen Bestimmungen</li>
-            <li>Verwertbares wird verwertet und mit Ihrem Auftrag verrechnet</li>
+          <p class="kicker">Was wir ankaufen</p>
+          <h2 id="umfang-title">Wertvolles erkennen. Fair bezahlen.</h2>
+          <p class="lead">Der Verkauf von Wertgegenständen ist Vertrauenssache. Wir bewerten sachlich und nachvollziehbar – bieten Sie uns gerne an, was Sie verkaufen möchten.</p>
+          <ul class="tags" aria-label="Beispiele für Ankaufsgegenstände">
+            <li>Altgold &amp; Zahngold</li><li>Gold- &amp; Silbermünzen</li><li>Blechspielzeug</li><li>Puppen</li><li>Möbel</li>
+            <li>Bilder &amp; Ölgemälde</li><li>Porzellan</li><li>Orden &amp; Uniformen</li><li>Postkarten</li><li>Sakrale Gegenstände</li><li>Komplette Sammlungen</li>
           </ul>
-          <a class="btn btn-ghost rv" style="--fg:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-l)" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
         </div>
-        <div>
-          {compare('hof-metall', 'hof-tor', '1088 / 1445', 'Gewerbehof', 'Gewerbehof', 'Metall verwertet', '(max-width: 900px) 92vw, 40vw')}
-        </div>
+        <ul class="values" style="grid-template-columns:1fr">
+          <li><h3>Sachliche Bewertung</h3><p>Ehrlich und nachvollziehbar – damit beide Seiten zufrieden sind.</p></li>
+          <li><h3>Barzahlung</h3><p>Bei Einigung zahlen wir den vereinbarten Ankaufspreis in bar.</p></li>
+          <li><h3>Bei uns oder bei Ihnen</h3><p>Sie kommen nach Terminvereinbarung zu uns nach Bad Saulgau – oder wir kommen auf Wunsch zu Ihnen.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec-tight bg-ochre bereich-kaufhaus" aria-labelledby="kauf-hint">
+      <div class="wrap split center">
+        <div><p class="kicker">Gut zu wissen</p><h2 id="kauf-hint" style="margin:0">Sie möchten Antiquitäten <em>kaufen</em>, nicht verkaufen?</h2></div>
+        <div><p class="lead">Antiquitäten und Sammlerstücke aus unseren Verwertungen finden Sie in unserem Schnäppchenkaufhaus – {BESUCH}.</p><a class="btn btn-ochre" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a></div>
       </div>
     </section>
 """
-    faqs = [
-        ("Was entsorgen Sie?", "Recycling und Entsorgung aller Art – sach- und fachgerecht und unter Beachtung aller gesetzlichen Bestimmungen."),
-        ("Wird alles entsorgt?", "Nein. Was noch Wert hat, wird verwertet – etwa durch Ankauf, Versteigerung oder Verkauf – und mit Ihrem Auftrag verrechnet."),
-    ]
-    service_page("recycling-entsorgung", "Recycling &amp; Entsorgung in Bad Saulgau | ReEntOpti",
-                 "Recycling und Entsorgung aller Art in Bad Saulgau – sach- und fachgerecht. Verwertbares wird verwertet und mit dem Auftrag verrechnet.",
-                 "Recycling &amp; Entsorgung", "Entsorgung aller Art – sach- und fachgerecht. Und weil wir zuerst verwerten, landet bei uns deutlich weniger im Container.",
-                 body, faqs, caption="Metall zur Verwertung", svc_name="Recycling und Entsorgung")
+    proc = [("Termin vereinbaren", "Telefonisch oder per E-Mail – kostenlos und unverbindlich."),
+            ("Bei uns oder bei Ihnen", "Sie besuchen uns in Bad Saulgau, oder wir kommen auf Wunsch zu Ihnen."),
+            ("Sachliche Bewertung", "Wir sehen uns die Stücke an und nennen Ihnen einen Ankaufspreis."),
+            ("Barzahlung", "Sind wir uns einig, zahlen wir in bar.")]
+    faqs = [("Was kaufen Sie an?",
+             "Zum Beispiel Altgold und Zahngold, Gold- und Silbermünzen, Blechspielzeug, Puppen, Möbel, Bilder und Ölgemälde, Porzellan, Orden, Uniformen, Postkarten, sakrale Gegenstände und komplette Sammlungen."),
+            ("Wie wird bezahlt?", "In bar – nach einer sachlichen Bewertung und wenn wir uns über den Preis einig sind."),
+            ("Kommen Sie auch zu mir nach Hause?", "Ja, auf Wunsch. Alternativ besuchen Sie uns nach Terminvereinbarung in der Moosheimer Straße 11 in Bad Saulgau."),
+            ("Verkaufen Sie auch Antiquitäten?", f"Ja – in unserem Schnäppchenkaufhaus. Der Besuch ist derzeit nur nach Vereinbarung möglich: {TEL_D}.")]
+    service_page("antiquitaeten-ankauf", "Antiquitäten-Ankauf Bad Saulgau – Sammlungen, Münzen, Möbel | ReEntOpti",
+                 "Sie möchten Antiquitäten, Münzen, Altgold oder Sammlungen verkaufen? ReEntOpti bewertet sachlich und kauft gegen Barzahlung an – in Bad Saulgau oder bei Ihnen vor Ort.",
+                 "Antiquitäten-Ankauf: Sie verkaufen, wir bewerten fair",
+                 "Möbel, Münzen, Porzellan oder eine ganze Sammlung: Wir sehen uns Ihre Stücke an, bewerten sie sachlich und kaufen gegen Barzahlung an – bei uns oder auf Wunsch bei Ihnen zu Hause.",
+                 body, faqs, "sammlung", "Sammlerstücke", kicker="Ankauf", proc=proc, proc_title="So läuft der Ankauf ab")
 
-    # ---------- Schnäppchenkaufhaus
+    # ---------- Verwertung & Entsorgung
     body = f"""
-    <section class="dark sec store" aria-labelledby="store-title">
-      <div class="wrap store-grid">
-        <div>
-          <p class="eyebrow rv">Vor Ort stöbern</p>
-          <h2 class="sr-only" id="store-title">Mehr als 1.250 m² Verkaufsfläche</h2>
-          <p class="store-pre rv" aria-hidden="true">Mehr als</p>
-          <p class="store-num rv" aria-hidden="true"><span data-count="1250">1.250</span><sup>m²</sup></p>
-          <p class="store-label rv">Verkaufsfläche zum Stöbern – in der Moosheimer Str. 11 in Bad Saulgau. Zu moderaten Preisen.</p>
-          <div class="assort rv">
-            <div><h3>Industrie &amp; Handwerk</h3><p>Maschinen, Materialien, Werkzeuge und Gerätschaften in Industrie- und Handwerksqualität.</p></div>
-            <div><h3>Antikes &amp; Trödel</h3><p>Antikes und hochwertiger Trödel aus Nachlassverwertungen und Haushaltsauflösungen.</p></div>
-          </div>
-          <div class="store-addr rv">
-            {icon('pin')}
-            <p>ReEntOpti · Moosheimer Str. 11 · 88348 Bad Saulgau<br><a href="{MAPS}" target="_blank" rel="noopener">Route planen ↗</a> · Besuch vorab gern telefonisch abstimmen: <a href="tel:{TEL}">{TEL_D}</a></p>
-          </div>
-        </div>
-        <div class="store-media rv" style="--d:.15s">
-          {img('werkstatt-hubwagen', '(max-width: 900px) 92vw, 45vw', attrs=' data-parallax="0.14"')}
-        </div>
-      </div>
-    </section>
-
-    <section class="light sec" id="kleinanzeigen" aria-labelledby="ka-title">
+    <section class="sec" aria-labelledby="umfang-title">
       <div class="wrap split center">
         <div>
-          <p class="eyebrow rv">Online stöbern</p>
-          <h2 class="h-l rv" id="ka-title" style="--d:.1s">Unser Shop auf<br><span class="accent">Kleinanzeigen.</span></h2>
-          <p class="lead rv" style="--d:.15s">Nicht jedes Stück passt in die Halle – und nicht jeder Käufer wohnt um die Ecke. Deshalb bieten wir einen Teil unserer Ware auch online an: bequem von zu Hause aus stöbern und direkt Kontakt aufnehmen.</p>
-          <ul class="check-list rv" style="--d:.2s">
-            <li>Maschinen und Anlagen aus Industrie und Handwerk</li>
-            <li>Ersatzteile, Werkzeuge und Betriebsausstattung</li>
-            <li>Das Angebot wechselt laufend – reinschauen lohnt sich</li>
+          <p class="kicker">Kreislauf statt Container</p>
+          <h2 id="umfang-title">Erst verwerten. Dann entsorgen.</h2>
+          <p class="lead">Was noch gut ist, bekommt eine zweite Chance – über den Ankauf, in unserem Schnäppchenkaufhaus oder online. Erst der Rest wird entsorgt.</p>
+          <ul class="checks">
+            <li>Verwertung und Entsorgung aller Art</li>
+            <li>Sach- und fachgerecht, unter Beachtung der gesetzlichen Bestimmungen</li>
+            <li>Verwertbares wird verwertet und kann mit Ihrem Auftrag verrechnet werden</li>
           </ul>
         </div>
-        {ka_panel()}
+        {compare("hof-metall", "hof-tor", "Gewerbehof", HOF_CAP, "(max-width: 900px) 92vw, 40vw")}
       </div>
     </section>
 """
-    faqs = [
-        ("Was gibt es im Schnäppchenkaufhaus?", "Maschinen, Materialien, Werkzeuge und Gerätschaften in Industrie- und Handwerksqualität sowie Antikes und hochwertigen Trödel aus Nachlassverwertungen und Haushaltsauflösungen – zu moderaten Preisen."),
-        ("Wo ist das Schnäppchenkaufhaus?", "In der Moosheimer Str. 11 in 88348 Bad Saulgau, mit mehr als 1.250 m² Verkaufsfläche. Stimmen Sie Ihren Besuch am besten vorab telefonisch ab: 07581 537 10 70."),
-        ("Kann ich auch online kaufen?", "Ja. Einen Teil unseres Angebots finden Sie in unserem Shop auf Kleinanzeigen unter kleinanzeigen.de/pro/reentopti."),
-    ]
-    service_page("schnaeppchenkaufhaus", "Schnäppchenkaufhaus Bad Saulgau – 1.250 m² &amp; Kleinanzeigen-Shop | ReEntOpti",
-                 "Schnäppchenkaufhaus von ReEntOpti in Bad Saulgau: mehr als 1.250 m² Maschinen, Werkzeuge, Antikes und Trödel zu moderaten Preisen – und online im Kleinanzeigen-Shop.",
-                 "Schnäppchen&shy;kaufhaus", "Mehr als 1.250 m² Verkaufsfläche in Bad Saulgau – und online in unserem Kleinanzeigen-Shop. Maschinen, Werkzeuge, Antikes und hochwertiger Trödel zu moderaten Preisen.",
-                 body, faqs, steps=None, caption="Antikes &amp; Sammlerstücke", svc_name="Schnäppchenkaufhaus", eyebrow="Kaufen",
-                 hero_img="sammlung",
-                 actions=(f'<a class="btn" href="{KA}" target="_blank" rel="noopener">Zum Kleinanzeigen-Shop {icon("ext")}</a>'
-                          f'<a class="btn btn-ghost" href="{MAPS}" target="_blank" rel="noopener">{icon("pin")}Route planen</a>'))
+    faqs = [("Was entsorgen Sie?", "Verwertung und Entsorgung aller Art – sach- und fachgerecht und unter Beachtung der gesetzlichen Bestimmungen."),
+            ("Wird alles entsorgt?", "Nein. Was noch Wert hat, wird verwertet – etwa durch Ankauf oder Verkauf – und kann mit Ihrem Auftrag verrechnet werden."),
+            Q_EINSATZ]
+    service_page("recycling-entsorgung", "Verwertung &amp; Entsorgung | ReEntOpti Bad Saulgau",
+                 "Erst verwerten, dann entsorgen: ReEntOpti übernimmt Verwertung und fachgerechte Entsorgung aller Art und rechnet Verwertbares an. Standort Bad Saulgau.",
+                 "Verwertung &amp; fachgerechte Entsorgung",
+                 "Verwertung und Entsorgung aller Art – sach- und fachgerecht. Weil wir zuerst verwerten, landet bei uns deutlich weniger im Container.",
+                 body, faqs, "hof-metall", "Metallprofile zur Verwertung", kicker="Für Unternehmen und Privat")
+
+    # ---------- Wertverrechnung
+    body = f"""
+    <section class="sec" aria-labelledby="warum-title">
+      <div class="wrap split">
+        <div class="prose">
+          <p class="kicker">Warum Gegenstände Wert haben</p>
+          <h2 id="warum-title">Nicht alles, was raus muss, ist wertlos.</h2>
+          <p class="lead">In vielen Haushalten und Betrieben stecken Dinge, für die es noch Käufer gibt: gut erhaltene Möbel, Antiquitäten, Sammlungen, Werkzeuge, Maschinen oder Materialien.</p>
+          <p>Wir kennen die Wege, auf denen solche Gegenstände weiterverkauft werden – über unseren Ankauf, unser Schnäppchenkaufhaus und unser Profil auf Kleinanzeigen. Deshalb können wir verwertbare Gegenstände in unserem Angebot berücksichtigen.</p>
+          <h3>Was das für Sie bedeutet</h3>
+          <ul class="checks">
+            <li>Verwertbare Gegenstände werden bei der Besichtigung eingeschätzt.</li>
+            <li>Ihr Wert kann im Angebot angerechnet werden und so die Kosten der Räumung oder Auflösung reduzieren.</li>
+            <li>Die Bewertung erfolgt immer individuell – je nach Zustand, Nachfrage und Menge.</li>
+            <li>Für eine verlässliche Einschätzung ist in der Regel eine persönliche Besichtigung nötig.</li>
+          </ul>
+          <h3>Was wir nicht versprechen</h3>
+          <p>Eine pauschal kostenlose Entrümpelung oder eine garantierte Auszahlung sagen wir nicht zu. Ob und in welcher Höhe eine Anrechnung möglich ist, erfahren Sie nach der Besichtigung – nachvollziehbar und ohne Verpflichtung.</p>
+        </div>
+        <div class="sticky">
+          <div class="receipt" role="note" aria-label="Beispielhafter Aufbau eines Angebots mit Wertverrechnung, ohne Beträge">
+            <h3>Ihr Angebot</h3>
+            <p class="r-sub">so ist es aufgebaut</p>
+            <dl>
+              <div class="r-row"><dt>Räumung &amp; Entsorgung</dt><dd>nach Aufwand</dd></div>
+              <div class="r-row r-minus"><dt>Anrechnung verwertbarer Gegenstände</dt><dd>– nach Bewertung</dd></div>
+              <div class="r-row r-total"><dt>Ihr individueller Preis</dt><dd>nach Besichtigung</dd></div>
+            </dl>
+            <p class="r-note">Beispielhafte Darstellung ohne Beträge. Jedes Angebot wird einzeln erstellt.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+"""
+    proc = [("Besichtigung", "Wir sehen uns das Objekt an und schätzen den Aufwand ein."),
+            ("Bewertung", "Verwertbare Gegenstände werden individuell eingeschätzt."),
+            ("Angebot mit Anrechnung", "Der Wert verwertbarer Gegenstände wird – wo möglich – angerechnet."),
+            ("Sie entscheiden", "Sie prüfen das Angebot in Ruhe. Erst danach wird beauftragt.")]
+    faqs = [Q_WERT,
+            ("Ist die Räumung dann kostenlos?", "Das kann man nicht pauschal sagen. In manchen Fällen reduziert die Anrechnung die Kosten deutlich, in anderen kaum. Eine kostenlose Räumung sagen wir nicht pauschal zu."),
+            ("Warum ist eine Besichtigung nötig?", "Zustand, Menge und Nachfrage lassen sich am Telefon oder auf Fotos meist nicht verlässlich einschätzen. Für ein faires Angebot sehen wir uns die Gegenstände deshalb in der Regel vor Ort an."),
+            ("Kann ich einzelne Stücke behalten oder selbst verkaufen?", "Selbstverständlich. Sie entscheiden, was bleibt. Wir berücksichtigen das im Angebot.")]
+    service_page("wertverrechnung", "Wertverrechnung bei Entrümpelung &amp; Haushaltsauflösung | ReEntOpti",
+                 "Wie die Wertverrechnung bei ReEntOpti funktioniert: Verwertbare Gegenstände werden individuell bewertet und können die Kosten einer Entrümpelung oder Haushaltsauflösung senken.",
+                 "Wertverrechnung: Was Wert hat, senkt Ihre Kosten",
+                 "Bei Entrümpelungen, Haushalts-, Nachlass- und Betriebsauflösungen berücksichtigen wir, was sich noch verwerten lässt. Sachlich bewertet, individuell und ohne leere Versprechen.",
+                 body, faqs, "bibliothek", "Möbel, Bücher und Hausrat – oft mit Restwert", kicker="Unser Grundsatz", proc=proc, proc_title="Von der Besichtigung zum Angebot", reach=False)
+
+    # ---------- Schlüssel-Service
+    body = f"""
+    <section class="sec" aria-labelledby="fuer-title">
+      <div class="wrap split">
+        <div>
+          <p class="kicker">Für wen der Schlüssel-Service gedacht ist</p>
+          <h2 id="fuer-title">Wenn Sie nicht selbst vor Ort sein können.</h2>
+          <ul class="checks">
+            <li><b>Angehörige</b>, die eine Wohnung auflösen müssen, aber weit entfernt leben</li>
+            <li><b>Erben</b>, die sich um einen Nachlass kümmern und nicht jedes Mal anreisen können</li>
+            <li><b>Eigentümer</b>, die eine Immobilie aus der Ferne räumen lassen möchten</li>
+            <li><b>Alle mit wenig Zeit</b> – oder wenn der Abschied vor Ort zu schwer fällt</li>
+          </ul>
+        </div>
+        <div class="notice notice-light">
+          <h3>Wichtig: nur mit Auftrag und Berechtigung</h3>
+          <p>Eine Schlüsselübergabe und Räumung erfolgen ausschließlich nach individueller Absprache, entsprechender Beauftragung und Nachweis Ihrer Berechtigung für das Objekt – zum Beispiel als Eigentümer, Erbe oder Bevollmächtigter. Die Einzelheiten klären wir im persönlichen Gespräch.</p>
+        </div>
+      </div>
+    </section>
+"""
+    proc = [("Persönliche Absprache", "Wir klären Umfang, Wünsche und Ihre Berechtigung für das Objekt – telefonisch oder per E-Mail."),
+            ("Schlüsselübergabe", "Wie und wo der Schlüssel übergeben wird, vereinbaren wir individuell."),
+            ("Besichtigung &amp; Angebot", "Wir besichtigen das Objekt und erstellen Ihnen ein Angebot."),
+            ("Räumung &amp; Abnahme", "Wir räumen nach Ihren Vorgaben. Zum Schluss nehmen Sie das Objekt ab.")]
+    faqs = [("Wie übergebe ich den Schlüssel?", "Das vereinbaren wir individuell mit Ihnen, sobald der Auftrag besprochen ist."),
+            ("Welche Nachweise brauchen Sie?", "Wir benötigen einen Nachweis, dass Sie über das Objekt verfügen dürfen – etwa als Eigentümer, Erbe oder Bevollmächtigter. Welche Unterlagen im Einzelfall passen, besprechen wir mit Ihnen."),
+            ("Erfahre ich, wie die Räumung läuft?", "Ja. Wir stimmen mit Ihnen ab, wie und wann Sie informiert werden möchten."),
+            Q_EINSATZ]
+    service_page("schluessel-service", "Schlüssel-Service: Räumung ohne Anwesenheit | ReEntOpti Bad Saulgau",
+                 "Haushaltsauflösung oder Nachlassverwertung, ohne selbst vor Ort zu sein: Der Schlüssel-Service von ReEntOpti für Angehörige, Erben und Eigentümer – nach Absprache und Legitimation.",
+                 "Schlüssel-Service: Räumung, ohne dass Sie vor Ort sein müssen",
+                 "Für Angehörige, Erben und Eigentümer, die nicht selbst anreisen können: Nach Absprache übernehmen wir Besichtigung, Räumung und Übergabe – Sie behalten den Überblick.",
+                 body, faqs, "raum-leer", "Leer geräumtes Zimmer", kicker="Räumen &amp; Verwerten", proc=proc, proc_title="So funktioniert der Schlüssel-Service")
+
+
+# ================================================================ SCHNÄPPCHENKAUFHAUS (Bereich B)
+def build_kaufhaus():
+    slug = "schnaeppchenkaufhaus"
+    trail = [("./", "Start"), (slug + ".html", "Schnäppchenkaufhaus")]
+    faqs = [("Wann hat das Schnäppchenkaufhaus geöffnet?",
+             f"Der Besuch ist derzeit ausschließlich nach Vereinbarung möglich. Rufen Sie uns an unter {TEL_D} oder schreiben Sie an {MAIL} – wir stimmen einen Termin mit Ihnen ab."),
+            ("Was gibt es im Schnäppchenkaufhaus?",
+             "Ein wechselndes Sortiment aus Verwertungen: Maschinen, Materialien, Werkzeuge und Gerätschaften in Industrie- und Handwerksqualität sowie Antiquitäten und hochwertiger Trödel aus Nachlässen und Haushaltsauflösungen."),
+            ("Kann ich vorab fragen, ob etwas vorrätig ist?",
+             f"Ja, gerne. Fragen Sie telefonisch unter {TEL_D} oder per E-Mail nach dem aktuellen Bestand."),
+            ("Wo finde ich aktuelle Angebote online?",
+             "Einen Teil unseres Sortiments bieten wir auf unserem Kleinanzeigen-Profil an. Das Angebot wechselt laufend."),
+            ("Wo ist das Schnäppchenkaufhaus?", f"ReEntOpti, {STREET}, {ZIP} {CITY}.")]
+    graph = [dict(BUSINESS), crumbs_ld(trail), faq_ld(faqs)]
+    actions = (f'<a class="btn btn-ochre" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>'
+               f'<a class="btn btn-line" href="{KA}" rel="noopener">Aktuelle Angebote entdecken {EXT}<span class="sr-only">(Kleinanzeigen, externe Website)</span></a>')
+    body = page_head(trail, "Stöbern &amp; Kaufen", "Schnäppchenkaufhaus Bad Saulgau",
+                     "Maschinen, Werkzeuge und Materialien in Industrie- und Handwerksqualität, dazu Antiquitäten und hochwertiger Trödel: Auf mehr als 1.250 m² Verkaufsfläche wechselt unser Sortiment ständig – zu moderaten Preisen.",
+                     image="werkstatt-hubwagen", caption="Maschinen, Geräte und ein antiker Schrank",
+                     actions=actions, extra=f'<span class="stamp" style="margin-top:.5rem">{icon("cal")}{BESUCH}</span>')
+    body += f"""
+    <section class="sec" aria-labelledby="sortiment-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Sortiment</p>
+          <h2 id="sortiment-title">Jeder Besuch ist anders.</h2>
+          <p class="lead">Unsere Ware stammt aus Haushalts-, Nachlass- und Betriebsauflösungen. Deshalb gibt es kein festes Programm – sondern immer wieder neue Fundstücke.</p>
+        </div>
+        <ul class="inventory">
+          <li><h3>Maschinen &amp; Anlagen</h3><p>Aus Industrie, Handwerk und Werkstätten.</p></li>
+          <li><h3>Werkzeuge &amp; Gerätschaften</h3><p>In Industrie- und Handwerksqualität.</p></li>
+          <li><h3>Materialien &amp; Ersatzteile</h3><p>Betriebsausstattung und Material aus Verwertungen.</p></li>
+          <li><h3>Antiquitäten &amp; Sammlerstücke</h3><p>Möbel, Porzellan, Spielzeug und mehr aus Nachlässen.</p></li>
+          <li><h3>Hochwertiger Trödel</h3><p>Besonderes und Alltägliches aus Haushaltsauflösungen.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec bg-ochre" aria-labelledby="besuch-title">
+      <div class="wrap split">
+        <div>
+          <span class="stamp">{icon("cal")}{BESUCH}</span>
+          <h2 id="besuch-title" style="margin-top:1.5rem">So vereinbaren Sie Ihren Besuch</h2>
+          <p class="lead">Das Schnäppchenkaufhaus ist derzeit ausschließlich nach Vereinbarung geöffnet. So nehmen wir uns Zeit für Sie – und können vorab sagen, ob das Gesuchte da ist.</p>
+          <p>ReEntOpti · {STREET} · {ZIP} {CITY}<br><a class="textlink" href="{MAPS}" rel="noopener">Route planen (Google Maps) {EXT}<span class="sr-only">, externe Website</span></a></p>
+        </div>
+        <div>
+          {steps([("Anrufen oder schreiben", f'Telefon <a href="tel:{TEL}">{TEL_D}</a>, mobil <a href="tel:{MOB}">{MOB_D}</a> oder <a href="mailto:{MAIL}">{MAIL}</a>.'),
+                  ("Termin abstimmen", "Wir finden gemeinsam einen passenden Zeitpunkt."),
+                  ("Vor Ort stöbern", "Sie sehen sich in Ruhe um – und fragen gerne nach.")])}
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="online-title">
+      <div class="wrap split center">
+        <div>
+          <p class="kicker">Online stöbern</p>
+          <h2 id="online-title">Aktuelle Angebote auf Kleinanzeigen</h2>
+          <p class="lead">Nicht jeder Käufer wohnt um die Ecke. Einen Teil unseres Sortiments bieten wir deshalb auch online an – vor allem Maschinen, Ersatzteile, Werkzeuge und Betriebsausstattung.</p>
+          <a class="btn btn-ochre" href="{KA}" rel="noopener">Zum Kleinanzeigen-Profil {EXT}<span class="sr-only">(externe Website)</span></a>
+        </div>
+        <div class="contact-card">
+          <h3>Unser Profil auf Kleinanzeigen</h3>
+          <ul class="contact-lines">
+            <li><span class="lbl">Anbieter</span><span class="val" style="font-size:1.15rem">Gewerblicher Anbieter</span></li>
+            <li><span class="lbl">Aktiv seit</span><span class="val" style="font-size:1.15rem">03.01.2015</span><span class="note">Datum des Plattform-Profils – nicht das Gründungsjahr des Unternehmens.</span></li>
+            <li><span class="lbl">Im Profil</span><span class="val" style="font-size:1.15rem">„TOP Zufriedenheit“, „Besonders freundlich“</span><span class="note">Kennzeichnungen der Plattform laut öffentlichem Profil, Stand November 2026.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec-tight bg-kraft" aria-labelledby="ankauf-hint">
+      <div class="wrap split center">
+        <h2 id="ankauf-hint" style="margin:0">Sie möchten Antiquitäten verkaufen statt kaufen?</h2>
+        <div><p class="lead">Dann ist unser Antiquitäten-Ankauf der richtige Ansprechpartner.</p><a class="textlink" href="antiquitaeten-ankauf.html">Zum Antiquitäten-Ankauf {ARR}</a></div>
+      </div>
+    </section>
+"""
+    body += faq_block(faqs, "Fragen zum Kaufhaus", sub="Sie suchen etwas Bestimmtes? Fragen Sie einfach nach.", bg="", kauf=True)
+    body += cta_b()
+    page(slug + ".html", "Schnäppchenkaufhaus Bad Saulgau – Besuch nach Vereinbarung | ReEntOpti",
+         "Schnäppchenkaufhaus in Bad Saulgau: Maschinen, Werkzeuge, Materialien, Antiquitäten und Trödel aus Verwertungen auf über 1.250 m². Besuch nach Vereinbarung, Angebote auch auf Kleinanzeigen.",
+         graph, body, kauf=True)
 
 
 # ================================================================ PROJEKTE
-def build_projekte():
-    items = [
-        ("autowerkstatt", "gewerbe", "Werkstattausstattung", "Gewerbe"),
-        ("bibliothek", "wohnen", "Wohnraum vor der Auflösung", "Wohnen"),
-        ("halle-leer", "gewerbe", "Geräumte Halle", "Gewerbe"),
-        ("inspektion", "wohnen", "Sichtung mit Schutzausrüstung", "Wohnen"),
-        ("gewerbe-fassade", "gewerbe", "Gewerbeobjekt", "Gewerbe"),
-        ("garten-winter", "aussen", "Verwildertes Grundstück", "Außen"),
-        ("raum-leer", "wohnen", "Leer geräumtes Zimmer", "Wohnen"),
-        ("werkstatt-hubwagen", "gewerbe", "Maschinen &amp; Gerätschaften", "Gewerbe"),
-        ("retro-raum", "wohnen", "Geräumter Wohnraum", "Wohnen"),
-        ("garten-herbst", "aussen", "Grundstück &amp; Außenbereich", "Außen"),
-        ("autohaus-pylon", "gewerbe", "Einsatz auf dem Gewerbehof", "Gewerbe"),
-    ]
-    lis = "".join(
-        f'<li class="g-item" data-cat="{c}"><button type="button" data-full="assets/img/{n}-lg.webp">'
-        f'<img src="assets/img/{n}-md.webp" width="{IMG[n][0]}" height="{IMG[n][1]}" loading="lazy" decoding="async" alt="{ALT[n]}">'
-        f'<span class="cap">{cap} <small>{k}</small></span></button></li>' for n, c, cap, k in items)
-    trail = [("./", "Start"), ("projekte.html", "Projekte")]
-    html = head("Projekte &amp; Vorher-Nachher | ReEntOpti Bad Saulgau",
-                "Echte Vorher-Nachher-Aufnahmen und Referenzen von ReEntOpti: Entrümpelungen, Haushaltsauflösungen und Betriebsauflösungen – vom Wohnraum bis zur Werkhalle.",
-                "projekte.html", [dict(BUSINESS), crumbs_ld(trail)])
-    html += header("projekte.html")
-    html += "  <main id=\"main\">\n"
-    html += page_hero(trail, "Projekte", "Einblicke in unsere Arbeit.",
-                      "Wohnräume, Werkstätten, Hallen und Außenflächen – unverfälschte Aufnahmen aus dem Arbeitsalltag. Keine Stockfotos.")
-    html += f"""
-    <section class="dark sec" style="padding-top:0" id="vorher-nachher" aria-labelledby="ba-title">
-      <div class="wrap">
-        <h2 class="sr-only" id="ba-title">Vorher / Nachher</h2>
-        <div class="compare-grid">
-          {compare('abstellkammer', 'betonraum', '4 / 3', 'Abstellkammer', 'Abstellkammer', 'Komplett geräumt', '(max-width: 860px) 92vw, 60vw')}
-          {compare('hof-metall', 'hof-tor', '1088 / 1445', 'Gewerbehof', 'Gewerbehof', 'Metall verwertet', '(max-width: 860px) 92vw, 36vw', d=.15)}
-        </div>
-        <p class="compare-hint rv">{icon('drag')}Regler ziehen oder Pfeiltasten nutzen</p>
-      </div>
-    </section>
-
-    <section class="dark sec" style="padding-top:0" id="galerie" aria-labelledby="gal-title">
-      <div class="wrap">
-        <h2 class="h-m rv" id="gal-title" style="margin-bottom:1.6rem">Galerie</h2>
-        <div class="filters rv" role="group" aria-label="Galerie filtern">
-          <button type="button" aria-pressed="true" data-filter="alle">Alle</button>
-          <button type="button" aria-pressed="false" data-filter="wohnen">Wohnräume</button>
-          <button type="button" aria-pressed="false" data-filter="gewerbe">Gewerbe &amp; Industrie</button>
-          <button type="button" aria-pressed="false" data-filter="aussen">Außenbereiche</button>
-        </div>
-        <ul class="gallery" id="gallery">{lis}</ul>
-
-        <div class="refs" id="referenzen">
-          <article class="ref rv">
-            <span class="kind">Betriebsauflösung · Insolvenz</span>
-            <h3>Schlossereibetrieb nahe Schwäbisch Gmünd</h3>
-            <p>Ankauf des Betriebs mit gesamtem Maschinen- und Fuhrpark.</p>
-            <p class="res">{icon('check')}Übergabe der Immobilie an den Insolvenzverwalter</p>
-          </article>
-          <article class="ref rv" style="--d:.1s">
-            <span class="kind">Betriebsauflösung · Insolvenz</span>
-            <h3>Mehrmarken-Autohaus in Singen</h3>
-            <p>Im Rahmen einer Firmeninsolvenz: Ankauf der gesamten Werkstattausstattung.</p>
-            <p class="res">{icon('check')}Übergabe der Immobilie an den Vermieter</p>
-          </article>
-          <article class="ref rv" style="--d:.2s">
-            <span class="kind">Entrümpelung · Härtefall</span>
-            <h3>Wohnung unter erschwerten Bedingungen</h3>
-            <p>Entrümpelung einer Wohnung unter schwierigen Voraussetzungen.</p>
-            <p class="res">{icon('check')}Immobilie anschließend über die Sparkasse zu einem guten Preis verkauft</p>
-          </article>
-        </div>
-      </div>
-    </section>
-"""
-    html += cta_band()
-    html += "  </main>\n" + footer() + end(lightbox=True)
-    write("projekte.html", html)
-
-
-# ================================================================ ÜBER UNS
-def build_ueber_uns():
-    trail = [("./", "Start"), ("ueber-uns.html", "Über uns")]
-    graph = [dict(BUSINESS), crumbs_ld(trail),
-             {"@type": "AboutPage", "url": SITE + "ueber-uns.html", "about": {"@id": SITE + "#business"}}]
-    html = head("Über uns – ReEntOpti Bad Saulgau | Diskret, pietätvoll, fair",
-                "ReEntOpti aus Bad Saulgau: Recycling, Entsorgung und Optimierung. Inhaber Wolfgang Jaschinski, zugelassener Auktionator und Versteigerer. Diskretion, Pietät, Seriosität und Fairness.",
-                "ueber-uns.html", graph)
-    html += header("ueber-uns.html")
-    html += "  <main id=\"main\">\n"
-    html += page_hero(trail, "Über uns", "Hinter jedem Auftrag steht ein Mensch.",
-                      "Eine Haushaltsauflösung oder ein Nachlass ist selten nur ein logistisches Thema. Deshalb arbeiten wir mit Ruhe, Respekt und einem klaren Blick für Werte.",
-                      image="team", caption="Persönlich vor Ort")
-    html += f"""
-    <section class="dark principle" id="prinzip" aria-labelledby="prinzip-title">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="eyebrow rv">Der Name ist Programm</p>
-          <h2 class="h-l rv" id="prinzip-title" style="--d:.1s">Drei Silben. <span class="accent">Ein Kreislauf.</span></h2>
-          <p class="lead rv" style="--d:.2s">ReEntOpti steht für Recycling, Entsorgung und Optimierung – und für einen Ansatz, bei dem möglichst wenig verloren geht.</p>
-        </div>
-        <div class="syll">
-          <article class="rv"><h3 class="word" aria-label="Recycling"><b>Re</b><span aria-hidden="true">cycling</span></h3><p>Was noch gut ist, bekommt ein zweites Leben – durch Ankauf, Versteigerung, in unserem Schnäppchenkaufhaus oder online.</p></article>
-          <article class="rv" style="--d:.12s"><h3 class="word" aria-label="Entsorgung"><b>Ent</b><span aria-hidden="true">sorgung</span></h3><p>Was nicht mehr gebraucht wird, entsorgen wir sach- und fachgerecht – unter Beachtung aller gesetzlichen Bestimmungen.</p></article>
-          <article class="rv" style="--d:.24s"><h3 class="word" aria-label="Optimierung"><b>Opti</b><span aria-hidden="true">mierung</span></h3><p>Vorhandene Wert- und Gebrauchsgegenstände verrechnen wir mit Ihrem Auftrag. So arbeitet der Wert Ihrer Dinge für Sie.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="light sec" aria-labelledby="werte-title">
-      <div class="wrap split">
-        <div>
-          <p class="eyebrow rv">Unsere Werte</p>
-          <h2 class="h-l rv" id="werte-title" style="--d:.1s">Vertrauen Sie<br><span class="accent">dem Fachmann.</span></h2>
-          <p class="lead rv" style="--d:.15s">Seit vielen Jahren genießen wir das volle Vertrauen unserer Auftraggeber – weil wir mit Diskretion, Pietät, Seriosität und Fairness arbeiten.</p>
-          <div class="owner rv" style="--d:.2s;margin-top:2rem">
-            <span class="badge" aria-hidden="true">{icon('gavel')}</span>
-            <p><strong>Wolfgang Jaschinski</strong>Inhaber · zugelassener Auktionator und Versteigerer</p>
-          </div>
-        </div>
-        <ul class="values" style="margin:0">
-          <li class="rv"><h3>Diskretion</h3><p>Was wir sehen, bleibt unter uns. Ihre Privatsphäre ist für uns selbstverständlich.</p></li>
-          <li class="rv"><h3>Pietät</h3><p>Wir gehen respektvoll mit den Dingen um, an denen Erinnerungen hängen.</p></li>
-          <li class="rv"><h3>Seriosität</h3><p>Kostenlose Besichtigung, klares Angebot, Räumung nach gesetzlichen Bestimmungen.</p></li>
-          <li class="rv"><h3>Fairness</h3><p>Ehrliche Bewertung und Wertverrechnung – damit beide Seiten zufrieden sind.</p></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="light sec" style="padding-top:0" aria-labelledby="standort-title">
-      <div class="wrap duo">
-        <a class="panel img tilt rv" href="schnaeppchenkaufhaus.html" style="text-decoration:none">
-          {img('werkstatt-hubwagen', '(max-width: 900px) 92vw, 52vw', alt='')}
-          <span class="big">1.250<sup> m²</sup></span>
-          <h2 id="standort-title" style="font-size:clamp(1.8rem,3vw,2.6rem)">Moosheimer Str. 11, Bad Saulgau</h2>
-          <p>Hier finden Sie uns – und unser Schnäppchenkaufhaus mit mehr als 1.250 m² Verkaufsfläche.</p>
-          <span class="btn btn-white">Zum Kaufhaus {ARR}</span>
-        </a>
-        {ka_panel()}
-      </div>
-    </section>
-"""
-    html += cta_band()
-    html += "  </main>\n" + footer() + end()
-    write("ueber-uns.html", html)
-
-
-# ================================================================ KONTAKT
-FAQ_ALL = [
-    ("Was kostet eine Besichtigung?", "Nichts. Beratung, Besichtigung und Angebot sind bei uns kostenlos und unverbindlich."),
-    ("Werden Wertgegenstände angerechnet?", "Ja. Vorhandene Wert- und Gebrauchsgegenstände verrechnen wir mit Ihrem Auftrag. Bei der Besichtigung prüfen wir, welche Wertgegenstände, welches Mobiliar und welches mobile Anlagevermögen vorhanden sind – und ob sich eine Versteigerung lohnt."),
-    ("Muss ich bei der Räumung anwesend sein?", "Nicht zwingend. Mit unserem Schlüssel-Service werfen Sie den Schlüssel bei uns in den Briefkasten. Wir besichtigen das Objekt, erstellen ein Angebot und räumen nach Ihren Vorgaben. Zum Schluss nehmen Sie das Objekt ab."),
-    ("Übernehmen Sie auch schwierige Fälle?", "Ja – auch Härtefälle wie Messie-Wohnungen oder Wohnungen nach Mietnomaden. Unter Beachtung aller gesetzlichen Bestimmungen und mit sach- und fachgerechter Entsorgung."),
-    ("Kaufen Sie Antiquitäten und Sammlungen an?", "Ja, gegen Barzahlung. Zum Beispiel Altgold, Gold- und Silbermünzen, Blechspielzeug, Möbel, Gemälde, Porzellan, Orden, Postkarten und komplette Sammlungen. Die Bewertung übernimmt Wolfgang Jaschinski, zugelassener Auktionator und Versteigerer – im Geschäft oder auf Wunsch bei Ihnen zu Hause."),
-    ("Übernehmen Sie Betriebsauflösungen, auch bei Insolvenz?", "Ja. Wir bewerten und verwerten Anlagen, Fahrzeuge, Maschinen und Warenlager in Handel, Handwerk und Industrie und räumen komplette Unternehmen und Produktionsstätten – auch bei Firmeninsolvenzen, in Abstimmung mit Insolvenzverwaltern und Vermietern."),
-    ("Wo kann ich Ihre Verkaufsware sehen?", "In unserem Schnäppchenkaufhaus in der Moosheimer Str. 11 in Bad Saulgau (mehr als 1.250 m²) und online in unserem Kleinanzeigen-Shop."),
+GALLERY = [
+    ("Wohnräume", [("bibliothek", "Wohnzimmer vor der Auflösung"), ("raum-leer", "Leer geräumtes Zimmer"),
+                   ("retro-raum", "Geräumter Wohnraum"), ("inspektion", "Sichtung mit Schutzausrüstung"),
+                   ("abstellkammer", "Abstellraum vor der Räumung"), ("betonraum", "Geräumter Kellerraum")]),
+    ("Gewerbe &amp; Industrie", [("autowerkstatt", "Werkstattausstattung"), ("halle-leer", "Geräumte Halle"),
+                                 ("werkstatt-hubwagen", "Maschinen &amp; Gerätschaften"), ("autohaus-pylon", "Einsatz auf einem Gewerbehof"),
+                                 ("gewerbe-fassade", "Gewerbeobjekt")]),
+    ("Außenbereiche", [("garten-winter", "Verwildertes Grundstück"), ("garten-herbst", "Grundstück &amp; Außenbereich")]),
 ]
 
 
-def build_kontakt():
-    topics = [("Entrümpelung", "Entrümpelung"), ("Haushaltsauflösung", "Haushaltsauflösung"), ("Nachlassverwertung", "Nachlass"),
-              ("Betriebsauflösung", "Betriebsauflösung"), ("Antiquitäten-Ankauf", "Ankauf"), ("Schlüssel-Service", "Schlüssel-Service"),
-              ("Recycling &amp; Entsorgung", "Entsorgung"), ("Schnäppchenkaufhaus", "Kaufhaus"), ("Sonderaufgabe", "Sonstiges")]
-    radios = "".join(
-        f'<label><input type="radio" name="topic" value="{v}"{" checked" if i == 0 else ""}><span>{l}</span></label>'
-        for i, (v, l) in enumerate(topics))
-    trail = [("./", "Start"), ("kontakt.html", "Kontakt")]
-    graph = [dict(BUSINESS), crumbs_ld(trail), faq_ld(FAQ_ALL),
-             {"@type": "ContactPage", "url": SITE + "kontakt.html", "about": {"@id": SITE + "#business"}}]
-    html = head("Kontakt – kostenlose Besichtigung anfragen | ReEntOpti Bad Saulgau",
-                "Kontakt zu ReEntOpti in Bad Saulgau: Telefon 07581 537 10 70, Mobil 0171 191 60 49, E-Mail reentopti@web.de. Kostenlose Besichtigung und unverbindliches Angebot.",
-                "kontakt.html", graph)
-    html += header("kontakt.html")
-    html += f"""
-  <main id="main">
-    <section class="contact sec page-hero" style="padding-bottom:clamp(4rem,8vw,7rem)" aria-labelledby="page-title">
-      <div class="wrap contact-grid">
+def build_projekte():
+    trail = [("./", "Start"), ("projekte.html", "Projekte")]
+    graph = [dict(BUSINESS), crumbs_ld(trail)]
+    groups = []
+    for gname, items in GALLERY:
+        lis = "".join(
+            f'<li><figure class="print"><button type="button" data-full="assets/img/{n}-lg.webp" data-caption="{strip(c)}">'
+            f'{img(n, "(max-width: 600px) 92vw, (max-width: 1000px) 46vw, 24vw")}<span class="sr-only"> – Großansicht öffnen</span></button>'
+            f'<figcaption>{c}</figcaption></figure></li>' for n, c in items)
+        gid = re.sub(r"[^a-z]", "", strip(gname).lower())[:12]
+        groups.append(f'<div class="gallery-group"><h3 id="g-{gid}">{gname}</h3><ul class="gallery" aria-labelledby="g-{gid}">{lis}</ul></div>')
+    body = page_head(trail, "Projekte", "Einblicke in unsere Arbeit",
+                     "Wohnräume, Werkstätten, Hallen und Außenflächen – unverfälschte Aufnahmen aus dem Arbeitsalltag, keine Stockfotos.")
+    body += f"""
+    <section class="sec" aria-labelledby="ba-title">
+      <div class="wrap split center">
+        {compare("hof-metall", "hof-tor", "Gewerbehof", HOF_CAP, "(max-width: 900px) 92vw, 44vw")}
         <div>
-          <nav class="crumbs" aria-label="Brotkrumen"><ol><li><a href="./">Start</a></li><li><span aria-current="page">Kontakt</span></li></ol></nav>
-          <p class="eyebrow" style="margin-top:2rem">Kontakt</p>
-          <h1 id="page-title" style="font-size:clamp(2.6rem,5.4vw,5rem)">Reden wir über<br><span class="accent">Ihr Objekt.</span></h1>
-          <a class="bigtel" href="tel:{TEL}" aria-label="Jetzt anrufen: {TEL_D}">{TEL_D}</a>
-          <p class="lead">Ein kurzes Gespräch genügt meist, um alles Wichtige zu klären. Besichtigung und Angebot sind kostenlos.</p>
-          <ul class="c-list">
-            <li><span>Mobil</span><a href="tel:{MOB}">{MOB_D}</a></li>
-            <li><span>Telefon</span><a href="tel:{TEL}">{TEL_D}</a></li>
-            <li><span>Fax</span><div>{FAX_D}</div></li>
-            <li><span>E-Mail</span><a href="mailto:{MAIL}">{MAIL}</a></li>
-            <li><span>Adresse</span><div>Moosheimer Str. 11<br>88348 Bad Saulgau<br><a href="{MAPS}" target="_blank" rel="noopener">Route planen ↗</a></div></li>
-            <li><span>Online</span><a href="{KA}" target="_blank" rel="noopener">Kleinanzeigen-Shop ↗</a></li>
-          </ul>
+          <p class="kicker">Vorher / Nachher</p>
+          <h2 id="ba-title">Derselbe Hof, vorher und nachher.</h2>
+          <p class="lead">Ziehen Sie den Regler oder nutzen Sie die Pfeiltasten, um beide Zustände zu vergleichen.</p>
+          <p class="muted small">Als direkten Vergleich zeigen wir nur Aufnahmen, die nachweislich denselben Ort zeigen.</p>
         </div>
+      </div>
+    </section>
 
-        <form class="form" id="anfrage" novalidate>
-          <h2 class="h-m" style="font-size:clamp(1.8rem,2.6vw,2.4rem);margin-bottom:.5rem">Anfrage stellen</h2>
-          <p>Füllen Sie die Felder aus – Ihr E-Mail-Programm öffnet sich anschließend mit der fertigen Nachricht.</p>
-          <fieldset>
-            <legend>Worum geht es?</legend>
-            <div class="choice">{radios}</div>
-          </fieldset>
-          <div class="fields">
-            <div class="field"><label for="f-name">Name *</label><input id="f-name" name="name" autocomplete="name" required></div>
-            <div class="field"><label for="f-phone">Telefon *</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
-            <div class="field"><label for="f-mail">E-Mail</label><input id="f-mail" name="email" type="email" autocomplete="email"></div>
-            <div class="field"><label for="f-place">Ort des Objekts</label><input id="f-place" name="place" autocomplete="address-level2" placeholder="z. B. Bad Saulgau"></div>
-            <div class="field full"><label for="f-msg">Ihre Nachricht</label><textarea id="f-msg" name="message" placeholder="Was soll geräumt oder bewertet werden? Wie groß ist das Objekt? Bis wann?"></textarea></div>
-          </div>
-          <p class="form-note" style="margin:1.2rem 0">Es werden keine Daten über diese Website übertragen. Ihre Angaben erreichen uns erst, wenn Sie die vorbereitete E-Mail selbst absenden. Details in der <a href="datenschutz.html#kontakt">Datenschutzerklärung</a>.</p>
-          <button class="btn" type="submit">Anfrage per E-Mail vorbereiten {ARR}</button>
-          <p class="form-note">* Pflichtfeld. Lieber direkt sprechen? <a href="tel:{TEL}">{TEL_D}</a></p>
-          <div class="form-status" role="status" aria-live="polite"></div>
-        </form>
+    <section class="sec bg-kraft" aria-labelledby="ref-title">
+      <div class="wrap">
+        <div class="sec-head"><p class="kicker">Referenzen</p><h2 id="ref-title">Ausgewählte Aufträge</h2></div>
+        <ul class="refs">
+          <li><p class="r-cat">Betriebsauflösung · Insolvenz</p><h3>Schlossereibetrieb nahe Schwäbisch Gmünd</h3><p>Ankauf des Betriebs mit gesamtem Maschinen- und Fuhrpark.</p><p>Übergabe der Immobilie an den Insolvenzverwalter.</p></li>
+          <li><p class="r-cat">Betriebsauflösung · Insolvenz</p><h3>Mehrmarken-Autohaus in Singen</h3><p>Im Rahmen einer Firmeninsolvenz: Ankauf der gesamten Werkstattausstattung.</p><p>Übergabe der Immobilie an den Vermieter.</p></li>
+          <li><p class="r-cat">Entrümpelung · schwieriger Fall</p><h3>Wohnung unter erschwerten Bedingungen</h3><p>Entrümpelung einer Wohnung unter schwierigen Voraussetzungen.</p><p>Die Immobilie wurde anschließend über die Sparkasse zu einem guten Preis verkauft.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="gal-title">
+      <div class="wrap">
+        <div class="sec-head"><p class="kicker">Galerie</p><h2 id="gal-title">Eindrücke aus unseren Einsätzen</h2><p class="muted">Ein Klick auf ein Bild öffnet die Großansicht. Mit den Pfeiltasten blättern Sie weiter, mit Escape schließen Sie sie.</p></div>
+        {''.join(groups)}
       </div>
     </section>
 """
-    html += faq_section(FAQ_ALL, title="Kurz &amp; klar beantwortet.")
-    html += "  </main>\n" + footer() + end()
-    write("kontakt.html", html)
+    body += cta_a()
+    page("projekte.html", "Projekte &amp; Referenzen: Entrümpelung und Betriebsauflösung | ReEntOpti",
+         "Echte Projektbilder und Referenzen von ReEntOpti: Wohnungsentrümpelung, Betriebsauflösungen bei Firmeninsolvenz, Gewerbehof vorher und nachher.",
+         graph, body, lightbox=True)
 
 
-# ================================================================ RECHTLICHES
-def legal_page(path, title, desc, trail_name, inner, robots="index, follow"):
-    trail = [("./", "Start"), (path, trail_name)]
-    html = head(title, desc, path, [crumbs_ld(trail)]).replace(
-        '<meta name="robots" content="index, follow, max-image-preview:large">', f'<meta name="robots" content="{robots}">')
-    html = html.replace("<body>", '<body class="light">')
-    html += header(path).replace("<body>", '<body class="light">')
-    html += f"""
-  <main id="main" class="legal">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Brotkrumen"><ol><li><a href="./" style="color:var(--muted-l)">Start</a></li><li><span aria-current="page" style="color:var(--ink)">{trail_name}</span></li></ol></nav>
-{inner}
-      <p style="margin-top:3rem"><a href="./">← Zurück zur Startseite</a></p>
-    </div>
-  </main>
-""" + footer() + end()
-    write(path, html)
+# ================================================================ ÜBER UNS
+def build_ueber():
+    trail = [("./", "Start"), ("ueber-uns.html", "Über uns")]
+    graph = [dict(BUSINESS), crumbs_ld(trail)]
+    body = page_head(trail, "Über uns", "Ein Unternehmen, das anpackt – und hinschaut.",
+                     f"ReEntOpti steht seit vielen Jahren für Auflösungen, Verwertungen und besondere Fundstücke aus Bad Saulgau. Heute führt {OWNER} das Unternehmen als Inhaber.",
+                     image="inspektion", caption="Sorgfältige Sichtung vor der Räumung")
+    body += f"""
+    <section class="sec" aria-labelledby="name-title">
+      <div class="wrap split">
+        <div>
+          <img src="assets/img/logo.svg" width="330" height="214" alt="" style="width:min(20rem,80%);margin-bottom:2rem" loading="lazy">
+          <p class="kicker">Der Name ist Programm</p>
+          <h2 id="name-title">Recycling. Entsorgung. Optimierung.</h2>
+          <p class="lead">ReEntOpti steht für einen Ansatz, bei dem möglichst wenig verloren geht.</p>
+        </div>
+        <ul class="values" style="grid-template-columns:1fr">
+          <li><h3><b>Re</b>cycling</h3><p>Was noch gut ist, bekommt ein zweites Leben – über den Ankauf, in unserem Schnäppchenkaufhaus oder online.</p></li>
+          <li><h3><b>Ent</b>sorgung</h3><p>Was nicht mehr gebraucht wird, entsorgen wir sach- und fachgerecht.</p></li>
+          <li><h3><b>Opti</b>mierung</h3><p>Verwertbare Gegenstände können mit Ihrem Auftrag verrechnet werden. So arbeitet der Wert Ihrer Dinge für Sie.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec bg-kraft" aria-labelledby="werte-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Unsere Haltung</p>
+          <h2 id="werte-title">Vertrauen ist die Grundlage jedes Auftrags.</h2>
+          <p class="lead">Seit vielen Jahren arbeiten wir mit dem Vertrauen unserer Auftraggeber – weil wir mit Diskretion, Pietät, Seriosität und Fairness arbeiten.</p>
+        </div>
+        <ul class="values">
+          <li><h3>Diskretion</h3><p>Was wir sehen, bleibt unter uns. Ihre Privatsphäre ist selbstverständlich.</p></li>
+          <li><h3>Pietät</h3><p>Wir gehen respektvoll mit den Dingen um, an denen Erinnerungen hängen.</p></li>
+          <li><h3>Seriosität</h3><p>Kostenlose Besichtigung, klares Angebot, Räumung nach den gesetzlichen Bestimmungen.</p></li>
+          <li><h3>Fairness</h3><p>Sachliche Bewertung und Wertverrechnung – damit beide Seiten zufrieden sind.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="zwei-title">
+      <div class="wrap">
+        <div class="sec-head"><p class="kicker">Zwei Bereiche, ein Unternehmen</p><h2 id="zwei-title">Wir räumen – und wir verkaufen weiter.</h2></div>
+        <div class="two-col">
+          <div>
+            {print_fig("autowerkstatt", "Räumen &amp; Verwerten", "(max-width: 900px) 92vw, 40vw", ar="4 / 3")}
+            <p style="margin-top:1.25rem">Entrümpelungen, Haushalts-, Nachlass- und Betriebsauflösungen, Antiquitäten-Ankauf und Schlüssel-Service.</p>
+            <a class="textlink" href="leistungen.html">Zu den Leistungen {ARR}</a>
+          </div>
+          <div class="bereich-kaufhaus">
+            {print_fig("sammlung", "Stöbern &amp; Kaufen", "(max-width: 900px) 92vw, 40vw", ar="4 / 3")}
+            <p style="margin-top:1.25rem">Das Schnäppchenkaufhaus in Bad Saulgau mit wechselndem Sortiment – {BESUCH}.</p>
+            <a class="textlink" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+"""
+    body += reach_block(bg="bg-kraft")
+    body += cta_a()
+    page("ueber-uns.html", "Über ReEntOpti – Inhaber Andreas Jaschinski, Bad Saulgau",
+         "ReEntOpti aus Bad Saulgau: seit vielen Jahren Auflösungen, Verwertungen und besondere Fundstücke. Inhaber Andreas Jaschinski. Diskret, respektvoll und fair.",
+         graph, body)
 
 
+# ================================================================ KONTAKT
+def build_kontakt():
+    trail = [("./", "Start"), ("kontakt.html", "Kontakt")]
+    faqs = [Q_BESICHT, Q_EINSATZ,
+            ("Wie vereinbare ich einen Termin?",
+             f"Am einfachsten telefonisch unter {TEL_D} oder mobil unter {MOB_D}. Alternativ schreiben Sie uns eine E-Mail an {MAIL}."),
+            ("Kann ich ohne Termin vorbeikommen?",
+             "Besichtigungen, Beratungen und Besuche im Schnäppchenkaufhaus finden nach Vereinbarung statt. Bitte melden Sie sich vorher kurz bei uns."),
+            ("Was sollte ich beim ersten Anruf bereithalten?",
+             "Hilfreich sind Art und Ort des Objekts, der ungefähre Umfang und Ihr gewünschter Zeitraum. Fotos können Sie gerne per E-Mail schicken – eine Besichtigung ersetzen sie meist nicht.")]
+    graph = [dict(BUSINESS), crumbs_ld(trail), faq_ld(faqs),
+             {"@type": "ContactPage", "@id": SITE + "kontakt.html#contact", "url": SITE + "kontakt.html", "about": {"@id": SITE + "#business"}}]
+    body = page_head(trail, "Kontakt", "Sprechen Sie mit uns – persönlich.",
+                     "Rufen Sie an oder schreiben Sie uns eine E-Mail. Wir beraten Sie gerne und vereinbaren einen Termin für Besichtigung, Ankauf oder Ihren Besuch im Schnäppchenkaufhaus.")
+    body += f"""
+    <section class="sec" aria-labelledby="wege-title">
+      <div class="wrap split">
+        <div class="contact-card">
+          <h2 id="wege-title" style="font-size:1.6rem">So erreichen Sie uns</h2>
+          <ul class="contact-lines">
+            <li><span class="lbl">Telefon</span><span class="val"><a href="tel:{TEL}">{TEL_D}</a></span><span class="note">Jetzt anrufen – der schnellste Weg zu uns.</span></li>
+            <li><span class="lbl">Mobil</span><span class="val"><a href="tel:{MOB}">{MOB_D}</a></span></li>
+            <li><span class="lbl">E-Mail</span><span class="val"><a href="mailto:{MAIL}">{MAIL}</a></span><span class="note">Anfrage per E-Mail senden – gerne mit ein paar Eckdaten.</span></li>
+            <li><span class="lbl">Fax</span><span class="val" style="font-size:1.15rem">{FAX_D}</span></li>
+            <li><span class="lbl">Anschrift</span><span class="val" style="font-size:1.25rem">ReEntOpti<br>{STREET}<br>{ZIP} {CITY}</span><span class="note"><a href="{MAPS}" rel="noopener">Anfahrt planen mit Google Maps<span class="sr-only"> (externe Website)</span> ↗</a></span></li>
+          </ul>
+        </div>
+        <div>
+          <p class="kicker">Termine</p>
+          <h2>Persönlich, nach Vereinbarung.</h2>
+          <p class="lead">Ob Besichtigung, Beratung, Ankauf oder Kaufhaus-Besuch: Wir nehmen uns Zeit für Sie – und vereinbaren dafür vorab einen Termin.</p>
+          <div class="actions">
+            <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
+            <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Anfrage per E-Mail senden</a>
+          </div>
+          <hr class="rule" style="margin:2.5rem 0">
+          <div class="two-col" style="gap:2rem">
+            <div>
+              <h3>Räumen, auflösen, verwerten</h3>
+              <p class="muted">Entrümpelung, Haushalts-, Nachlass- oder Betriebsauflösung, Antiquitäten-Ankauf, Schlüssel-Service.</p>
+              <a class="textlink" href="tel:{TEL}">Unverbindlich Kontakt aufnehmen {ARR}</a>
+            </div>
+            <div class="bereich-kaufhaus">
+              <h3>Stöbern und kaufen</h3>
+              <p class="muted">Schnäppchenkaufhaus: <b>{BESUCH}</b>. Fragen Sie gerne vorab nach bestimmten Produkten.</p>
+              <a class="textlink" href="tel:{TEL}">Besuch vereinbaren {ARR}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+"""
+    body += reach_block(bg="bg-kraft")
+    body += faq_block(faqs, "Gut zu wissen", bg="")
+    page("kontakt.html", "Kontakt &amp; Anfahrt | ReEntOpti Bad Saulgau",
+         f"Kontakt zu ReEntOpti in Bad Saulgau: Telefon {TEL_D}, Mobil {MOB_D}, E-Mail {MAIL}. Termine für Besichtigung, Ankauf und Kaufhaus-Besuch nach Vereinbarung.",
+         graph, body)
+
+
+# ================================================================ IMPRESSUM
 def build_impressum():
-    inner = f"""      <p class="eyebrow" style="margin-top:2rem">Rechtliches</p>
-      <h1>Impressum</h1>
-
-      <div class="card">
+    trail = [("./", "Start"), ("impressum.html", "Impressum")]
+    body = f"""
+    <section class="legal">
+      <div class="wrap narrow prose">
+        {crumbs(trail)}
+        <h1 id="page-title">Impressum</h1>
         <h2>Angaben gemäß § 5 DDG</h2>
         <address>
-          <strong>ReEntOpti</strong><br>
-          Inhaber: Wolfgang Jaschinski<br>
-          Moosheimer Straße 11<br>
-          88348 Bad Saulgau<br>
+          ReEntOpti<br>
+          Inhaber: {OWNER}<br>
+          {STREET}<br>
+          {ZIP} {CITY}<br>
           Deutschland
         </address>
-      </div>
-
-      <div class="card">
+        <!-- LIVEGANG-BLOCKER: Rechtsform, Gewerbeanmeldung, Umsatzsteuer-ID (§ 27a UStG) von Andreas Jaschinski sowie ggf.
+             erlaubnispflichtige Tätigkeiten (§ 34b GewO Versteigerer) und zuständige Aufsichtsbehörde sind noch nicht bestätigt.
+             Bewusst NICHT eingetragen. Siehe docs/RELAUNCH-2026-12.md, Abschnitt 8. -->
         <h2>Kontakt</h2>
-        <address>
-          Telefon: <a href="tel:{TEL}">07581 / 537 10 70</a><br>
-          Telefax: 07581 / 537 10 71<br>
-          Mobil: <a href="tel:{MOB}">0171 / 191 60 49</a><br>
-          E-Mail: <a href="mailto:{MAIL}">{MAIL}</a>
-        </address>
+        <p>Telefon: <a href="tel:{TEL}">{TEL_D}</a><br>
+          Telefax: {FAX_D}<br>
+          Mobil: <a href="tel:{MOB}">{MOB_D}</a><br>
+          E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></p>
+        <h2>Verantwortlich für den Inhalt</h2>
+        <p>{OWNER}, Anschrift wie oben.</p>
+        <p style="margin-top:3rem"><a href="datenschutz.html">Zur Datenschutzerklärung</a></p>
       </div>
-
-      <div class="card">
-        <h2>Umsatzsteuer</h2>
-        <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz:<br><strong style="color:var(--ink)">DE 203 910 816</strong></p>
-      </div>
-
-      <!-- OFFEN (nicht veröffentlichen, bevor geklärt): Herr Jaschinski ist laut alter Website "zugelassener Auktionator/Versteigerer".
-           Versteigerer benötigen eine Erlaubnis nach § 34b GewO. Falls zutreffend, zuständige Aufsichtsbehörde (Erlaubnisbehörde)
-           hier ergänzen. Angabe liegt uns nicht vor und wurde deshalb nicht eingetragen. -->
-
-      <p><a href="datenschutz.html">Zur Datenschutzerklärung</a></p>"""
-    legal_page("impressum.html", "Impressum | ReEntOpti Bad Saulgau",
-               "Impressum von ReEntOpti, Inhaber Wolfgang Jaschinski, Moosheimer Straße 11, 88348 Bad Saulgau.",
-               "Impressum", inner)
+    </section>
+"""
+    page("impressum.html", "Impressum | ReEntOpti Bad Saulgau", "Impressum von ReEntOpti, Inhaber Andreas Jaschinski, Moosheimer Straße 11, 88348 Bad Saulgau.",
+         [crumbs_ld(trail)], body)
 
 
+# ================================================================ DATENSCHUTZ
 def build_datenschutz():
-    STAND = "10.11.2026"
-    inner = f"""      <p class="eyebrow" style="margin-top:2rem">Rechtliches</p>
-      <h1>Datenschutz&shy;erklärung</h1>
-      <p class="meta">Stand: {STAND}</p>
+    trail = [("./", "Start"), ("datenschutz.html", "Datenschutz")]
+    stand = "09.12.2026"
+    body = f"""
+    <section class="legal">
+      <div class="wrap narrow prose">
+        {crumbs(trail)}
+        <h1 id="page-title">Datenschutz&shy;erklärung</h1>
+        <p class="muted">Stand: {stand}</p>
+        <!-- Offene Punkte sind als HTML-Kommentare mit "BESTÄTIGEN" markiert. Vor dem Livegang klären. -->
+        <nav aria-label="Inhalt der Datenschutzerklärung"><ol class="toc">
+          <li><a href="#verantwortlicher">Verantwortlicher</a></li><li><a href="#ueberblick">Überblick</a></li>
+          <li><a href="#hosting">Aufruf der Website und Hosting</a></li><li><a href="#cookies">Cookies, Speicher, Schriftarten</a></li>
+          <li><a href="#kontakt">Kontaktaufnahme</a></li><li><a href="#links">Externe Links</a></li>
+          <li><a href="#auftraege">Aufträge, Ankauf und Verkauf</a></li><li><a href="#speicherdauer">Speicherdauer</a></li>
+          <li><a href="#rechte">Ihre Rechte</a></li><li><a href="#aktualitaet">Aktualität</a></li>
+        </ol></nav>
 
-      <!-- Offene Punkte sind als HTML-Kommentare mit "BESTÄTIGEN" markiert.
-           Vor dem Livegang auf reentopti.de im Quelltext nach "BESTÄTIGEN" suchen und jeden Punkt klären. -->
-
-      <nav class="toc" aria-label="Inhalt der Datenschutzerklärung">
-        <strong>Inhalt</strong>
-        <ol>
-          <li><a href="#verantwortlicher">Verantwortlicher</a></li>
-          <li><a href="#ueberblick">Überblick</a></li>
-          <li><a href="#hosting">Aufruf der Website und Hosting</a></li>
-          <li><a href="#cookies">Cookies und lokale Speicherung</a></li>
-          <li><a href="#kontakt">Kontaktaufnahme</a></li>
-          <li><a href="#externe-links">Externe Links</a></li>
-          <li><a href="#vertrag">Aufträge, Ankauf und Verkauf</a></li>
-          <li><a href="#speicherdauer">Speicherdauer</a></li>
-          <li><a href="#rechte">Ihre Rechte</a></li>
-          <li><a href="#aktualitaet">Aktualität</a></li>
-        </ol>
-      </nav>
-
-      <!-- MODUL DS-01: Verantwortlicher -->
-      <section aria-labelledby="verantwortlicher">
         <h2 id="verantwortlicher">1. Wer für die Datenverarbeitung verantwortlich ist</h2>
-        <p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) für die Verarbeitung personenbezogener Daten auf dieser Website ist:</p>
-        <address>
-          ReEntOpti<br>
-          Inhaber: Wolfgang Jaschinski<br>
-          Moosheimer Straße 11<br>
-          88348 Bad Saulgau<br>
-          Deutschland<br>
-          Telefon: <a href="tel:{TEL}">07581 / 537 10 70</a><br>
-          Telefax: 07581 / 537 10 71<br>
-          E-Mail: <a href="mailto:{MAIL}">{MAIL}</a>
-        </address>
-        <p>Personenbezogene Daten sind alle Informationen, die sich auf eine identifizierte oder identifizierbare Person beziehen – etwa Ihr Name, Ihre Anschrift, Ihre E-Mail-Adresse, Ihre Telefonnummer oder Ihre IP-Adresse. Diese Erklärung zeigt, welche Daten wir in welchem Zusammenhang verarbeiten, warum das geschieht und welche Rechte Sie haben.</p>
-      </section>
+        <p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:</p>
+        <address>ReEntOpti<br>Inhaber: {OWNER}<br>{STREET}<br>{ZIP} {CITY}<br>Deutschland<br>
+          Telefon: <a href="tel:{TEL}">{TEL_D}</a><br>Telefax: {FAX_D}<br>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></address>
+        <p>Personenbezogene Daten sind alle Informationen, die sich auf eine identifizierte oder identifizierbare Person beziehen – etwa Name, Anschrift, E-Mail-Adresse, Telefonnummer oder IP-Adresse.</p>
 
-      <!-- MODUL DS-02: Überblick (bei jeder Änderung der Website mitpflegen) -->
-      <section aria-labelledby="ueberblick">
         <h2 id="ueberblick">2. Überblick</h2>
-        <div class="table-wrap">
-          <table>
-            <caption>Verarbeitungen im Überblick (Details in den jeweiligen Abschnitten)</caption>
-            <thead>
-              <tr>
-                <th scope="col">Verarbeitung</th>
-                <th scope="col">Daten</th>
-                <th scope="col">Rechtsgrundlage</th>
-                <th scope="col">Empfänger</th>
-                <th scope="col">Speicherdauer</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Aufruf der Website (Hosting)</th>
-                <td>IP-Adresse, Zeitpunkt, aufgerufene Datei, Statuscode, Datenmenge, Referrer, Browser- und Systeminformationen</td>
-                <td>Art. 6 Abs. 1 lit. f DSGVO</td>
-                <td>GitHub (Hosting)</td>
-                <td>bestimmt GitHub; wir speichern keine Logfiles</td>
-              </tr>
-              <tr>
-                <th scope="row">Kontakt per Telefon, Fax oder E-Mail (auch über das Anfrageformular)</th>
-                <td>Kontaktdaten, Ort des Objekts, Inhalt Ihrer Anfrage</td>
-                <td>Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO</td>
-                <td>E-Mail-Anbieter (WEB.DE)</td>
-                <td>bis zur Erledigung, ggf. länger (Abschnitt 8)</td>
-              </tr>
-              <tr>
-                <th scope="row">Externe Links (Kleinanzeigen, Google Maps)</th>
-                <td>erst nach Ihrem Klick: Daten beim jeweiligen Anbieter</td>
-                <td>–</td>
-                <td>keine Übermittlung durch uns</td>
-                <td>–</td>
-              </tr>
-              <tr>
-                <th scope="row">Aufträge, Ankauf und Verkauf</th>
-                <td>Stamm-, Objekt-, Vertrags-, Kommunikations-, Rechnungs- und Zahlungsdaten</td>
-                <td>Art. 6 Abs. 1 lit. b, c und f DSGVO</td>
-                <td>Bank; Behörden, soweit gesetzlich verpflichtend</td>
-                <td>gesetzliche Aufbewahrungsfristen (Abschnitt 8)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Tabelle: Verarbeitungen im Überblick"><table>
+          <caption class="sr-only">Verarbeitungen im Überblick</caption>
+          <thead><tr><th scope="col">Verarbeitung</th><th scope="col">Daten</th><th scope="col">Rechtsgrundlage</th><th scope="col">Empfänger</th></tr></thead>
+          <tbody>
+            <tr><td>Aufruf der Website (Hosting)</td><td>IP-Adresse, Zeitpunkt, aufgerufene Datei, Statuscode, Datenmenge, Referrer, Browser- und Systemangaben</td><td>Art. 6 Abs. 1 lit. f DSGVO</td><td>Hosting-Anbieter (Abschnitt 3)</td></tr>
+            <tr><td>Kontakt per Telefon, Fax oder E-Mail</td><td>Kontaktdaten, Angaben zum Objekt, Inhalt Ihrer Anfrage</td><td>Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO</td><td>E-Mail-Anbieter (WEB.DE)</td></tr>
+            <tr><td>Externe Links (Kleinanzeigen, Google Maps)</td><td>erst nach Ihrem Klick, beim jeweiligen Anbieter</td><td>–</td><td>keine Übermittlung durch uns</td></tr>
+            <tr><td>Aufträge, Ankauf und Verkauf</td><td>Stamm-, Objekt-, Vertrags-, Kommunikations-, Rechnungs- und Zahlungsdaten</td><td>Art. 6 Abs. 1 lit. b, c und f DSGVO</td><td>Bank; Behörden, soweit gesetzlich verpflichtend</td></tr>
+          </tbody>
+        </table></div>
+        <p>Diese Website enthält kein Kontaktformular. Analyse-, Tracking- und Werbedienste setzen wir nicht ein.</p>
 
-      <!-- MODUL DS-03: Hosting und Server-Logfiles (GitHub Pages)
-           BESTÄTIGEN: Wird die Website später über Cloudflare oder einen anderen Anbieter ausgeliefert, diesen Abschnitt anpassen. -->
-      <section aria-labelledby="hosting">
         <h2 id="hosting">3. Aufruf der Website und Hosting</h2>
+        <p>Wenn Sie diese Website aufrufen, überträgt Ihr Browser technisch notwendig Daten an den Server, der die Seite ausliefert: IP-Adresse, Datum und Uhrzeit, angeforderte Datei, HTTP-Statuscode, übertragene Datenmenge, zuvor besuchte Seite (Referrer) sowie Angaben zu Browser und Betriebssystem.</p>
+        <!-- BESTÄTIGEN (Livegang): Die Entwicklungsversion läuft auf GitHub Pages. Für die Produktionswebsite unter reentopti.de muss der
+             TATSÄCHLICHE Hosting-Anbieter eingetragen werden (nicht ungeprüft "State"; Domainverwaltung ≠ Webhosting). -->
+        <p>Diese Website wird derzeit über den Dienst GitHub Pages bereitgestellt. Anbieter ist GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA. GitHub verarbeitet die oben genannten Daten, um die Seite auszuliefern und den Dienst sicher zu betreiben. Wir selbst speichern keine Server-Logfiles. GitHub verarbeitet Daten auch in den USA; nach eigenen Angaben nimmt GitHub am EU-U.S. Data Privacy Framework teil. Wie lange GitHub Zugriffsdaten speichert, bestimmt GitHub selbst. Weitere Informationen: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+        <p>Zweck ist die sichere und zuverlässige Bereitstellung der Website; Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Die Verbindung ist per TLS (https) verschlüsselt.</p>
 
-        <h3>Was dabei verarbeitet wird</h3>
-        <p>Wenn Sie diese Website aufrufen, überträgt Ihr Browser technisch zwingend bestimmte Daten an den Server, der die Seite ausliefert: Ihre IP-Adresse, Datum und Uhrzeit der Anfrage, die angeforderte Datei, den HTTP-Statuscode, die übertragene Datenmenge, die zuvor besuchte Seite (Referrer) sowie Angaben zu Browser und Betriebssystem. Ohne diese Übertragung kann die Seite nicht angezeigt werden.</p>
+        <h2 id="cookies">4. Cookies, lokale Speicherung und Schriftarten</h2>
+        <p>Diese Website setzt keine Cookies und legt keine Daten im Local Storage oder Session Storage Ihres Browsers ab. Schriftarten, Skripte und Bilder werden ausschließlich vom eigenen Hosting geladen, nicht von externen Anbietern wie Google Fonts. Karten, Videos oder Inhalte anderer Websites sind nicht eingebunden. Da keine Informationen auf Ihrem Endgerät gespeichert oder ausgelesen werden, ist nach § 25 TDDDG keine Einwilligung erforderlich; ein Cookie-Banner ist daher nicht nötig.</p>
 
-        <h3>Hosting-Anbieter</h3>
-        <p>Die Website wird über den Dienst GitHub Pages bereitgestellt. Anbieter ist GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA. GitHub empfängt die oben genannten Daten bei jedem Aufruf und verarbeitet sie, um die Seite auszuliefern und den Dienst sicher zu betreiben.</p>
-        <p>Wir selbst speichern keine Server-Logfiles und haben nach unserem Kenntnisstand keinen Zugriff auf die bei GitHub anfallenden Zugriffsdaten.</p>
-        <!-- BESTÄTIGEN 1: GitHub Pages stellt keine Zugriffslogs bereit; Aussage prüfen. -->
+        <h2 id="kontakt">5. Kontaktaufnahme per Telefon, Fax oder E-Mail</h2>
+        <p>Wenn Sie uns anrufen, ein Fax senden oder eine E-Mail schreiben, verarbeiten wir Ihre Kontaktdaten (z. B. Name, Telefonnummer, E-Mail-Adresse), gegebenenfalls Angaben zum Objekt und den Inhalt Ihrer Anfrage, um Ihr Anliegen zu bearbeiten. Die Telefon- und E-Mail-Links auf dieser Website öffnen lediglich die Telefon-App bzw. das E-Mail-Programm Ihres Geräts; über die Website selbst werden dabei keine Daten an uns übertragen.</p>
+        <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn Ihre Anfrage auf einen Vertrag zielt oder einen bestehenden Vertrag betrifft, andernfalls Art. 6 Abs. 1 lit. f DSGVO (unser Interesse, Anfragen sachgerecht zu beantworten).</p>
+        <!-- BESTÄTIGEN: Wird das Postfach reentopti@web.de weiterhin genutzt? -->
+        <p>Empfänger Ihrer E-Mails ist der Anbieter unseres E-Mail-Postfachs: WEB.DE, ein Dienst der 1&amp;1 Mail &amp; Media GmbH, Brauerstraße 48, 76135 Karlsruhe. E-Mails werden auf dem Transportweg nicht durchgehend Ende-zu-Ende verschlüsselt; vertrauliche Inhalte sollten Sie daher nicht ungeschützt per E-Mail senden.</p>
 
-        <h3>Zweck und Rechtsgrundlage</h3>
-        <p>Zweck ist die technisch sichere und zuverlässige Bereitstellung unserer Website. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse liegt darin, die Website überhaupt erreichbar und vor Missbrauch geschützt anbieten zu können.</p>
-
-        <h3>Verschlüsselung</h3>
-        <p>Die Verbindung zwischen Ihrem Browser und der Website ist per TLS verschlüsselt. Sie erkennen das an „https://“ und dem Schloss-Symbol in der Adresszeile.</p>
-
-        <h3>Übermittlung in die USA</h3>
-        <p>GitHub verarbeitet Daten auch in den USA. Nach eigenen Angaben nimmt GitHub am EU-U.S. Data Privacy Framework teil und stützt Übermittlungen im Übrigen in der Regel auf die EU-Standardvertragsklauseln. Die Zertifizierung können Sie auf <a href="https://www.dataprivacyframework.gov/" rel="noopener">dataprivacyframework.gov</a> einsehen.</p>
-
-        <h3>Speicherdauer</h3>
-        <p>Wie lange GitHub die Zugriffsdaten speichert, bestimmt GitHub selbst; darauf haben wir keinen Einfluss. Weitere Informationen finden Sie in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
-      </section>
-
-      <!-- MODUL DS-04: Cookies und ähnliche Technologien (§ 25 TDDDG) -->
-      <section aria-labelledby="cookies">
-        <h2 id="cookies">4. Cookies und lokale Speicherung</h2>
-        <p>Diese Website setzt keine Cookies und legt keine Daten im Local Storage oder Session Storage Ihres Browsers ab. Analyse-, Tracking- und Werbedienste kommen nicht zum Einsatz. Schriftarten, Skripte und Bilder laden wir ausschließlich von unserem eigenen Hosting, nicht von externen Anbietern. Karten, Videos oder Inhalte anderer Websites sind nicht eingebunden.</p>
-        <!-- BESTÄTIGEN 2: Code-Prüfung (Browser-Entwicklertools: Anwendung > Cookies/Speicher, Netzwerk) bestätigt diese Aussage. -->
-        <p>Da somit keine Informationen auf Ihrem Endgerät gespeichert und keine dort gespeicherten Informationen ausgelesen werden, ist nach § 25 TDDDG keine Einwilligung erforderlich. Ein Cookie-Banner setzen wir deshalb nicht ein.</p>
-      </section>
-
-      <!-- MODUL DS-05: Kontaktaufnahme -->
-      <section aria-labelledby="kontakt">
-        <h2 id="kontakt">5. Kontaktaufnahme</h2>
-
-        <h3>5.1 Telefon, Fax und E-Mail</h3>
-        <p>Wenn Sie uns anrufen, ein Fax senden oder per E-Mail schreiben, verarbeiten wir Ihre Kontaktdaten (zum Beispiel Name, Telefonnummer, E-Mail-Adresse), gegebenenfalls Angaben zum Objekt (etwa Ort und Umfang einer Räumung) und die Inhalte Ihrer Anfrage, um Ihr Anliegen zu bearbeiten und zu beantworten. Die Telefon- und E-Mail-Links auf dieser Website öffnen lediglich die Telefon-App oder das E-Mail-Programm Ihres Geräts; über die Website selbst werden dabei keine Daten an uns übertragen.</p>
-
-        <h3>5.2 Anfrageformular</h3>
-        <p>Das Anfrageformular auf unserer Kontaktseite überträgt keine Daten an einen Server. Es fasst Ihre Eingaben (Anliegen, Name, Telefon, optional E-Mail, Ort des Objekts und Nachricht) lediglich zu einer E-Mail zusammen und öffnet diese in Ihrem eigenen E-Mail-Programm. Die Daten erreichen uns erst, wenn Sie diese E-Mail selbst absenden. Bis dahin verbleiben Ihre Eingaben ausschließlich in Ihrem Browser; gespeichert werden sie dort nicht.</p>
-
-        <h3>5.3 Zweck, Rechtsgrundlage und Empfänger</h3>
-        <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn Ihre Anfrage auf einen Vertrag zielt (etwa eine Entrümpelung, Haushaltsauflösung oder einen Ankauf) oder einen bestehenden Vertrag betrifft, andernfalls Art. 6 Abs. 1 lit. f DSGVO (unser Interesse, Anfragen sachgerecht zu beantworten).</p>
-        <p>Empfänger Ihrer E-Mails ist der Anbieter, bei dem wir unser E-Mail-Postfach führen: WEB.DE, ein Dienst der 1&amp;1 Mail &amp; Media GmbH, Brauerstraße 48, 76135 Karlsruhe, Deutschland. E-Mails werden auf dem Transportweg nicht durchgehend Ende-zu-Ende verschlüsselt; vertrauliche Inhalte sollten Sie deshalb nicht ungeschützt per E-Mail senden.</p>
-        <!-- BESTÄTIGEN 3: Anschrift des E-Mail-Anbieters (WEB.DE / 1&1 Mail & Media GmbH) aktuell prüfen. -->
-      </section>
-
-      <!-- MODUL DS-06: Externe Links -->
-      <section aria-labelledby="externe-links">
-        <h2 id="externe-links">6. Externe Links</h2>
-        <p>Unsere Website verlinkt auf Angebote anderer Anbieter. Diese Inhalte sind nicht eingebunden: Erst wenn Sie einen solchen Link anklicken, verlassen Sie unsere Website, und der jeweilige Anbieter erhält die beim Aufruf üblichen Daten (insbesondere Ihre IP-Adresse sowie Browser- und Systeminformationen). Für die Verarbeitung dort ist der jeweilige Anbieter verantwortlich.</p>
+        <h2 id="links">6. Externe Links</h2>
+        <p>Unsere Website verlinkt auf Angebote anderer Anbieter. Diese Inhalte sind nicht eingebunden: Erst wenn Sie einen Link anklicken, verlassen Sie unsere Website, und der jeweilige Anbieter erhält die beim Aufruf üblichen Daten. Dafür ist der jeweilige Anbieter verantwortlich.</p>
         <ul>
-          <li><strong>Kleinanzeigen-Shop:</strong> Links zu unserem Shop auf kleinanzeigen.de, betrieben von der kleinanzeigen.de GmbH, Dernburgstraße 50, 14057 Berlin. Es gilt die <a href="https://themen.kleinanzeigen.de/datenschutzerklaerung/" rel="noopener">Datenschutzerklärung von Kleinanzeigen</a>.</li>
-          <li><strong>Routenplanung:</strong> Links „Route planen“ zu Google Maps, betrieben von der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Es gilt die <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung von Google</a>.</li>
+          <li><b>Kleinanzeigen:</b> Links zu unserem Profil auf kleinanzeigen.de, betrieben von der kleinanzeigen.de GmbH, Dernburgstraße 50, 14057 Berlin. Es gilt die <a href="https://themen.kleinanzeigen.de/datenschutzerklaerung/" rel="noopener">Datenschutzerklärung von Kleinanzeigen</a>. Wenn Sie uns dort kontaktieren oder etwas kaufen, erhalten wir die Daten, die Sie uns über die Plattform mitteilen, und verarbeiten sie wie in Abschnitt 5 und 7 beschrieben.</li>
+          <li><b>Anfahrt:</b> Links „Route planen“ zu Google Maps, betrieben von der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Es gilt die <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung von Google</a>.</li>
         </ul>
-        <p>Wenn Sie uns über unseren Kleinanzeigen-Shop kontaktieren oder dort etwas kaufen, erhalten wir die Daten, die Sie uns über die Plattform mitteilen (zum Beispiel Ihren Nutzernamen, Ihre Nachrichten und – beim Kauf – Ihre Kontakt- und Lieferdaten). Diese verarbeiten wir wie in Abschnitt 5 und 7 beschrieben.</p>
-      </section>
 
-      <!-- MODUL DS-07: Aufträge, Ankauf, Verkauf, Vertragsabwicklung -->
-      <section aria-labelledby="vertrag">
-        <h2 id="vertrag">7. Aufträge, Ankauf und Verkauf</h2>
-        <p>Kommt es zu einem Auftrag – etwa einer Entrümpelung, Haushaltsauflösung, Nachlassverwertung oder Betriebsauflösung –, zu einem Ankauf oder zu einem Verkauf, verarbeiten wir die dafür erforderlichen Daten: Name und gegebenenfalls Firma, Anschrift, Kontaktdaten, Angaben zum Objekt (Anschrift, Umfang, Zugangsmöglichkeiten wie etwa die Schlüsselübergabe), Vertragsdaten, Angaben zu angekauften oder verrechneten Gegenständen sowie Rechnungs- und Zahlungsdaten. Zwecke sind die Durchführung des Vertrags, die Kommunikation mit Ihnen, die Rechnungsstellung und die Erfüllung steuer- und handelsrechtlicher Pflichten.</p>
+        <h2 id="auftraege">7. Aufträge, Ankauf und Verkauf</h2>
+        <p>Kommt es zu einem Auftrag – etwa einer Entrümpelung, Haushaltsauflösung, Nachlassverwertung oder Betriebsauflösung –, zu einem Ankauf oder einem Verkauf, verarbeiten wir die dafür erforderlichen Daten: Name und gegebenenfalls Firma, Anschrift, Kontaktdaten, Angaben zum Objekt (Anschrift, Umfang, Zugang, etwa bei einer Schlüsselübergabe, sowie Nachweise Ihrer Berechtigung), Vertragsdaten, Angaben zu angekauften oder verrechneten Gegenständen sowie Rechnungs- und Zahlungsdaten.</p>
         <p>Beim Ankauf von Wertgegenständen erheben wir außerdem die Angaben, zu deren Erhebung wir gesetzlich verpflichtet sind.</p>
-        <!-- BESTÄTIGEN 4: Werden beim Ankauf (z. B. Altgold, Münzen gegen Barzahlung) Ausweisdaten erfasst – etwa wegen Geldwäschegesetz ab den
-             gesetzlichen Schwellenwerten oder als Ankaufsbeleg? Falls ja, hier konkret benennen (Daten, Rechtsgrundlage Art. 6 Abs. 1 lit. c DSGVO, Frist). -->
-        <!-- BESTÄTIGEN 5: Werden bei Besichtigungen Fotos des Objekts für das Angebot gemacht, oder werden bei Räumungen gefundene
-             persönliche Unterlagen nach einem festen Verfahren behandelt (Übergabe an Auftraggeber, Vernichtung)? Falls ja, hier ergänzen. -->
-        <p>Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b DSGVO (Vertrag und vorvertragliche Maßnahmen), Art. 6 Abs. 1 lit. c DSGVO (gesetzliche Pflichten, insbesondere Buchführungs- und Aufbewahrungspflichten) und Art. 6 Abs. 1 lit. f DSGVO (Dokumentation der Geschäftsvorgänge sowie Geltendmachung und Abwehr von Rechtsansprüchen).</p>
-        <p>Wir geben Daten nur weiter, soweit das zur Vertragsabwicklung erforderlich ist (zum Beispiel an Ihre oder unsere Bank bei einer Zahlung, oder bei Betriebsauflösungen an beteiligte Insolvenzverwalter oder Vermieter, soweit Sie uns damit beauftragen) oder wir gesetzlich dazu verpflichtet sind (zum Beispiel gegenüber Finanzbehörden). Die Bereitstellung der Daten ist für einen Vertragsschluss erforderlich; ohne sie können wir den Auftrag nicht durchführen.</p>
-        <!-- BESTÄTIGEN 6: Weitere Empfänger? (z. B. Steuerberater, Entsorgungsbetriebe, Auktionshäuser) – falls ja, ergänzen. -->
-        <p>Eine automatisierte Entscheidungsfindung einschließlich Profiling nach Art. 22 DSGVO findet nicht statt.</p>
-      </section>
+        <!-- BESTÄTIGEN: Werden beim Ankauf (z. B. Altgold, Münzen gegen Barzahlung) Ausweisdaten erfasst (GwG-Schwellenwerte, Ankaufsbuch)?
+             Werden bei Besichtigungen Fotos gemacht? Wie werden bei Räumungen gefundene persönliche Unterlagen behandelt? Falls ja, hier ergänzen. -->
+        <p>Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b DSGVO (Vertrag und vorvertragliche Maßnahmen), Art. 6 Abs. 1 lit. c DSGVO (gesetzliche Pflichten, insbesondere Buchführungs- und Aufbewahrungspflichten) und Art. 6 Abs. 1 lit. f DSGVO (Dokumentation von Geschäftsvorgängen, Geltendmachung und Abwehr von Rechtsansprüchen). Wir geben Daten nur weiter, soweit das zur Vertragsabwicklung erforderlich ist (z. B. an Banken oder bei Betriebsauflösungen an beteiligte Insolvenzverwalter oder Vermieter, soweit Sie uns damit beauftragen) oder wir gesetzlich dazu verpflichtet sind. Eine automatisierte Entscheidungsfindung einschließlich Profiling findet nicht statt.</p>
 
-      <!-- MODUL DS-08: Speicherdauer -->
-      <section aria-labelledby="speicherdauer">
         <h2 id="speicherdauer">8. Speicherdauer</h2>
         <ul>
-          <li><strong>Zugriffsdaten beim Hosting:</strong> Die Dauer bestimmt GitHub (Abschnitt 3).</li>
-          <li><strong>Anfragen ohne Vertragsschluss</strong> (Telefon, Fax, E-Mail, Anfrageformular, Kleinanzeigen-Nachrichten): Wir löschen sie, sobald Ihr Anliegen abschließend geklärt ist, sofern keine Aufbewahrungspflicht besteht.</li>
-          <li><strong>Vertragsbezogene Daten und Kommunikation:</strong> Nach Vertragsende speichern wir sie so lange, wie gesetzliche Aufbewahrungsfristen bestehen. Das sind nach den steuer- und handelsrechtlichen Vorschriften in der Regel sechs Jahre für Geschäftsbriefe und acht Jahre für Buchungsbelege. Die Fristen laufen ab dem Ende des Kalenderjahres, in dem die jeweilige Unterlage entstanden ist.</li>
-          <li><strong>Rechtsansprüche:</strong> Soweit es zur Geltendmachung oder Abwehr von Ansprüchen erforderlich ist, bewahren wir Daten bis zum Ablauf der jeweiligen Verjährungsfrist auf.</li>
+          <li><b>Zugriffsdaten beim Hosting:</b> Die Dauer bestimmt der Hosting-Anbieter (Abschnitt 3).</li>
+          <li><b>Anfragen ohne Vertragsschluss</b> (Telefon, Fax, E-Mail, Kleinanzeigen-Nachrichten): Wir löschen sie, sobald Ihr Anliegen abschließend geklärt ist, sofern keine Aufbewahrungspflicht besteht.</li>
+          <li><b>Vertragsbezogene Daten:</b> Nach Vertragsende speichern wir sie, solange gesetzliche Aufbewahrungsfristen bestehen – nach steuer- und handelsrechtlichen Vorschriften in der Regel sechs Jahre für Geschäftsbriefe und acht Jahre für Buchungsbelege, jeweils ab Ende des Kalenderjahres.</li>
+          <li><b>Rechtsansprüche:</b> Soweit erforderlich, bis zum Ablauf der jeweiligen Verjährungsfrist.</li>
         </ul>
-        <p>Danach löschen wir die Daten oder schränken ihre Verarbeitung ein, soweit nicht ein anderer gesetzlicher Grund entgegensteht.</p>
-      </section>
 
-      <!-- MODUL DS-09: Betroffenenrechte -->
-      <section aria-labelledby="rechte">
         <h2 id="rechte">9. Ihre Rechte</h2>
-        <p>Ihnen stehen gegenüber uns folgende Rechte zu:</p>
-        <ul>
-          <li>Auskunft über die zu Ihrer Person verarbeiteten Daten (Art. 15 DSGVO)</li>
-          <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO)</li>
-          <li>Löschung Ihrer Daten (Art. 17 DSGVO)</li>
-          <li>Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
-          <li>Herausgabe der von Ihnen bereitgestellten Daten in einem gängigen, maschinenlesbaren Format (Art. 20 DSGVO)</li>
-          <li>Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO), soweit eine Verarbeitung auf Einwilligung beruht; das ist auf dieser Website derzeit nicht der Fall</li>
-        </ul>
-        <p>Zur Ausübung genügt eine formlose Nachricht an die in Abschnitt 1 genannten Kontaktdaten. Wir können Nachweise verlangen, wenn Zweifel an Ihrer Identität bestehen.</p>
-
+        <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Zur Ausübung genügt eine formlose Nachricht an die in Abschnitt 1 genannten Kontaktdaten.</p>
         <div class="box" role="note" aria-labelledby="widerspruch">
-          <h3 id="widerspruch">Ihr Widerspruchsrecht (Art. 21 DSGVO)</h3>
-          <p>Sie haben das Recht, aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit gegen die Verarbeitung Ihrer personenbezogenen Daten Widerspruch einzulegen, soweit diese auf Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse) beruht. Wir verarbeiten die Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die Ihre Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.</p>
-          <p>Den Widerspruch richten Sie formlos an die in Abschnitt 1 genannten Kontaktdaten.</p>
+          <h3 id="widerspruch" style="margin-top:0">Ihr Widerspruchsrecht (Art. 21 DSGVO)</h3>
+          <p>Sie haben das Recht, aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit gegen die Verarbeitung Ihrer Daten Widerspruch einzulegen, soweit diese auf Art. 6 Abs. 1 lit. f DSGVO beruht. Wir verarbeiten die Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die Ihre Interessen überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.</p>
         </div>
+        <p>Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Für uns zuständig ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Lautenschlagerstraße 20, 70173 Stuttgart, <a href="https://www.baden-wuerttemberg.datenschutz.de" rel="noopener">www.baden-wuerttemberg.datenschutz.de</a>.</p>
 
-        <h3>Beschwerderecht bei der Aufsichtsbehörde</h3>
-        <p>Sie können sich nach Art. 77 DSGVO bei einer Datenschutzaufsichtsbehörde beschweren, insbesondere in dem Mitgliedstaat Ihres Aufenthaltsorts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes. Für uns zuständig ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Lautenschlagerstraße 20, 70173 Stuttgart, <a href="https://www.baden-wuerttemberg.datenschutz.de" rel="noopener">www.baden-wuerttemberg.datenschutz.de</a>.</p>
-      </section>
-
-      <!-- MODUL DS-10: Änderungen -->
-      <section aria-labelledby="aktualitaet">
         <h2 id="aktualitaet">10. Aktualität dieser Erklärung</h2>
-        <p>Wir passen diese Erklärung an, wenn sich die Website, eingesetzte Dienste oder die Rechtslage ändern. Maßgeblich ist die jeweils hier veröffentlichte Fassung. Stand: {STAND}.</p>
-      </section>
+        <p>Wir passen diese Erklärung an, wenn sich die Website, eingesetzte Dienste oder die Rechtslage ändern. Stand: {stand}.</p>
+        <p style="margin-top:3rem"><a href="impressum.html">Zum Impressum</a></p>
+      </div>
+    </section>
+"""
+    page("datenschutz.html", "Datenschutzerklärung | ReEntOpti Bad Saulgau",
+         "Datenschutzerklärung von ReEntOpti: Hosting, Kontakt per Telefon und E-Mail, externe Links, Aufträge und Ihre Rechte. Keine Cookies, kein Tracking, kein Kontaktformular.",
+         [crumbs_ld(trail)], body)
 
-      <p><a href="impressum.html">Zum Impressum</a></p>"""
-    legal_page("datenschutz.html", "Datenschutzerklärung | ReEntOpti Bad Saulgau",
-               "Informationen zur Verarbeitung personenbezogener Daten auf der Website von ReEntOpti, Bad Saulgau, nach Art. 13 DSGVO.",
-               "Datenschutz", inner)
 
-
-# ================================================================ WEITERLEITUNGEN (alte URLs)
-def build_redirects():
-    red = {
-        "hauhaltsaufloesungen.html": ("haushaltsaufloesungen.html", "Haushaltsauflösungen"),
-        "sonderaufgaben.html": ("leistungen.html#sonderaufgaben", "Sonderaufgaben"),
-        "sitemap.html": ("./", "Startseite"),
-    }
-    for f, (target, t) in red.items():
-        canon = SITE + ("" if target == "./" else target.split("#")[0])
-        write(f, f"""<!DOCTYPE html>
+# ================================================================ 404, Weiterleitungen, Metadateien
+def build_404():
+    html = f"""<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <title>{t} | ReEntOpti Bad Saulgau</title>
-  <meta name="robots" content="noindex, follow">
-  <link rel="canonical" href="{canon}">
-  <meta http-equiv="refresh" content="0; url={target}">
-  <script>location.replace('{target}');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seite nicht gefunden | ReEntOpti</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem; background: #F5F0E6; color: #1F1E1A; font: 18px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }}
+    main {{ max-width: 38rem; }}
+    .no {{ font: 600 clamp(4rem, 18vw, 8rem)/1 Georgia, serif; color: #275A2C; margin: 0 0 .5rem; }}
+    h1 {{ font: 600 clamp(1.8rem, 5vw, 2.6rem)/1.15 Georgia, serif; margin: 0 0 1rem; }}
+    p {{ color: #57524A; }}
+    .row {{ display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }}
+    a {{ color: inherit; }}
+    a.btn {{ display: inline-flex; align-items: center; min-height: 3rem; padding: .7rem 1.3rem; border-radius: 4px; background: #275A2C; color: #fff; font-weight: 600; text-decoration: none; border: 2px solid #275A2C; }}
+    a.btn.line {{ background: transparent; color: #1F1E1A; border-color: #1F1E1A; }}
+    a:focus-visible {{ outline: 3px solid #1F1E1A; outline-offset: 3px; }}
+  </style>
 </head>
 <body>
-  <p>Diese Seite ist umgezogen: <a href="{target}">{t} bei ReEntOpti</a></p>
+  <main>
+    <p class="no" aria-hidden="true">404</p>
+    <h1>Diese Seite gibt es leider nicht (mehr).</h1>
+    <p>Vielleicht wurde sie verschoben. Auf der Startseite finden Sie alle Leistungen und unser Schnäppchenkaufhaus – oder Sie rufen uns einfach an.</p>
+    <div class="row">
+      <a class="btn" href="https://braeuerdigital.github.io/reentopti/">Zur Startseite</a>
+      <a class="btn line" href="tel:{TEL}">{TEL_D}</a>
+    </div>
+  </main>
+</body>
+</html>
+"""
+    if PRODUCTION:
+        html = html.replace("https://braeuerdigital.github.io/reentopti/", "/").replace('href="/favicon.svg"', 'href="/assets/img/favicon.svg"')
+    else:
+        html = html.replace('href="/favicon.svg"', 'href="https://braeuerdigital.github.io/reentopti/assets/img/favicon.svg"')
+    write("404.html", html)
+
+
+REDIRECTS = {  # alte URLs der bisherigen Kundenwebsite -> neue Seiten
+    "hauhaltsaufloesungen.html": ("haushaltsaufloesungen.html", "Haushaltsauflösungen"),
+    "sitemap.html": ("./", "Startseite"),
+    "sonderaufgaben.html": ("leistungen.html#sonderaufgaben", "Sonderaufgaben"),
+}
+
+
+def build_redirects():
+    for old, (new, label) in REDIRECTS.items():
+        canon = SITE + ("" if new == "./" else new.split("#")[0])
+        write(old, f"""<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>{label} | ReEntOpti Bad Saulgau</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="{canon}">
+  <meta http-equiv="refresh" content="0; url={new}">
+</head>
+<body>
+  <p>Diese Seite ist umgezogen: <a href="{new}">{label} bei ReEntOpti</a></p>
 </body>
 </html>
 """)
 
 
-def build_sitemap():
-    pages = ["", "leistungen.html"] + [s["slug"] + ".html" for s in SERVICES] + \
-            ["projekte.html", "ueber-uns.html", "kontakt.html", "impressum.html", "datenschutz.html"]
-    rows = []
-    for p in pages:
-        pr = "1.0" if p == "" else ("0.3" if p in ("impressum.html", "datenschutz.html") else "0.8")
-        rows.append(f"  <url><loc>{SITE}{p}</loc><lastmod>2026-11-10</lastmod><priority>{pr}</priority></url>")
-    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-          "\n".join(rows) + "\n</urlset>\n")
+SITEMAP = ["index.html", "leistungen.html"] + [s["slug"] + ".html" for s in SERVICES] + [
+    "schnaeppchenkaufhaus.html", "projekte.html", "ueber-uns.html", "kontakt.html", "impressum.html", "datenschutz.html"]
+
+
+def build_meta():
+    urls = []
+    for p in SITEMAP:
+        loc = SITE + ("" if p == "index.html" else p)
+        urls.append(f"  <url><loc>{loc}</loc><lastmod>{TODAY}</lastmod></url>")
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + "\n".join(urls) + "\n</urlset>\n")
+    write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
+    write("site.webmanifest", json.dumps({
+        "name": "ReEntOpti – Recycling | Entsorgung | Optimierung", "short_name": "ReEntOpti", "start_url": "./",
+        "display": "browser", "background_color": "#F5F0E6", "theme_color": "#F5F0E6",
+        "icons": [{"src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                  {"src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=2) + "\n")
+    svc_lines = "\n".join(f"- [{strip(s['title'])}]({SITE}{s['slug']}.html): {strip(s['short'])}" for s in SERVICES)
+    write("llms.txt", f"""# ReEntOpti – Recycling | Entsorgung | Optimierung
+
+> ReEntOpti aus Bad Saulgau (Baden-Württemberg) übernimmt Entrümpelungen, Haushaltsauflösungen, Nachlassverwertungen und Betriebsauflösungen mit Wertverrechnung, kauft Antiquitäten und Sammlungen an und betreibt ein Schnäppchenkaufhaus (Besuch nach Vereinbarung). {EINSATZ}
+
+## Unternehmen
+- Inhaber: {OWNER}
+- Adresse: {STREET}, {ZIP} {CITY}
+- Telefon: {TEL_D} · Mobil: {MOB_D} · E-Mail: {MAIL}
+- Termine für Besichtigung, Ankauf und Kaufhaus-Besuch nach Vereinbarung; keine festen Öffnungszeiten.
+
+## Zwei Geschäftsbereiche
+1. Räumen & Verwerten (Privatpersonen, Angehörige, Erben, Eigentümer, Unternehmen):
+{svc_lines}
+2. Stöbern & Kaufen: [Schnäppchenkaufhaus]({SITE}schnaeppchenkaufhaus.html) mit mehr als 1.250 m² Verkaufsfläche und wechselndem Sortiment (Maschinen, Werkzeuge, Materialien, Antiquitäten, Trödel). Besuch nach Vereinbarung. Online: {KA} (gewerblicher Anbieter, Profil aktiv seit 03.01.2015).
+
+## Hinweise
+- Wertverrechnung: Verwertbare Gegenstände können nach individueller Bewertung angerechnet werden; keine pauschal kostenlose Räumung, keine garantierte Auszahlung.
+- Schlüssel-Service: Räumung ohne Anwesenheit nur nach Absprache, Beauftragung und Legitimation.
+
+## Referenzen
+- Schlossereibetrieb nahe Schwäbisch Gmünd: Ankauf mit gesamtem Maschinen- und Fuhrpark, Übergabe der Immobilie an den Insolvenzverwalter.
+- Mehrmarken-Autohaus in Singen (Firmeninsolvenz): Ankauf der gesamten Werkstattausstattung, Übergabe der Immobilie an den Vermieter.
+
+## Seiten
+""" + "\n".join(f"- {SITE}{'' if p == 'index.html' else p}" for p in SITEMAP) + "\n")
 
 
 if __name__ == "__main__":
+    print("Modus:", "PRODUKTION (indexierbar)" if PRODUCTION else "ENTWICKLUNG (noindex)")
     build_index()
     build_leistungen()
     build_services()
+    build_kaufhaus()
     build_projekte()
-    build_ueber_uns()
+    build_ueber()
     build_kontakt()
     build_impressum()
     build_datenschutz()
+    build_404()
     build_redirects()
-    build_sitemap()
+    build_meta()

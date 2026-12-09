@@ -1,3 +1,3 @@
-Inter (inter-*.woff) – Copyright The Inter Project Authors. SIL Open Font License 1.1.
-TeX Gyre Heros Condensed (heros-cn-*.woff) – Copyright GUST e-foundry. GUST Font License (LPPL-basiert), freie Nutzung und Weitergabe.
-Beide Schriften sind auf Latin subsettet und werden lokal ausgeliefert (keine Verbindung zu Google Fonts).
+Fraunces (fraunces*.woff2) – Copyright 2018 The Fraunces Project Authors. SIL Open Font License 1.1 (OFL-Fraunces.txt).
+Source Sans 3 (source-sans-3*.woff2) – Copyright 2010–2020 Adobe. SIL Open Font License 1.1 (OFL-SourceSans3.txt).
+Beide Schriften sind auf Latin/Deutsch subsettet (Achsen SOFT=50, WONK=0 fixiert) und werden lokal ausgeliefert – keine Verbindung zu Google Fonts oder anderen Drittanbietern.
