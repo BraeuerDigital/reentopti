@@ -1,3 +1,2 @@
-Fraunces (fraunces*.woff2) – Copyright 2018 The Fraunces Project Authors. SIL Open Font License 1.1 (OFL-Fraunces.txt).
-Source Sans 3 (source-sans-3*.woff2) – Copyright 2010–2020 Adobe. SIL Open Font License 1.1 (OFL-SourceSans3.txt).
-Beide Schriften sind auf Latin/Deutsch subsettet (Achsen SOFT=50, WONK=0 fixiert) und werden lokal ausgeliefert – keine Verbindung zu Google Fonts oder anderen Drittanbietern.
+Schriften (lokal eingebunden, keine Drittanbieter):
+- Barlow und Barlow Condensed, Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1 – siehe barlow-OFL.txt. Quelle: Fontsource-Pakete @fontsource/barlow und @fontsource/barlow-condensed 5.3.1 (Untermenge latin).

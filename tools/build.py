@@ -190,7 +190,7 @@ def head(title, desc, path, graph, body_cls=""):
   <meta name="description" content="{desc}">
   <link rel="canonical" href="{canon}">
   <meta name="robots" content="{robots}">
-  <meta name="theme-color" content="#EFECE4">
+  <meta name="theme-color" content="#F5F3EE">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="ReEntOpti">
@@ -205,8 +205,8 @@ def head(title, desc, path, graph, body_cls=""):
   <link rel="icon" href="assets/img/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/main.css">
   <script>document.documentElement.className='js'</script>
 {jsonld(graph)}</head>
@@ -387,6 +387,20 @@ def steps(items, cls=""):
     return f'<ul class="flow {cls}">' + "".join(f"<li><h3>{t}</h3><p>{p}</p></li>" for t, p in items) + "</ul>"
 
 
+TILE_IMG = {"entruempelungen": "abstellkammer", "haushaltsaufloesungen": "retro-raum", "nachlassverwertungen": "bibliothek",
+            "antiquitaeten-ankauf": "sammlung", "schluessel-service": "raum-leer", "betriebsaufloesungen": "autowerkstatt",
+            "recycling-entsorgung": "hof-metall"}
+
+
+def tiles(items):
+    out = []
+    for s_ in items:
+        out.append(f'<li class="tile"><a href="{s_["slug"]}.html"><figure class="photo">{img(TILE_IMG[s_["slug"]], "(max-width: 520px) 92vw, (max-width: 1000px) 46vw, 22vw", alt="")}</figure>'
+                   f'<span class="tx"><span class="t">{s_["title"]}{ARR}</span><span class="d">{s_["short"]}</span></span></a></li>')
+    out.append(f'<li class="tile tile-all"><a href="leistungen.html"><span class="tx"><span class="t">Alle Leistungen{ARR}</span><span class="d">Inklusive Wertverrechnung – im Überblick</span></span></a></li>')
+    return '<ul class="tiles">' + "".join(out) + "</ul>"
+
+
 def ledger(items, numbered=False):
     rows = [f'<li><a href="{s["slug"]}.html"><span class="t">{s["title"]}</span><span class="d">{s["short"]}</span><span class="go" aria-hidden="true">{ARR}</span></a></li>'
             for s in items]
@@ -442,7 +456,7 @@ HOF_CAP = ("<b>Gewerbehof:</b> vorher gelagerte Metallprofile und Leitern, nachh
 
 def cta_a(title="Sprechen wir über Ihr Vorhaben."):
     return f"""
-    <section class="cta-band on-dark" aria-labelledby="cta-title">
+    <section class="cta-band" aria-labelledby="cta-title">
       <div class="wrap cta-grid">
         <div>
           <p class="kicker">Persönlich beraten lassen</p>
@@ -523,32 +537,41 @@ def build_index():
     graph.append(faq_ld(faqs))
     privat = [s for s in SERVICES if s["group"] == "privat"]
     body = f"""
-    <section class="hero bg-wall" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div>
-          <h1 id="hero-title"><span class="h1-sub">Entrümpelung · Haushaltsauflösung · Nachlass · Bad Saulgau</span>Wir schaffen Platz – und bewahren, was Wert hat.</h1>
-          <p class="lead">ReEntOpti räumt Wohnungen, Häuser und ganze Betriebe – mit Ruhe, Respekt und einem geübten Blick für Dinge, die noch einen Wert haben. Was sich verwerten lässt, kann die Kosten Ihrer Auflösung senken.</p>
-          <div class="actions">
-            <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
-            <a class="btn btn-line" href="kontakt.html">Besichtigung vereinbaren</a>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <p class="kicker">Entrümpelung · Haushaltsauflösung · Nachlass · Bad Saulgau</p>
+        <div class="hero-grid">
+          <h1 id="hero-title"><span class="ln"><span>Wir schaffen Platz&nbsp;–</span></span> <span class="ln green"><span>und bewahren,</span></span> <span class="ln"><span>was Wert hat.</span></span></h1>
+          <div class="hero-side">
+            <p class="lead">ReEntOpti räumt Wohnungen, Häuser und ganze Betriebe – mit Ruhe, Respekt und einem geübten Blick für Dinge, die noch einen Wert haben. Was sich verwerten lässt, kann die Kosten Ihrer Auflösung senken.</p>
+            <div class="actions">
+              <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
+              <a class="btn btn-line" href="kontakt.html">Besichtigung vereinbaren</a>
+            </div>
+            <ul class="hero-notes">
+              <li>{icon("check")}Persönliche Beratung</li>
+              <li>{icon("check")}Besichtigung &amp; Angebot kostenlos</li>
+            </ul>
           </div>
-          <ul class="hero-notes">
-            <li>{icon("check")}Persönliche Beratung</li>
-            <li>{icon("check")}Besichtigung &amp; Angebot kostenlos</li>
-            <li>{icon("check")}Regional und überregional</li>
-          </ul>
         </div>
-        <div class="stage">
-          {print_fig("bibliothek", None, "(max-width: 900px) 92vw, 46vw", lazy=False, cls="s1")}
+        <div class="strip">
+          {print_fig("bibliothek", None, "(max-width: 900px) 55vw, 30vw", lazy=False)}
+          {print_fig("werkstatt-hubwagen", None, "(max-width: 900px) 45vw, 42vw", lazy=False)}
+          {print_fig("sammlung", None, "(max-width: 900px) 30vw, 24vw", lazy=False)}
         </div>
+      </div>
+      <div class="hero-band" role="note" aria-label="Unser Einsatzgebiet">
+        <div class="wrap"><ul><li>Bad Saulgau</li><li>Regional und überregional</li><li>Privat und Gewerbe</li><li>Besichtigung kostenlos</li></ul></div>
       </div>
     </section>
 
-    <section class="sec-tight bg-concrete" aria-labelledby="weg-title" style="padding-top:clamp(1rem,3vw,2rem)">
+    <section class="sec" aria-labelledby="weg-title">
       <div class="wrap">
         <h2 class="sr-only" id="weg-title">Wie können wir Ihnen helfen?</h2>
         <div class="paths">
           <div class="path path-a">
+            {print_fig("retro-raum", None, "(max-width: 900px) 92vw, 46vw")}
+            <div class="path-body">
             <p class="kicker">Räumen &amp; Verwerten</p>
             <h2>Sie möchten räumen, auflösen oder verwerten lassen?</h2>
             <p class="who">Für Privatpersonen, Angehörige und Erben, Immobilieneigentümer sowie Unternehmen aus Handel, Handwerk und Industrie.</p>
@@ -560,9 +583,12 @@ def build_index():
               <li><a href="antiquitaeten-ankauf.html">Antiquitäten verkaufen {ARR}</a></li>
               <li><a href="schluessel-service.html">Schlüssel-Service {ARR}</a></li>
             </ul>
-            <a class="btn btn-light" href="tel:{TEL}">{icon("phone")}Persönlich beraten lassen</a>
+            <a class="btn" href="tel:{TEL}">{icon("phone")}Persönlich beraten lassen</a>
+            </div>
           </div>
           <div class="path path-b">
+            {print_fig("werkstatt-hubwagen", None, "(max-width: 900px) 92vw, 46vw")}
+            <div class="path-body">
             <p class="kicker">Stöbern &amp; Kaufen</p>
             <h2>Sie suchen Werkzeug, Maschinen oder besondere Fundstücke?</h2>
             <p class="who">Für Sammler, Handwerker, Gewerbetreibende, Wiederverkäufer und alle, die gern stöbern.</p>
@@ -572,29 +598,26 @@ def build_index():
               <li><a href="{KA}" rel="noopener">Aktuelle Angebote auf Kleinanzeigen<span class="sr-only"> (externe Website)</span> {EXT}</a></li>
             </ul>
             <a class="btn" href="tel:{TEL}">{icon("phone")}Besuch vereinbaren</a>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="sec" aria-labelledby="leistungen-title">
-      <div class="wrap split wide-left">
-        <div>
+    <section class="sec bg-wall" aria-labelledby="leistungen-title">
+      <div class="wrap">
+        <div class="sec-head-row">
           <div class="sec-head">
             <p class="kicker">Unsere Leistungen</p>
             <h2 id="leistungen-title">Vom Keller bis zur Werkhalle.</h2>
-            <p class="lead">Ob eine einzelne Wohnung oder ein kompletter Betrieb: Sie haben einen Ansprechpartner, der bewertet, räumt, verwertet und fachgerecht entsorgt.</p>
+            <p class="lead">Ein Ansprechpartner, der bewertet, räumt, verwertet und fachgerecht entsorgt – für eine Wohnung genauso wie für einen kompletten Betrieb.</p>
           </div>
-          {ledger(privat + [SVC["betriebsaufloesungen"], SVC["recycling-entsorgung"]])}
-          <p style="margin-top:1.5rem"><a class="textlink" href="leistungen.html">Alle Leistungen im Überblick {ARR}</a></p>
         </div>
-        <div class="sticky">
-          {print_fig("inspektion", "Sorgfältige Sichtung – wenn nötig mit Schutzausrüstung", "(max-width: 900px) 92vw, 32vw")}
-        </div>
+        {tiles(privat + [SVC["betriebsaufloesungen"], SVC["recycling-entsorgung"]])}
       </div>
     </section>
 
-    <section class="sec bg-wall" aria-labelledby="wert-title">
+    <section class="sec on-dark" aria-labelledby="wert-title">
       <div class="wrap split center">
         <div>
           <p class="kicker">Wertverrechnung</p>
@@ -616,7 +639,7 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec on-dark" aria-labelledby="vertrauen-title">
+    <section class="sec" aria-labelledby="vertrauen-title">
       <div class="wrap">
         <div class="sec-head">
           <p class="kicker">Worauf Sie sich verlassen können</p>
@@ -649,7 +672,7 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec-tight on-dark keyband" aria-labelledby="key-title">
+    <section class="sec-tight keyband" aria-labelledby="key-title">
       <div class="wrap">
         <div class="key-head">
           <span class="key-seal" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><use href="#i-keyhouse"/></svg></span>
@@ -667,7 +690,7 @@ def build_index():
       </div>
     </section>
 
-    <section class="sec bg-brick bereich-kaufhaus" aria-labelledby="kaufhaus-title">
+    <section class="sec kauf-home bereich-kaufhaus" aria-labelledby="kaufhaus-title">
       <div class="wrap split center">
         <div>
           <p class="kicker">Schnäppchenkaufhaus Bad Saulgau</p>
@@ -1501,16 +1524,16 @@ def build_404():
   <meta name="robots" content="noindex">
   <link rel="icon" href="/icon-32.png" type="image/png">
   <style>
-    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem; background: #EFECE4; color: #22231F; font: 18px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }}
+    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem; background: #F5F3EE; color: #1F1B17; font: 18px/1.6 "Barlow", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }}
     main {{ max-width: 38rem; }}
-    .no {{ font: 600 clamp(4rem, 18vw, 8rem)/1 Georgia, serif; color: #469646; margin: 0 0 .5rem; }}
-    h1 {{ font: 600 clamp(1.8rem, 5vw, 2.6rem)/1.15 Georgia, serif; margin: 0 0 1rem; }}
-    p {{ color: #56574F; }}
+    .no {{ font: 700 clamp(5rem, 20vw, 9rem)/.9 "Barlow Condensed", "Arial Narrow", sans-serif; color: #469646; margin: 0 0 .5rem; }}
+    h1 {{ font: 700 clamp(2rem, 5vw, 3rem)/1.05 "Barlow Condensed", "Arial Narrow", sans-serif; margin: 0 0 1rem; }}
+    p {{ color: #5E5950; }}
     .row {{ display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }}
     a {{ color: inherit; }}
-    a.btn {{ display: inline-flex; align-items: center; min-height: 3rem; padding: .7rem 1.3rem; border-radius: 4px; background: #469646; color: #fff; font-weight: 700; font-size: 1.2rem; text-decoration: none; border: 2px solid #469646; }}
-    a.btn.line {{ background: transparent; color: #22231F; border-color: #22231F; }}
-    a:focus-visible {{ outline: 3px solid #22231F; outline-offset: 3px; }}
+    a.btn {{ display: inline-flex; align-items: center; min-height: 3rem; padding: .7rem 1.3rem; border-radius: 2px; background: #469646; color: #fff; font: 700 1.3rem/1.1 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; text-decoration: none; border: 2px solid #469646; }}
+    a.btn.line {{ background: transparent; color: #1F1B17; border-color: #1F1B17; }}
+    a:focus-visible {{ outline: 3px solid #1F1B17; outline-offset: 3px; }}
   </style>
 </head>
 <body>

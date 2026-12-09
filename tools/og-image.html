@@ -2,28 +2,24 @@
 <!-- Vorlage für assets/img/og-image.jpg (1200x630): Screenshot dieser Datei über einen lokalen Server. -->
 <html lang="de"><head><title>ReEntOpti Vorschaubild</title><meta charset="utf-8"><link rel="stylesheet" href="../assets/css/main.css">
 <style>
-html,body{margin:0;width:1200px;height:630px;overflow:hidden}
-.og{width:1200px;height:630px;display:grid;grid-template-columns:620px 1fr;align-items:center;padding:0 0 0 70px;box-sizing:border-box;position:relative}
-.og h1{font-size:52px;line-height:1.05;margin:30px 0 18px}
-.og p{font-size:24px;color:var(--ink-2);margin:0 0 26px}
-.og .pics{position:relative;height:630px}
-.og .photo{position:absolute}
-.og .p1{left:40px;top:70px;width:360px}
-.og .p1 img{aspect-ratio:4/5;object-fit:cover}
-.og .p2{left:270px;top:300px;width:250px}
-.og .p2 img{aspect-ratio:1/1;object-fit:cover;border:6px solid var(--plaster)}
-.og .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,rgba(0,0,0,.06),transparent 45%),var(--concrete)}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:var(--kalk)}
+.og{width:1200px;height:630px;display:grid;grid-template-columns:600px 1fr;gap:24px;align-items:center;padding:0 0 0 64px;box-sizing:border-box}
+.og h1{font-size:76px;line-height:.92;margin:28px 0 18px;text-transform:uppercase}
+.og h1 span{color:var(--green)}
+.og p{font-size:24px;color:var(--muted);margin:0 0 24px}
+.og .pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:630px;align-items:end}
+.og .photo img{width:100%;object-fit:cover;height:520px}
+.og .photo.b img{height:440px}
 </style></head><body>
-<div class="og bg-wall">
- <div class="floor"></div>
- <div style="position:relative">
-  <img src="../assets/img/logo.webp" width="300" alt="">
-  <h1>Entrümpelung, Auflösung &amp; Verwertung</h1>
+<div class="og">
+ <div>
+  <img src="../assets/img/logo.webp" width="280" alt="">
+  <h1>Wir schaffen Platz – <span>und bewahren,</span> was Wert hat.</h1>
   <p>Bad Saulgau · regional und überregional</p>
   <span class="badge">Schnäppchenkaufhaus – Besuch nach Vereinbarung</span>
  </div>
  <div class="pics">
-  <figure class="photo p1"><img src="../assets/img/bibliothek-md.webp" alt=""></figure>
-  <figure class="photo p2"><img src="../assets/img/sammlung-md.webp" alt=""></figure>
+  <figure class="photo b"><img src="../assets/img/bibliothek-md.webp" alt=""></figure>
+  <figure class="photo"><img src="../assets/img/werkstatt-hubwagen-md.webp" alt=""></figure>
  </div>
 </div></body></html>

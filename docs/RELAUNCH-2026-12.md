@@ -11,17 +11,19 @@ Ein zusätzliches Git-Tag ließ sich aus der Arbeitsumgebung nicht pushen. Der P
 
 ---
 
-## 0. Überarbeitung 4 (09.12.2026): clean, mit Fokus auf das Stimmungsbild
+## 0. Aktuelles Konzept „Werkhalle“ (Überarbeitung 5, 09.12.2026)
 
-Die Raum-Inszenierung aus Runde 3 (gezeichnete Lampe, Zweigschatten, Ziegel, Rahmen, Texturen, Holzmaserung) hat der Kundin nicht gefallen und ist vollständig entfernt. Stattdessen:
+Auf Wunsch der Kundin ein komplett neues Konzept. Geblieben ist nur das Original-Logo. Inhalte, rechtliche Vorgaben, echte Fotos, keine Nummerierungen und Bildunterschriften, Telefonnummer nur auf Kontakt/Impressum/Datenschutz und der fixierte Button „Jetzt anrufen“ gelten weiter. Die Abschnitte 1 und 2 beschreiben frühere Runden und sind durch diese Tabelle überholt.
 
 | Element | Umsetzung |
 |---|---|
-| Farbwelt aus dem Stimmungsbild | Ruhige, flache Flächen: helles Kalkweiß `#F1EFE8`, Salbei-Wand `#DCDFD0`, Beton `#DEDAD2`, dunkle Flächen in Altgrün `#2F3A2C` (statt Fast-Schwarz), Ziegel für das Kaufhaus. Akzent bleibt das Logo-Grün `#469646` |
-| Einstieg | Ein großes echtes Foto (Wohnraum mit grünen Sesseln und Holzregalen) auf der Salbei-Wand, unten ein Betonstreifen wie der Boden im Stimmungsbild. Keine Requisiten, keine Überlagerungen |
-| Schatten | Weicher und leichter, weniger Effekt |
-| Bewegung | Dezent: Der Einstieg blendet ruhig ein, das Foto zoomt minimal heran, Abschnitte und Listen blenden beim Scrollen gestaffelt ein, Buttons und Pfeile reagieren beim Darüberfahren. Keine Dauerbewegung. Bei „Bewegung reduzieren“ ist alles abgeschaltet |
-| Kontraste | Grün für kleine Schrift jetzt `#2A632D` (mind. 4,6:1 auf Salbei), heller Text auf Altgrün 7,0:1 |
+| Idee | Bodenständig wie eine Werkhalle, hochwertig wie ein guter Katalog: große, kräftige Schlagzeilen, viel Ruhe, echte Fotos als Bildstreifen und Kacheln |
+| Typografie | **Barlow Condensed** (kräftige Schmalschrift, verwandt mit der Logo-Schrift) für Überschriften, Navigation und Buttons, **Barlow** für Fließtext. Lokal eingebunden (OFL), Fraunces und Source Sans entfernt |
+| Farben | Kalk `#F5F3EE`, Stein `#ECE8E0`, Mooreiche `#1F1B17` für dunkle Bänder und Footer, Logo-Grün `#469646` als Akzent (kleine Schrift `#2A632D`), Messing `#C49A55` für das Schnäppchenkaufhaus, Kontaktband in dunklem Logo-Grün |
+| Startseite | Große Schlagzeile in Versalien, daneben Text und Buttons, darunter ein Streifen aus drei echten Fotos und ein dunkles Band mit Einsatzgebiet. Zwei Wege als Karten mit Foto. Leistungen als Bildkacheln. Wertverrechnung auf dunklem Band |
+| Fotos | Einheitliche, leicht warme Bildanmutung per CSS-Filter (Sättigung, Kontrast), keine Bearbeitung der Originaldateien |
+| Bewegung | Schlagzeilen-Zeilen gleiten aus einer Maske, Fotos öffnen sich von oben nach unten mit leichtem Zoom, Abschnitte und Kacheln blenden beim Scrollen gestaffelt ein, Kacheln zoomen beim Darüberfahren. Keine Dauerbewegung. Bei „Bewegung reduzieren“ alles aus |
+| Kontraste | Fließtext 6,3:1, Grün-Text 6,5:1, Messing-Text 5,6:1, Text auf Mooreiche 9,7:1, Weiß auf dunklem Logo-Grün 7,2:1. Buttons in 1,35rem fett (großer Text) |
 
 ## 1. Das Designkonzept: „Bodenständig, hochwertig, authentisch, handwerklich, vertrauenswürdig“
 
