@@ -609,7 +609,7 @@ def build_index():
     body = f"""
     <section class="cine" aria-labelledby="hero-title">
       <div class="cine-pin">
-        <div class="cine-track"><div class="cine-media">
+        <div class="cine-track"><div class="cine-frame"><div class="cine-media">
           <div class="cine-cam">
             {scene("szene-voll", "Visualisierung: Altbauzimmer im Morgenlicht mit Sessel, Kommode, Stuhl, Teppich, Bildern und Umzugskartons", lazy=False, cls="sz sz-voll")}
             {scene("szene-halb", "", cls="sz sz-halb")}
@@ -618,6 +618,13 @@ def build_index():
           </div>
           <div class="cine-grade" aria-hidden="true"></div>
           <span class="cine-note">Visualisierung</span>
+        </div>
+        <ol class="story-steps" aria-label="So entsteht Raum">
+            <li class="on"><b>Sichten</b><span>Wir sehen uns alles in Ruhe an.</span></li>
+            <li><b>Bewerten</b><span>Was Wert hat, wird erkannt.</span></li>
+            <li><b>Verwerten</b><span>Ankauf, Kaufhaus, Weitergabe.</span></li>
+            <li><b>Raum schaffen</b><span>Besenrein, wie besprochen.</span></li>
+          </ol>
         </div></div>
         <div class="wrap cine-copy">
           <div class="cine-text">
@@ -630,12 +637,6 @@ def build_index():
             </div>
             <p class="small muted cine-free">Beratung, Besichtigung und Angebot: kostenlos und unverbindlich.</p>
           </div>
-          <ol class="story-steps" aria-label="So entsteht Raum">
-            <li class="on"><b>Sichten</b><span>Wir sehen uns alles in Ruhe an.</span></li>
-            <li><b>Bewerten</b><span>Was Wert hat, wird erkannt.</span></li>
-            <li><b>Verwerten</b><span>Ankauf, Kaufhaus, Weitergabe.</span></li>
-            <li><b>Raum schaffen</b><span>Besenrein, wie besprochen.</span></li>
-          </ol>
         </div>
       </div>
     </section>

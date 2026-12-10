@@ -66,8 +66,8 @@
         p = (top0 - r.top) / Math.max(1, film.offsetHeight - pin.offsetHeight);
       } else {
         var m = media.getBoundingClientRect();
-        var tr = media.parentNode.getBoundingClientRect(), t0 = parseFloat(getComputedStyle(media).top) || 0;
-        p = (t0 - tr.top) / Math.max(1, tr.height - m.height);
+        var fr = media.parentNode, tr = fr.parentNode.getBoundingClientRect(), t0 = parseFloat(getComputedStyle(fr).top) || 0;
+        p = (t0 - tr.top) / Math.max(1, tr.height - fr.offsetHeight);
       }
       p = Math.min(1, Math.max(0, p));
       // Übergänge: voll→halb zwischen 18 und 46 %, halb→leer zwischen 58 und 88 %
