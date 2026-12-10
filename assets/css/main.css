@@ -564,6 +564,7 @@ strong, b { font-weight: 700; }
   .on-dark .values li, .on-dark .flow li { background: var(--tanne-2); }
   .values h3, .flow h3, .inventory h3, .refs h3 { font-size: .98rem; line-height: 1.2; margin-bottom: .3rem; padding-right: 0; }
   .values p, .flow p, .inventory p, .refs p, .refs .r-cat { font-size: .84rem; line-height: 1.42; }
+  .flow.flow-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
   .values.one-col { grid-template-columns: minmax(0, 1fr); }
   .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
   .story-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }

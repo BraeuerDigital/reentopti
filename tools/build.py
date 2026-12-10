@@ -409,6 +409,7 @@ def faq_block(items, title, sub="Ihre Frage ist nicht dabei? Rufen Sie an – wi
 
 
 def steps(items, cls=""):
+    cls = (cls + " flow-4").strip() if len(items) == 4 else cls
     return f'<ul class="flow {cls}">' + "".join(f"<li><h3>{t}</h3><p>{p}</p></li>" for t, p in items) + "</ul>"
 
 
