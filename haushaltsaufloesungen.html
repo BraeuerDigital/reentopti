@@ -24,7 +24,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/nunito-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/main.css?v=938138bb">
+  <link rel="stylesheet" href="assets/css/main.css?v=7a9619d6">
   <script>document.documentElement.className='js'</script>
   <script type="application/ld+json">
 {
@@ -188,7 +188,7 @@
       <nav class="nav" aria-label="Hauptnavigation">
         <ul>
           <li><a href="leistungen.html" class="is-current">Räumen &amp; Verwerten</a>
-            <div class="sub"><ul><li><a href="entruempelungen.html">Entrümpelungen</a></li><li><a href="haushaltsaufloesungen.html" aria-current="page">Haushaltsauflösungen</a></li><li><a href="nachlassverwertungen.html">Nachlassverwertung</a></li><li><a href="antiquitaeten-ankauf.html">Antiquitäten-Ankauf</a></li><li><a href="schluessel-service.html">Schlüssel-Service</a></li><li><a href="betriebsaufloesungen.html">Betriebsauflösungen</a></li><li><a href="recycling-entsorgung.html">Verwertung &amp; Entsorgung</a></li><li><a href="wertverrechnung.html">Wertverrechnung</a></li><li class="sub-all"><a href="leistungen.html">Alle Leistungen im Überblick</a></li></ul></div></li>
+            <div class="sub"><ul><li><a href="entruempelungen.html">Entrümpelungen</a></li><li><a href="haushaltsaufloesungen.html" aria-current="page">Haushaltsauflösungen</a></li><li><a href="nachlassverwertungen.html">Nachlassverwertung</a></li><li><a href="betriebsaufloesungen.html">Betriebsauflösungen</a></li><li><a href="recycling-entsorgung.html">Verwertung &amp; Entsorgung</a></li><li><a href="wertverrechnung.html">Wertverrechnung</a></li><li><a href="schluessel-service.html">Schlüssel-Service</a></li><li class="sub-all"><a href="leistungen.html">Alle Leistungen im Überblick</a></li></ul></div></li>
           <li><a href="antiquitaeten-ankauf.html">Ankauf</a></li>
           <li class="nav-kauf"><a href="schnaeppchenkaufhaus.html">Kaufhaus</a></li>
           <li><a href="projekte.html">Projekte</a></li>
@@ -200,17 +200,20 @@
     </div>
   </header>
   <div class="mobile-menu" id="mobile-menu">
-    <nav aria-label="Mobile Navigation">
-      <h2>Räumen &amp; Verwerten</h2>
-      <ul><li><a href="entruempelungen.html">Entrümpelungen</a></li><li><a href="haushaltsaufloesungen.html">Haushaltsauflösungen</a></li><li><a href="nachlassverwertungen.html">Nachlassverwertung</a></li><li><a href="antiquitaeten-ankauf.html">Antiquitäten-Ankauf</a></li><li><a href="schluessel-service.html">Schlüssel-Service</a></li><li><a href="betriebsaufloesungen.html">Betriebsauflösungen</a></li><li><a href="recycling-entsorgung.html">Verwertung &amp; Entsorgung</a></li><li><a href="wertverrechnung.html">Wertverrechnung</a></li><li><a href="leistungen.html">Alle Leistungen</a></li></ul>
-      <h2>Stöbern &amp; Kaufen</h2>
-      <ul><li class="mm-kauf"><a href="schnaeppchenkaufhaus.html">Schnäppchenkaufhaus</a></li></ul>
-      <h2>Unternehmen</h2>
-      <ul><li><a href="projekte.html">Projekte</a></li><li><a href="ueber-uns.html">Über uns</a></li><li><a href="kontakt.html">Kontakt</a></li></ul>
+    <nav class="mm-nav" aria-label="Mobile Navigation">
+      <ul class="mm-list">
+        <li class="mm-top"><a href="./">Startseite</a></li>
+        <li class="mm-group"><button class="mm-toggle" type="button" aria-expanded="false" aria-controls="mm-raeumen" data-here="true"><span>Räumen &amp; Verwerten</span><svg class="mm-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button><div class="mm-panel" id="mm-raeumen"><ul class="mm-sub"><li><a href="leistungen.html">Alle Leistungen</a></li><li><a href="entruempelungen.html">Entrümpelungen</a></li><li><a href="haushaltsaufloesungen.html" aria-current="page">Haushaltsauflösungen</a></li><li><a href="nachlassverwertungen.html">Nachlassverwertung</a></li><li><a href="betriebsaufloesungen.html">Betriebsauflösungen</a></li><li><a href="recycling-entsorgung.html">Verwertung &amp; Entsorgung</a></li><li><a href="wertverrechnung.html">Wertverrechnung</a></li><li><a href="schluessel-service.html">Schlüssel-Service</a></li></ul></div></li>
+        <li class="mm-top"><a href="antiquitaeten-ankauf.html">Ankauf</a></li>
+        <li class="mm-group mm-kauf"><button class="mm-toggle" type="button" aria-expanded="false" aria-controls="mm-kaufhaus"><span>Kaufhaus</span><svg class="mm-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button><div class="mm-panel" id="mm-kaufhaus"><ul class="mm-sub"><li><a href="schnaeppchenkaufhaus.html">Schnäppchenkaufhaus</a></li><li><a href="https://www.kleinanzeigen.de/pro/reentopti" rel="noopener">Kleinanzeigen-Shop <span class="mm-ext" aria-hidden="true">↗</span><span class="sr-only">(externe Website)</span></a></li></ul></div></li>
+        <li class="mm-top"><a href="projekte.html">Projekte</a></li>
+        <li class="mm-top"><a href="ueber-uns.html">Über uns</a></li>
+        <li class="mm-top"><a href="kontakt.html">Kontakt</a></li>
+      </ul>
     </nav>
-    <div class="mm-contact">
-      <a class="btn" href="tel:+4975815371070"><svg aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>Jetzt anrufen</a>
-      <a class="btn btn-line" href="mailto:reentopti@web.de"><svg aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>E-Mail schreiben</a>
+    <div class="mm-foot">
+      <a class="btn mm-call" href="tel:+4975815371070"><svg aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>Jetzt anrufen</a>
+      <p class="mm-legal"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></p>
     </div>
   </div>
   <main id="main">
@@ -345,6 +348,6 @@
     </div>
   </footer>
   <a class="callfab" href="tel:+4975815371070"><span class="ring"><svg aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></span>Jetzt anrufen</a>
-  <script src="assets/js/main.js?v=977a4ad8" defer></script>
+  <script src="assets/js/main.js?v=4999695b" defer></script>
 </body>
 </html>

@@ -166,13 +166,36 @@ strong, b { font-weight: 700; }
   .menu-btn { display: inline-flex; }
   .brand img { height: 2.5rem; }
 }
-.mobile-menu { position: fixed; inset: var(--header-h) 0 0 0; z-index: 49; background: var(--leinen); overflow-y: auto; padding: 1rem var(--gut) 8rem; display: none; }
-.menu-open .mobile-menu { display: block; }
-.mobile-menu h2 { font: italic 400 1.05rem/1.3 var(--serif); color: var(--moos); margin: 1.6rem 0 .2rem; }
-.mobile-menu ul { list-style: none; }
-.mobile-menu li a { display: flex; align-items: center; min-height: 3.1rem; border-bottom: 1px solid var(--linie); font: 400 1.35rem/1.2 var(--serif); }
-.mobile-menu .mm-kauf a { color: var(--ziegel-text); }
-.mobile-menu .mm-contact { display: grid; gap: .7rem; margin-top: 2rem; }
+/* ----- Mobiles Menü: kompakt, Akkordeon, Rechtliches unten */
+.mobile-menu { position: fixed; left: 0; right: 0; top: var(--header-h); height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); z-index: 49;
+  background: var(--leinen); display: none; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: .5rem max(var(--gut), env(safe-area-inset-left)) calc(1.25rem + env(safe-area-inset-bottom)) max(var(--gut), env(safe-area-inset-right)); }
+.menu-open .mobile-menu { display: flex; }
+.mm-list, .mm-sub { list-style: none; margin: 0; padding: 0; }
+.mm-top > a, .mm-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 3rem; padding: .35rem 0;
+  font: 400 1.14rem/1.25 var(--serif); color: var(--umbra); background: none; border: 0; text-align: left; cursor: pointer; }
+.mm-list > li + li { border-top: 1px solid rgba(220, 211, 195, .7); }
+.mm-chev { width: 1rem; height: 1rem; flex: none; fill: none; stroke: var(--grau); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+.mm-toggle[aria-expanded="true"] .mm-chev { transform: rotate(180deg); }
+.mm-toggle[data-here="true"] span::after, .mm-top > a[aria-current="page"]::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: .5rem; border-radius: 50%; background: var(--logo); vertical-align: .2em; }
+.mm-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s var(--ease); }
+.mm-panel > .mm-sub { overflow: hidden; min-height: 0; }
+.mm-toggle[aria-expanded="true"] + .mm-panel { grid-template-rows: 1fr; }
+.mm-panel:not(.is-open) { visibility: hidden; }
+.mm-panel.is-open { visibility: visible; }
+.mm-sub { padding: 0 0 .5rem .9rem; border-left: 1px solid var(--linie); margin-left: .15rem !important; }
+.mm-sub a { display: flex; align-items: center; min-height: 2.6rem; padding: .2rem 0 .2rem .4rem; font: 400 .98rem/1.3 var(--sans); color: var(--grau); }
+.mm-sub a[aria-current="page"] { color: var(--umbra); font-weight: 700; box-shadow: inset 2px 0 0 var(--moos); margin-left: -.95rem; padding-left: 1.35rem; }
+.mm-kauf .mm-toggle span { color: var(--ziegel-text); }
+.mm-ext { font-size: .8em; margin-left: .3rem; }
+.mm-foot { margin-top: auto; padding-top: 1.25rem; }
+.mm-call { width: 100%; justify-content: center; }
+.mm-legal { display: flex; justify-content: center; gap: 1.5rem; margin: .9rem 0 0; font-size: .88rem; }
+.mm-legal a { color: var(--grau); min-height: 2.4rem; display: inline-flex; align-items: center; }
+.mm-legal a[aria-current="page"] { color: var(--umbra); font-weight: 700; }
+.mobile-menu a:focus-visible, .mm-toggle:focus-visible { outline: 2px solid var(--moos); outline-offset: 2px; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .mm-panel, .mm-chev { transition: none; } }
+.menu-open .menu-btn { min-height: 2.6rem; padding: .35rem .8rem; }
 
 /* ---------------------------------------------------------------- Fixierter Anruf-Button */
 .callfab { position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 45; display: inline-flex; align-items: center; gap: .65rem; min-height: 3.4rem; padding: .55rem 1.3rem .55rem .6rem; border-radius: 999px; background: var(--tanne); color: var(--papier); font: 700 1.02rem/1 var(--sans); box-shadow: 0 18px 36px -16px rgba(20, 30, 22, .75); transition: background-color .2s, transform .3s var(--ease); }

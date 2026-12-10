@@ -126,3 +126,31 @@ Entwicklungsversion: https://braeuerdigital.github.io/reentopti/ · www.reentopt
   - Fax-Nummer
 - Freigabe der Referenzen (Schlosserei, Autohaus Singen, Wohnung/Sparkasse)
 - Echte Fotos: Kaufhaus, Andreas, Räume vor und nach einer Räumung
+
+## Mobile Navigation (10.12.2026)
+
+Sicherung vorher: Branch `backup/vor-mobilnavigation-2026-12-10` (Stand `cbdc3ce`).
+
+- Zentrale Struktur in `tools/build.py` (`header()`, `NAV_RAEUMEN`). Desktop und Mobil kommen aus derselben Quelle und stehen auf allen 16 Inhaltsseiten gleich.
+- Mobil, von oben nach unten:
+  - Startseite
+  - **Räumen & Verwerten** (aufklappbar): Alle Leistungen, Entrümpelungen, Haushaltsauflösungen, Nachlassverwertung, Betriebsauflösungen, Verwertung & Entsorgung, Wertverrechnung, Schlüssel-Service
+  - **Ankauf**: direkter Link, weil es nur eine Unterseite gibt
+  - **Kaufhaus** (aufklappbar): Schnäppchenkaufhaus, Kleinanzeigen-Shop (extern)
+  - Projekte, Über uns, Kontakt
+  - unten: „Jetzt anrufen“ (vorhandene Nummer), Impressum, Datenschutz
+- Desktop: Das Aufklappmenü von „Räumen & Verwerten“ hat jetzt dieselbe Reihenfolge wie mobil. Antiquitäten-Ankauf steht nur noch unter „Ankauf“, damit nichts doppelt verlinkt ist.
+- **Akkordeon:**
+  - Beim Öffnen des Menüs sind alle Gruppen zu.
+  - Es ist immer nur eine Gruppe offen. Die ganze Zeile ist ein Button mit `aria-expanded` und `aria-controls`.
+  - Weiches Aufklappen ohne Layoutsprung (`grid-template-rows`). Bei reduzierter Bewegung ohne Animation.
+  - Ein grüner Punkt markiert die Gruppe, in der die aktuelle Seite liegt. Die Seite selbst ist fett mit Moos-Linie hervorgehoben.
+- **Verhalten:**
+  - Der Hintergrund ist fixiert, die Scrollposition bleibt erhalten.
+  - Das Menü hat die Höhe `100dvh` minus Kopfzeile, ist bei Bedarf in sich scrollbar und beachtet Safe-Areas.
+  - Escape schließt das Menü und gibt den Fokus an den Menü-Knopf zurück. Ein Klick auf einen Link schließt es ebenfalls.
+- **Tests:**
+  - 390×844 (öffnen, Gruppen, nur eine offen, Escape, Fokus, Scrollposition) in Ordnung
+  - 320×480: Menü scrollbar, Impressum und Datenschutz erreichbar, kein horizontaler Überlauf
+  - axe bei geöffnetem Menü: 0 Befunde. vnu: 0 Fehler.
+  - Nicht getestet: echte iPhone-/Android-Geräte.

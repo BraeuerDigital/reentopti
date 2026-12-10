@@ -238,14 +238,35 @@ def head(title, desc, path, graph, body_cls=""):
 """
 
 
+# Zentrale Navigationsstruktur (Desktop und Mobil aus derselben Quelle)
+NAV_RAEUMEN = ["entruempelungen", "haushaltsaufloesungen", "nachlassverwertungen", "betriebsaufloesungen",
+               "recycling-entsorgung", "wertverrechnung", "schluessel-service"]
+
+
 def header(active):
     def cur(href):
         return ' aria-current="page"' if href == active else ""
-    sub = "".join(f'<li><a href="{s["slug"]}.html"{cur(s["slug"] + ".html")}>{s["nav"]}</a></li>' for s in SERVICES)
-    a_cur = ' class="is-current"' if active in A_PAGES and active != "antiquitaeten-ankauf.html" else ""
+    raeumen = [SVC[k] for k in NAV_RAEUMEN]
+    sub = "".join(f'<li><a href="{s["slug"]}.html"{cur(s["slug"] + ".html")}>{s["nav"]}</a></li>' for s in raeumen)
+    r_pages = [s["slug"] + ".html" for s in raeumen] + ["leistungen.html"]
+    a_cur = ' class="is-current"' if active in r_pages and active != "leistungen.html" else ""
     if active == "leistungen.html":
         a_cur = ' aria-current="page"'
-    mm_a = "".join(f'<li><a href="{s["slug"]}.html">{s["nav"]}</a></li>' for s in SERVICES)
+    k_pages = ["schnaeppchenkaufhaus.html"]
+    mm_r = (f'<li><a href="leistungen.html"{cur("leistungen.html")}>Alle Leistungen</a></li>'
+            + "".join(f'<li><a href="{s["slug"]}.html"{cur(s["slug"] + ".html")}>{s["nav"]}</a></li>' for s in raeumen))
+    mm_k = (f'<li><a href="schnaeppchenkaufhaus.html"{cur("schnaeppchenkaufhaus.html")}>Schnäppchenkaufhaus</a></li>'
+            f'<li><a href="{KA}" rel="noopener">Kleinanzeigen-Shop <span class="mm-ext" aria-hidden="true">↗</span><span class="sr-only">(externe Website)</span></a></li>')
+
+    def group(gid, label, items, here, cls=""):
+        mark = ' data-here="true"' if here else ""
+        return (f'<li class="mm-group{cls}"><button class="mm-toggle" type="button" aria-expanded="false" aria-controls="mm-{gid}"{mark}>'
+                f'<span>{label}</span><svg class="mm-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button>'
+                f'<div class="mm-panel" id="mm-{gid}"><ul class="mm-sub">{items}</ul></div></li>')
+
+    def top(href, label, cls=""):
+        return f'<li class="mm-top{cls}"><a href="{href}"{cur(href)}>{label}</a></li>'
+
     return f"""  <a class="skip-link" href="#main">Zum Inhalt springen</a>
 {SPRITE}
   <header class="site-header" id="top">
@@ -266,21 +287,23 @@ def header(active):
     </div>
   </header>
   <div class="mobile-menu" id="mobile-menu">
-    <nav aria-label="Mobile Navigation">
-      <h2>Räumen &amp; Verwerten</h2>
-      <ul>{mm_a}<li><a href="leistungen.html">Alle Leistungen</a></li></ul>
-      <h2>Stöbern &amp; Kaufen</h2>
-      <ul><li class="mm-kauf"><a href="schnaeppchenkaufhaus.html">Schnäppchenkaufhaus</a></li></ul>
-      <h2>Unternehmen</h2>
-      <ul><li><a href="projekte.html">Projekte</a></li><li><a href="ueber-uns.html">Über uns</a></li><li><a href="kontakt.html">Kontakt</a></li></ul>
+    <nav class="mm-nav" aria-label="Mobile Navigation">
+      <ul class="mm-list">
+        {top("./", "Startseite") if active != "index.html" else '<li class="mm-top"><a href="./" aria-current="page">Startseite</a></li>'}
+        {group("raeumen", "Räumen &amp; Verwerten", mm_r, active in r_pages)}
+        {top("antiquitaeten-ankauf.html", "Ankauf")}
+        {group("kaufhaus", "Kaufhaus", mm_k, active in k_pages, " mm-kauf")}
+        {top("projekte.html", "Projekte")}
+        {top("ueber-uns.html", "Über uns")}
+        {top("kontakt.html", "Kontakt")}
+      </ul>
     </nav>
-    <div class="mm-contact">
-      <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
-      <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}E-Mail schreiben</a>
+    <div class="mm-foot">
+      <a class="btn mm-call" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
+      <p class="mm-legal"><a href="impressum.html"{cur("impressum.html")}>Impressum</a><a href="datenschutz.html"{cur("datenschutz.html")}>Datenschutz</a></p>
     </div>
   </div>
 """
-
 
 def footer(kauf=False):
     svc = "".join(f'<li><a href="{s["slug"]}.html">{s["nav"]}</a></li>' for s in SERVICES)
