@@ -41,35 +41,53 @@
     });
   }
 
-  /* ---------- Raum-Geschichte: Sichten → Bewerten → Verwerten → Raum schaffen ----------
-     Desktop: der Abschnitt bleibt stehen, während man scrollt (normales Scrolltempo, kein Scroll-Kapern).
-     Mobil: die Stufen folgen der Position des Raums im Bild. Alle Texte stehen immer vollständig da. */
-  var story = $('.story');
-  if (story) {
-    var scene = $('.room-scene', story);
-    var steps = $$('.story-steps li', story);
+  /* ---------- Film-Hero: voll → halb → leer ----------
+     Desktop: der Abschnitt bleibt stehen, während man ganz normal weiterscrollt (kein Scroll-Kapern).
+     Mobil: der Fortschritt folgt der Position des Bildes. Texte und Knöpfe stehen immer sofort vollständig da. */
+  var film = $('.cine');
+  if (film) {
+    var media = $('.cine-media', film);
+    var steps = $$('.story-steps li', film);
     var desk = window.matchMedia('(min-width: 981px)');
-    story.classList.add('is-sticky');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    film.classList.add('is-film');
+    var later = function () {
+      $$('img[data-srcset]', film).forEach(function (im) { im.sizes = im.getAttribute('data-sizes'); im.srcset = im.getAttribute('data-srcset'); im.src = im.getAttribute('data-src'); im.removeAttribute('data-srcset'); });
+    };
+    if (document.readyState === 'complete') setTimeout(later, 300); else window.addEventListener('load', function () { setTimeout(later, 300); });
+    var ease = function (t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+    var bump = function (t) { t = Math.min(1, Math.max(0, t)); return Math.sin(t * Math.PI); };
     var last = -1;
     var update = function () {
       var p, vh = window.innerHeight;
       if (desk.matches) {
-        var r = story.getBoundingClientRect();
-        p = -r.top / Math.max(1, story.offsetHeight - vh);
+        var r = film.getBoundingClientRect();
+        var pin = film.querySelector('.cine-pin'), top0 = parseFloat(getComputedStyle(pin).top) || 0;
+        p = (top0 - r.top) / Math.max(1, film.offsetHeight - pin.offsetHeight);
       } else {
-        var r2 = scene.getBoundingClientRect();
-        p = (vh - r2.height - r2.top) / Math.max(1, vh - r2.height);
+        var m = media.getBoundingClientRect();
+        var tr = media.parentNode.getBoundingClientRect(), t0 = parseFloat(getComputedStyle(media).top) || 0;
+        p = (t0 - tr.top) / Math.max(1, tr.height - m.height);
       }
       p = Math.min(1, Math.max(0, p));
-      var st = p < 0.16 ? 0 : p < 0.4 ? 1 : p < 0.66 ? 2 : 3;
-      story.style.setProperty('--p', p.toFixed(3));
+      // Übergänge: voll→halb zwischen 18 und 46 %, halb→leer zwischen 58 und 88 %
+      var t1 = (p - 0.18) / 0.28, t2 = (p - 0.58) / 0.30;
+      film.style.setProperty('--p', still.matches ? '0' : p.toFixed(4));
+      film.style.setProperty('--r1', (ease(t1) * 175).toFixed(2) + '%');
+      film.style.setProperty('--r2', (ease(t2) * 175).toFixed(2) + '%');
+      film.style.setProperty('--glow', (Math.max(bump(t1) * 0.42, bump(t2) * 0.5) + p * 0.08).toFixed(3));
+      var st = p < 0.16 ? 0 : p < 0.42 ? 1 : p < 0.7 ? 2 : 3;
       if (st !== last) {
         last = st;
-        scene.setAttribute('data-stage', String(st));
-        steps.forEach(function (li, i) { li.classList.toggle('on', i === st); if (i === st) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+        steps.forEach(function (li) {
+          var i = Array.prototype.indexOf.call(li.parentNode.children, li);
+          li.classList.toggle('on', i === st);
+          if (i === st) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+        });
       }
     };
     onScrollFns.push(update);
+    window.addEventListener('resize', update);
     update();
   }
 
@@ -95,7 +113,7 @@
   if (!reduce && 'IntersectionObserver' in window) {
     var vh = window.innerHeight, marked = [];
     $$(RV).forEach(function (el) {
-      if (el.closest('.story, .page-head, .rv, .print .photo') || el.classList.contains('sr-only')) return;
+      if (el.closest('.cine, .page-head, .rv, .print .photo') || el.classList.contains('sr-only')) return;
       if (el.matches('.print .photo')) return;
       if (el.getBoundingClientRect().top < vh * 0.92) return;
       el.classList.add('rv');

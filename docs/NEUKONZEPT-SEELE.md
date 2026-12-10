@@ -4,6 +4,8 @@ Abschlussdokumentation zum Briefing „Give the brand a soul“. Stand: 09.12.20
 Entwicklungsversion: https://braeuerdigital.github.io/reentopti/ · www.reentopti.de, DNS und Hosting wurden nicht angefasst.
 Sicherung vor dem Umbau: Branch `backup/vor-neukonzept-seele-2026-12-09` (Stand `41ffbab`).
 
+> **Update 10.12.2026:** Der CSS-3D-Raum (Abschnitt 3) wurde auf Kundenwunsch vollständig durch einen fotorealistischen Film-Hero ersetzt. Siehe [`HERO-FOTOREALISTISCH.md`](HERO-FOTOREALISTISCH.md).
+
 ---
 
 ## 1. Kreatives Leitkonzept

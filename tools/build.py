@@ -16,7 +16,6 @@ import sys
 from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from room3d import room_html  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRODUCTION = "--production" in sys.argv
@@ -75,6 +74,23 @@ def img(name, sizes="(max-width: 900px) 92vw, 45vw", alt=None, lazy=True, cls=""
     load = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high" decoding="async"'
     c = f' class="{cls}"' if cls else ""
     return f'<img{c} src="assets/img/{name}-md.webp" srcset="{srcset}" sizes="{sizes}" width="{w}" height="{h}"{load} alt="{a}">'
+
+
+def scene(name, alt, lazy=True, cls=""):
+    """Illustrative Raumvisualisierung (KI-Rendering, keine Kundenreferenz), 1672x941."""
+    srcset = f"assets/img/{name}-800.webp 800w, assets/img/{name}-1200.webp 1200w, assets/img/{name}-1672.webp 1672w"
+    if lazy:  # Folgebilder lädt main.js nach dem ersten Bild nach (spart Startgewicht)
+        return (f'<img class="{cls}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" '
+                f'data-src="assets/img/{name}-1200.webp" data-srcset="{srcset}" data-sizes="(max-width: 980px) 250vw, 82vw" '
+                f'width="1672" height="941" decoding="async" alt="{alt}">')
+    return (f'<img class="{cls}" src="assets/img/{name}-1200.webp" srcset="{srcset}" sizes="(max-width: 980px) 250vw, 82vw" '
+            f'width="1672" height="941" fetchpriority="high" decoding="async" alt="{alt}">')
+
+
+def still(name, alt):
+    """Freigestelltes Objekt (illustrative Produktaufnahme), 1254x1254."""
+    return (f'<img src="assets/img/{name}-800.webp" srcset="assets/img/{name}-480.webp 480w, assets/img/{name}-800.webp 800w" '
+            f'sizes="(max-width: 640px) 32vw, 26vw" width="1254" height="1254" loading="lazy" decoding="async" alt="{alt}">')
 
 
 def print_fig(name, caption=None, sizes="(max-width: 900px) 92vw, 40vw", lazy=True, cls="", alt=None, ar=None):
@@ -591,33 +607,51 @@ def build_index():
     privat = [s for s in SERVICES if s["group"] == "privat"]
     gew = [s for s in SERVICES if s["group"] == "gewerbe"]
     body = f"""
-    <section class="story" aria-labelledby="hero-title">
-      <div class="story-pin">
-        <div class="wrap story-stage">
-          <div class="story-text">
-            <div class="st-intro">
-              <p class="kicker">Entrümpelung, Haushaltsauflösung &amp; Nachlass – aus Bad&nbsp;Saulgau</p>
-              <h1 id="hero-title">Raum für das, was kommt. <span class="l2">Mit Respekt für das, was war.</span></h1>
-              <p class="lead">Wir räumen Wohnungen, Häuser und Betriebe – ruhig, sorgfältig und so, wie wir es mit Ihnen besprechen. Was noch Wert hat, erkennen wir und können es im Angebot anrechnen.</p>
-              <div class="actions">
-                <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
-                <a class="btn btn-line" href="kontakt.html">Besichtigung vereinbaren</a>
-              </div>
-              <p class="small muted" style="margin:1rem 0 0">Beratung, Besichtigung und Angebot: kostenlos und unverbindlich.</p>
+    <section class="cine" aria-labelledby="hero-title">
+      <div class="cine-pin">
+        <div class="cine-track"><div class="cine-media">
+          <div class="cine-cam">
+            {scene("szene-voll", "Visualisierung: Altbauzimmer im Morgenlicht mit Sessel, Kommode, Stuhl, Teppich, Bildern und Umzugskartons", lazy=False, cls="sz sz-voll")}
+            {scene("szene-halb", "", cls="sz sz-halb")}
+            {scene("szene-leer", "", cls="sz sz-leer")}
+            <div class="cine-light" aria-hidden="true"></div>
+          </div>
+          <div class="cine-grade" aria-hidden="true"></div>
+          <span class="cine-note">Visualisierung</span>
+        </div></div>
+        <div class="wrap cine-copy">
+          <div class="cine-text">
+            <p class="kicker">Entrümpelung, Haushaltsauflösung &amp; Nachlass – aus Bad&nbsp;Saulgau</p>
+            <h1 id="hero-title">Raum schaffen. <span class="l2">Werte erhalten.</span></h1>
+            <p class="lead">Wir räumen Wohnungen, Häuser und Betriebe – ruhig, sorgfältig und so, wie wir es mit Ihnen besprechen. Was noch Wert hat, erkennen wir und können es im Angebot anrechnen.</p>
+            <div class="actions">
+              <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
+              <a class="btn btn-line" href="kontakt.html">Besichtigung vereinbaren</a>
             </div>
-            <ol class="story-steps" aria-label="So entsteht Raum">
-              <li class="on"><b>Sichten</b><span>Wir sehen uns alles in Ruhe an.</span></li>
-              <li><b>Bewerten</b><span>Was Wert hat, wird erkannt.</span></li>
-              <li><b>Verwerten</b><span>Ankauf, Kaufhaus, Weitergabe.</span></li>
-              <li><b>Raum schaffen</b><span>Besenrein, wie besprochen.</span></li>
-            </ol>
+            <p class="small muted cine-free">Beratung, Besichtigung und Angebot: kostenlos und unverbindlich.</p>
           </div>
-          <div class="story-visual">
-            <div class="room-glow" aria-hidden="true"></div>
-            {room_html()}
-            <figure class="photo room-fallback">{img("raum-leer", "(max-width: 900px) 92vw, 45vw", alt="Leer geräumtes, helles Zimmer")}</figure>
-          </div>
+          <ol class="story-steps" aria-label="So entsteht Raum">
+            <li class="on"><b>Sichten</b><span>Wir sehen uns alles in Ruhe an.</span></li>
+            <li><b>Bewerten</b><span>Was Wert hat, wird erkannt.</span></li>
+            <li><b>Verwerten</b><span>Ankauf, Kaufhaus, Weitergabe.</span></li>
+            <li><b>Raum schaffen</b><span>Besenrein, wie besprochen.</span></li>
+          </ol>
         </div>
+      </div>
+    </section>
+
+    <section class="sec bg-papier keep" aria-labelledby="keep-title">
+      <div class="wrap">
+        <div class="keep-intro">
+          <p class="kicker">Werte erhalten</p>
+          <h2 id="keep-title">Nicht alles, was geht,<br><em>ist verloren.</em></h2>
+          <p class="lead">Möbel mit Geschichte, Bücher, Uhren, Sammlerstücke: Wir sehen genau hin, bevor etwas den Raum verlässt. Was Wert hat, wird angekauft, im Schnäppchenkaufhaus weitergegeben oder im Angebot angerechnet.</p>
+        </div>
+        <ul class="keep-list">
+          <li><a href="antiquitaeten-ankauf.html"><figure class="still">{still("objekt-stuhl", "Antiker Holzstuhl mit geschnitzter Lehne und gepolstertem Sitz")}</figure><b>Möbel mit Geschichte</b><span class="to">Antiquitäten-Ankauf {ARR}</span></a></li>
+          <li><a href="nachlassverwertungen.html"><figure class="still">{still("objekt-buecher", "Alte ledergebundene Bücher, eine Holzschatulle und eine Taschenuhr")}</figure><b>Erinnerungen und Sammlungen</b><span class="to">Nachlassverwertung {ARR}</span></a></li>
+          <li><a href="haushaltsaufloesungen.html"><figure class="still">{still("objekt-kartons", "Gestapelte Umzugskartons, einer geöffnet")}</figure><b>Ein ganzer Haushalt</b><span class="to">Haushaltsauflösung {ARR}</span></a></li>
+        </ul>
       </div>
     </section>
 
@@ -1281,7 +1315,7 @@ def build_ueber():
     graph = [dict(BUSINESS), crumbs_ld(trail)]
     body = page_head(trail, "Über uns", "Ein Unternehmen, das anpackt – und hinschaut.",
                      f"ReEntOpti steht für Auflösungen, Verwertungen und besondere Fundstücke aus Bad Saulgau. Inhaber des Unternehmens ist {OWNER}.",
-                     visual=f'<div class="mini-room">{room_html(stage=3)}</div>')
+                     image="raum-leer")
     body += f"""
     <section class="sec" aria-labelledby="name-title">
       <div class="wrap split">
