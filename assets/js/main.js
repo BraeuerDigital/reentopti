@@ -73,8 +73,13 @@
       // Übergänge: voll→halb zwischen 18 und 46 %, halb→leer zwischen 58 und 88 %
       var t1 = (p - 0.18) / 0.28, t2 = (p - 0.58) / 0.30;
       film.style.setProperty('--p', still.matches ? '0' : p.toFixed(4));
-      film.style.setProperty('--r1', (ease(t1) * 175).toFixed(2) + '%');
-      film.style.setProperty('--r2', (ease(t2) * 175).toFixed(2) + '%');
+      var r1 = ease(t1) * 175, r2 = ease(t2) * 175;
+      film.style.setProperty('--r1', r1.toFixed(2) + '%');
+      film.style.setProperty('--r1a', Math.max(0, r1 - 24).toFixed(2) + '%');
+      film.style.setProperty('--o1', r1 > 0.5 ? '1' : '0');
+      film.style.setProperty('--r2', r2.toFixed(2) + '%');
+      film.style.setProperty('--r2a', Math.max(0, r2 - 24).toFixed(2) + '%');
+      film.style.setProperty('--o2', r2 > 0.5 ? '1' : '0');
       film.style.setProperty('--glow', (Math.max(bump(t1) * 0.42, bump(t2) * 0.5) + p * 0.08).toFixed(3));
       var st = p < 0.16 ? 0 : p < 0.42 ? 1 : p < 0.7 ? 2 : 3;
       if (st !== last) {

@@ -218,15 +218,15 @@ strong, b { font-weight: 700; }
 /* ---------------------------------------------------------------- Startseite: Film-Hero „Raum schaffen. Werte erhalten.“
    Drei deckungsgleiche Raumzustände (voll, halb, leer). Der Übergang läuft als Lichtwelle vom Fenster aus,
    dazu eine langsame Kamerafahrt auf das Fenster zu. Alles hängt am normalen Scrollen, nichts läuft von selbst. */
-.cine { --p: 0; --r1: 0%; --r2: 0%; --glow: 0; position: relative; background: var(--leinen); }
+.cine { --p: 0; --glow: 0; position: relative; background: var(--leinen); }
 .cine-pin { position: relative; overflow: clip; }
 .cine-track { display: contents; }
 .cine-media { position: absolute; inset: 0 0 0 10%; overflow: hidden; background: #6B5644; }
 .cine-cam { position: absolute; inset: 0; transform-origin: 47% 38%; transform: scale(calc(1.03 + var(--p) * .11)) translate3d(calc(var(--p) * -1.2%), calc(var(--p) * 1%), 0); will-change: transform; }
 .sz { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; }
 .sz-halb, .sz-leer { -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.sz-halb { -webkit-mask-image: radial-gradient(ellipse 70% 95% at 47% 34%, #000 calc(var(--r1) - 24%), transparent var(--r1)); mask-image: radial-gradient(ellipse 70% 95% at 47% 34%, #000 calc(var(--r1) - 24%), transparent var(--r1)); }
-.sz-leer { -webkit-mask-image: radial-gradient(ellipse 70% 95% at 47% 34%, #000 calc(var(--r2) - 24%), transparent var(--r2)); mask-image: radial-gradient(ellipse 70% 95% at 47% 34%, #000 calc(var(--r2) - 24%), transparent var(--r2)); }
+.sz-halb { opacity: var(--o1, 0); -webkit-mask-image: radial-gradient(ellipse 70% 95% at 47% 34%, #000 var(--r1a, 0%), transparent var(--r1, 0%)); mask-image: radial-gradient(ellipse 70% 95% at 47% 34%, #000 var(--r1a, 0%), transparent var(--r1, 0%)); }
+.sz-leer { opacity: var(--o2, 0); -webkit-mask-image: radial-gradient(ellipse 70% 95% at 47% 34%, #000 var(--r2a, 0%), transparent var(--r2, 0%)); mask-image: radial-gradient(ellipse 70% 95% at 47% 34%, #000 var(--r2a, 0%), transparent var(--r2, 0%)); }
 .cine-light { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: var(--glow);
   background: radial-gradient(ellipse 40% 62% at 47% 30%, rgba(255, 246, 226, .95), rgba(255, 236, 204, .45) 45%, rgba(255, 236, 204, 0) 75%); }
 .cine-grade { position: absolute; inset: 0; pointer-events: none; opacity: calc(1 - var(--p) * .75);
