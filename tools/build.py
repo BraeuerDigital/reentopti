@@ -290,7 +290,7 @@ def footer(kauf=False):
       <div class="foot-grid">
         <div>
           <img class="foot-logo" src="assets/img/logo-negativ.webp" width="1173" height="418" loading="lazy" alt="ReEntOpti – Recycling, Entsorgung, Optimierung">
-          <p class="foot-claim">Raum für das, was kommt. Mit Respekt für das, was war.</p>
+          <p class="foot-claim">Raum schaffen. Werte erhalten.</p>
           <p>Auflösungen, Verwertungen und besondere Fundstücke – mit Standort in Bad Saulgau, regional und überregional nach Absprache.</p>
         </div>
         <div>
@@ -398,7 +398,6 @@ def faq_block(items, title, sub="Ihre Frage ist nicht dabei? Rufen Sie an – wi
           <p class="kicker">Häufige Fragen</p>
           <h2 id="faq-title">{title}</h2>
           <p class="muted">{sub}</p>
-          <a class="btn {btn}" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
         </div>
         <div>
 {det}
@@ -447,21 +446,32 @@ def ledger(items, numbered=False):
     return svc_list(items)
 
 
+RELATED = {
+    "entruempelungen": ["haushaltsaufloesungen", "recycling-entsorgung", "wertverrechnung"],
+    "haushaltsaufloesungen": ["nachlassverwertungen", "wertverrechnung", "schluessel-service"],
+    "nachlassverwertungen": ["haushaltsaufloesungen", "antiquitaeten-ankauf", "schluessel-service"],
+    "antiquitaeten-ankauf": ["nachlassverwertungen", "wertverrechnung"],
+    "schluessel-service": ["haushaltsaufloesungen", "nachlassverwertungen", "entruempelungen"],
+    "betriebsaufloesungen": ["recycling-entsorgung", "wertverrechnung"],
+    "recycling-entsorgung": ["betriebsaufloesungen", "entruempelungen"],
+    "wertverrechnung": ["haushaltsaufloesungen", "betriebsaufloesungen", "antiquitaeten-ankauf"],
+}
+
+
 def related(exclude):
-    items = [s for s in SERVICES if s["slug"] != exclude]
+    items = [SVC[k] for k in RELATED.get(exclude, [])]
     return f"""
     <section class="sec bg-papier" aria-labelledby="more-title">
       <div class="wrap split wide-right">
-        <div class="sticky">
-          <p class="kicker">Räumen &amp; Verwerten</p>
+        <div>
+          <p class="kicker">Passt oft dazu</p>
           <h2 id="more-title">Weitere Leistungen</h2>
-          <p class="muted">Oft greift das eine ins andere – etwa eine Haushaltsauflösung mit Antiquitäten-Ankauf und Wertverrechnung.</p>
+          <a class="textlink" href="leistungen.html">Alle Leistungen im Überblick {ARR}</a>
         </div>
         {svc_list(items)}
       </div>
     </section>
 """
-
 
 COMPASS_3D = '<svg class="reach-mark" viewBox="0 0 120 124" aria-hidden="true" focusable="false"><defs><linearGradient id="cp-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FD096"/><stop offset=".45" stop-color="#469646"/><stop offset="1" stop-color="#1D4620"/></linearGradient><linearGradient id="cp-rim-in" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F4A22"/><stop offset="1" stop-color="#7DBA73"/></linearGradient><radialGradient id="cp-face" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F1EEE7"/><stop offset="1" stop-color="#D9D3C7"/></radialGradient><radialGradient id="cp-pin" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#F4E2BF"/><stop offset=".5" stop-color="#C49A55"/><stop offset="1" stop-color="#7A5826"/></radialGradient><radialGradient id="cp-stud" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#C6E6C0"/><stop offset=".55" stop-color="#469646"/><stop offset="1" stop-color="#1D4620"/></radialGradient><radialGradient id="cp-shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1F1B17" stop-opacity=".35"/><stop offset="1" stop-color="#1F1B17" stop-opacity="0"/></radialGradient><linearGradient id="cp-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><ellipse cx="62" cy="114" rx="44" ry="7" fill="url(#cp-shadow)"/><circle cx="60" cy="60" r="51" fill="url(#cp-rim)"/><circle cx="60" cy="60" r="44.5" fill="url(#cp-rim-in)"/><circle cx="60" cy="60" r="42" fill="url(#cp-face)"/><g stroke="#2A632D" stroke-linecap="round"><line x1="60.0" y1="25.5" x2="60.0" y2="21.0" stroke-width="2.2"/><line x1="69.4" y1="24.7" x2="70.1" y2="22.3" stroke-width="1.3"/><line x1="78.2" y1="28.4" x2="79.5" y2="26.2" stroke-width="1.3"/><line x1="85.8" y1="34.2" x2="87.6" y2="32.4" stroke-width="1.3"/><line x1="91.6" y1="41.8" x2="93.8" y2="40.5" stroke-width="1.3"/><line x1="95.3" y1="50.6" x2="97.7" y2="49.9" stroke-width="1.3"/><line x1="94.5" y1="60.0" x2="99.0" y2="60.0" stroke-width="2.2"/><line x1="95.3" y1="69.4" x2="97.7" y2="70.1" stroke-width="1.3"/><line x1="91.6" y1="78.2" x2="93.8" y2="79.5" stroke-width="1.3"/><line x1="85.8" y1="85.8" x2="87.6" y2="87.6" stroke-width="1.3"/><line x1="78.2" y1="91.6" x2="79.5" y2="93.8" stroke-width="1.3"/><line x1="69.4" y1="95.3" x2="70.1" y2="97.7" stroke-width="1.3"/><line x1="60.0" y1="94.5" x2="60.0" y2="99.0" stroke-width="2.2"/><line x1="50.6" y1="95.3" x2="49.9" y2="97.7" stroke-width="1.3"/><line x1="41.8" y1="91.6" x2="40.5" y2="93.8" stroke-width="1.3"/><line x1="34.2" y1="85.8" x2="32.4" y2="87.6" stroke-width="1.3"/><line x1="28.4" y1="78.3" x2="26.2" y2="79.5" stroke-width="1.3"/><line x1="24.7" y1="69.4" x2="22.3" y2="70.1" stroke-width="1.3"/><line x1="25.5" y1="60.0" x2="21.0" y2="60.0" stroke-width="2.2"/><line x1="24.7" y1="50.6" x2="22.3" y2="49.9" stroke-width="1.3"/><line x1="28.4" y1="41.8" x2="26.2" y2="40.5" stroke-width="1.3"/><line x1="34.2" y1="34.2" x2="32.4" y2="32.4" stroke-width="1.3"/><line x1="41.7" y1="28.4" x2="40.5" y2="26.2" stroke-width="1.3"/><line x1="50.6" y1="24.7" x2="49.9" y2="22.3" stroke-width="1.3"/></g><g class="cp-needle"><path d="M62.5 22.5 71 62.5 62.5 102.5 54 62.5z" fill="#1F1B17" opacity=".16"/><path d="M60 20 52 60h8z" fill="#7DBA73"/><path d="M60 20 68 60h-8z" fill="#3B8A3C"/><path d="M52 60 60 100V60z" fill="#3A3530"/><path d="M68 60 60 100V60z" fill="#1F1B17"/></g><circle cx="60" cy="60" r="4.6" fill="url(#cp-pin)"/><circle cx="60.0" cy="13.0" r="3.2" fill="url(#cp-stud)"/><circle cx="107.0" cy="60.0" r="3.2" fill="url(#cp-stud)"/><circle cx="60.0" cy="107.0" r="3.2" fill="url(#cp-stud)"/><circle cx="13.0" cy="60.0" r="3.2" fill="url(#cp-stud)"/><path class="cp-glass" d="M24 52a37 37 0 0 1 60-29a42 42 0 0 0-60 29z" fill="url(#cp-glass)"/></svg>'
 
@@ -594,6 +604,10 @@ Q_WERT = ("Werden verwertbare Gegenstände angerechnet?",
           "Ob und in welcher Höhe das möglich ist, hängt vom Einzelfall ab und wird bei der Besichtigung eingeschätzt. "
           "Eine kostenlose Räumung oder eine Auszahlung können wir pauschal nicht zusagen.")
 
+Q_DABEI = ("Muss ich bei der Räumung dabei sein?",
+           "Nicht zwingend. Nach individueller Absprache, Beauftragung und Prüfung Ihrer Berechtigung geht das auch ohne Ihre Anwesenheit – "
+           "mehr dazu beim <a href=\"schluessel-service.html\">Schlüssel-Service</a>.")
+
 
 # ================================================================ STARTSEITE
 def build_index():
@@ -604,7 +618,6 @@ def build_index():
              "Der Besuch des Schnäppchenkaufhauses ist derzeit ausschließlich nach Vereinbarung möglich. Rufen Sie uns einfach an – wir stimmen gerne einen Termin mit Ihnen ab."),
             ("Muss ich bei der Räumung anwesend sein?",
              "Nicht zwingend. Mit unserem Schlüssel-Service können Räumungen nach individueller Absprache, Beauftragung und Prüfung Ihrer Berechtigung auch ohne Ihre Anwesenheit erfolgen.")]
-    graph.append(faq_ld(faqs))
     privat = [s for s in SERVICES if s["group"] == "privat"]
     gew = [s for s in SERVICES if s["group"] == "gewerbe"]
     body = f"""
@@ -636,69 +649,58 @@ def build_index():
               <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
               <a class="btn btn-line" href="kontakt.html">Besichtigung vereinbaren</a>
             </div>
-            <p class="small muted cine-free">Beratung, Besichtigung und Angebot: kostenlos und unverbindlich.</p>
+            <ul class="cine-trust" aria-label="Auf einen Blick"><li>Besichtigung &amp; Angebot kostenlos</li><li>Wertverrechnung</li><li>Regional und überregional</li></ul>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="sec bg-papier keep" aria-labelledby="keep-title">
-      <div class="wrap">
-        <div class="keep-intro">
-          <p class="kicker">Werte erhalten</p>
-          <h2 id="keep-title">Nicht alles, was geht,<br><em>ist verloren.</em></h2>
-          <p class="lead">Möbel mit Geschichte, Bücher, Uhren, Sammlerstücke: Wir sehen genau hin, bevor etwas den Raum verlässt. Was Wert hat, wird angekauft, im Schnäppchenkaufhaus weitergegeben oder im Angebot angerechnet.</p>
-        </div>
-        <ul class="keep-list">
-          <li><a href="antiquitaeten-ankauf.html"><figure class="still">{still("objekt-stuhl", "Antiker Holzstuhl mit geschnitzter Lehne und gepolstertem Sitz")}</figure><b>Möbel mit Geschichte</b><span class="to">Antiquitäten-Ankauf {ARR}</span></a></li>
-          <li><a href="nachlassverwertungen.html"><figure class="still">{still("objekt-buecher", "Alte ledergebundene Bücher, eine Holzschatulle und eine Taschenuhr")}</figure><b>Erinnerungen und Sammlungen</b><span class="to">Nachlassverwertung {ARR}</span></a></li>
-          <li><a href="haushaltsaufloesungen.html"><figure class="still">{still("objekt-kartons", "Gestapelte Umzugskartons, einer geöffnet")}</figure><b>Ein ganzer Haushalt</b><span class="to">Haushaltsauflösung {ARR}</span></a></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="sec bg-papier" aria-labelledby="situ-title">
-      <div class="wrap situ">
-        <div class="situ-intro">
-          <p class="kicker">Ihre Situation</p>
-          <h2 id="situ-title">Manchmal geht es um eine Wohnung.<br><em>Oft um viel mehr.</em></h2>
-          <p class="lead">Hinter jeder Räumung steht ein Anlass – ein Abschied, ein Umzug, ein Neuanfang oder ein Betrieb, der schließt. Wir hören zuerst zu und räumen erst, wenn alles besprochen ist.</p>
-        </div>
-        <ul class="sit">
-          <li><a href="haushaltsaufloesungen.html"><h3>Ein Zuhause wird aufgelöst</h3><p>Nach einem Umzug oder einem Todesfall. Sagen Sie uns, was Sie behalten möchten – erst dann wird geräumt, und was noch Wert hat, wird angerechnet.</p><span class="to">Haushaltsauflösung {ARR}</span></a></li>
-          <li><a href="nachlassverwertungen.html"><h3>Ein Nachlass wartet auf Entscheidungen</h3><p>Für Erben und Angehörige: diskret, mit Pietät und einer sachlichen Bewertung von Möbeln, Antiquitäten und Sammlungen.</p><span class="to">Nachlassverwertung {ARR}</span></a></li>
-          <li><a href="entruempelungen.html"><h3>Es ist einfach zu viel geworden</h3><p>Keller, Dachboden, Garage, Wohnung oder Grundstück – auch schwierige Fälle. Wir trennen, was verwertet und was entsorgt wird.</p><span class="to">Entrümpelung {ARR}</span></a></li>
-          <li><a href="betriebsaufloesungen.html"><h3>Ein Betrieb schließt</h3><p>Vom Warenlager bis zur Produktionsstätte – auch bei Insolvenz, in Abstimmung mit Insolvenzverwaltern und Vermietern.</p><span class="to">Betriebsauflösung {ARR}</span></a></li>
-          <li><a href="schluessel-service.html"><h3>Sie können nicht vor Ort sein</h3><p>Nach Absprache, Beauftragung und Nachweis Ihrer Berechtigung übernehmen wir Besichtigung, Räumung und Übergabe.</p><span class="to">Schlüssel-Service {ARR}</span></a></li>
-        </ul>
-      </div>
-    </section>
-
     <section class="sec" aria-labelledby="leistungen-title">
-      <div class="wrap split wide-left">
+      <div class="wrap split wide-right">
+        <div class="sticky">
+          <p class="kicker">Leistungen</p>
+          <h2 id="leistungen-title">Wobei wir Ihnen helfen.</h2>
+          <p class="lead">Ein Umzug, ein Abschied, ein Betrieb, der schließt: Hinter jeder Räumung steht ein Anlass. Wir bewerten, räumen, verwerten und entsorgen fachgerecht – für eine Wohnung genauso wie für einen kompletten Betrieb.</p>
+        </div>
         <div>
           <div class="svc-group"><h3>Für Privatpersonen, Angehörige und Erben</h3>{svc_list(privat)}</div>
           <div class="svc-group"><h3>Für Unternehmen, Handwerk und Gewerbe</h3>{svc_list(gew)}</div>
-        </div>
-        <div class="sticky">
-          <p class="kicker">Leistungen</p>
-          <h2 id="leistungen-title">Vom Keller bis zur Werkhalle.</h2>
-          <p class="lead">Ein Ansprechpartner, der bewertet, räumt, verwertet und fachgerecht entsorgt – für eine Wohnung genauso wie für einen kompletten Betrieb.</p>
-          <a class="textlink" href="leistungen.html">Alle Leistungen im Überblick {ARR}</a>
+          <p class="svc-kauf bereich-kaufhaus">Sie möchten nicht räumen lassen, sondern kaufen? <a href="#kaufhaus-title">Zum Schnäppchenkaufhaus</a></p>
         </div>
       </div>
     </section>
 
-    <section class="sec on-dark" aria-labelledby="wert-title">
-      <div class="wrap wert">
-        <div>
+    <section class="sec on-dark keep" aria-labelledby="wert-title">
+      <div class="wrap">
+        <div class="keep-intro">
           <p class="kicker">Wertverrechnung</p>
           <h2 id="wert-title">Was noch Wert hat,<br><em>arbeitet für Sie.</em></h2>
-          <p class="lead">Möbel, Antiquitäten, Sammlungen, Werkzeuge oder Maschinen: Vieles aus einem Haushalt oder Betrieb hat noch einen wirtschaftlichen Wert. Wir schätzen es bei der Besichtigung ein und können es im Angebot anrechnen.</p>
-          <p>Wie viel angerechnet werden kann, hängt immer vom Einzelfall ab. Pauschale Zusagen machen wir bewusst nicht – dafür ein Angebot, das Sie nachvollziehen können.</p>
+          <p class="lead">Möbel mit Geschichte, Bücher, Uhren, Sammlerstücke, Werkzeuge oder Maschinen: Was sich verwerten lässt, schätzen wir bei der Besichtigung ein und können es im Angebot anrechnen. Wie viel, hängt immer vom Einzelfall ab.</p>
           <a class="textlink" href="wertverrechnung.html">So funktioniert die Wertverrechnung {ARR}</a>
         </div>
-        {RECEIPT}
+        <div class="keep-list" aria-hidden="true">
+          <figure class="still">{still("objekt-stuhl", "")}</figure>
+          <figure class="still">{still("objekt-buecher", "")}</figure>
+          <figure class="still">{still("objekt-kartons", "")}</figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec bg-papier" aria-labelledby="vertrauen-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Unsere Haltung</p>
+          <h2 id="vertrauen-title">Was Sie von uns erwarten dürfen.</h2>
+        </div>
+        <ul class="values three">
+          <li><h3>Diskretion</h3><p>Was wir in Ihren Räumen sehen, bleibt unter uns.</p></li>
+          <li><h3>Respekt</h3><p>Wir gehen behutsam mit Dingen um, an denen Erinnerungen hängen.</p></li>
+          <li><h3>Pietät</h3><p>Bei einem Nachlass nehmen wir Rücksicht auf die Angehörigen und ihr Tempo.</p></li>
+          <li><h3>Fairness</h3><p>Sachliche Bewertung und eine nachvollziehbare Wertverrechnung.</p></li>
+          <li><h3>Klare Absprachen</h3><p>Besichtigung, Angebot, Räumung: Sie wissen vorher, was passiert.</p></li>
+          <li><h3>Persönlich</h3><p>Sie sprechen direkt mit uns, von der ersten Frage bis zur Übergabe.</p></li>
+        </ul>
+        <p class="values-more"><a class="textlink" href="ueber-uns.html">Mehr über ReEntOpti {ARR}</a></p>
       </div>
     </section>
 
@@ -713,24 +715,8 @@ def build_index():
             <li><b>Schlossereibetrieb nahe Schwäbisch Gmünd</b><span>Ankauf mit Maschinen- und Fuhrpark, Übergabe an den Insolvenzverwalter</span></li>
             <li><b>Mehrmarken-Autohaus in Singen</b><span>Ankauf der gesamten Werkstattausstattung bei einer Firmeninsolvenz</span></li>
           </ul>
-          <a class="btn btn-line" href="projekte.html">Alle Projekte ansehen {ARR}</a>
+          <a class="textlink" href="projekte.html">Alle Projekte ansehen {ARR}</a>
         </div>
-      </div>
-    </section>
-
-    <section class="sec bg-papier" aria-labelledby="vertrauen-title">
-      <div class="wrap">
-        <div class="sec-head">
-          <p class="kicker">Unsere Arbeitsweise</p>
-          <h2 id="vertrauen-title">Was Sie von uns erwarten dürfen.</h2>
-          <p class="lead">Eine Haushaltsauflösung oder ein Nachlass ist oft mit Erinnerungen verbunden. Deshalb arbeiten wir ruhig, sorgfältig und so, wie wir es mit Ihnen besprochen haben.</p>
-        </div>
-        <ul class="values">
-          <li><h3>Diskret</h3><p>Was wir in Ihren Räumen sehen, bleibt unter uns.</p></li>
-          <li><h3>Respektvoll</h3><p>Wir gehen behutsam mit Dingen um, an denen Erinnerungen hängen.</p></li>
-          <li><h3>Klar</h3><p>Besichtigung, Angebot, Räumung – Sie wissen vorher, was passiert.</p></li>
-          <li><h3>Fair</h3><p>Sachliche Bewertung und eine nachvollziehbare Wertverrechnung.</p></li>
-        </ul>
       </div>
     </section>
 
@@ -739,25 +725,19 @@ def build_index():
         <div>
           <p class="kicker">Schnäppchenkaufhaus Bad&nbsp;Saulgau</p>
           <h2 id="kaufhaus-title">Was hier ankommt,<br><em>sucht ein neues Zuhause.</em></h2>
-          <p class="lead">Aus Verwertungen wird eine zweite Chance: Maschinen, Werkzeuge und Materialien in Industrie- und Handwerksqualität, dazu Antiquitäten und hochwertiger Trödel – auf mehr als 1.250&nbsp;m² und mit ständig wechselndem Sortiment.</p>
-          <ul class="fund-tags" aria-label="Was Sie bei uns finden können">
-            <li>Maschinen</li><li>Werkzeug</li><li>Material</li><li>Antiquitäten</li><li>Trödel</li>
-          </ul>
+          <p class="lead">Maschinen, Werkzeuge und Materialien in Industrie- und Handwerksqualität, dazu Antiquitäten und hochwertiger Trödel – auf mehr als 1.250&nbsp;m² und mit ständig wechselndem Sortiment.</p>
           <span class="badge">{icon("cal")}{BESUCH}</span>
           <div class="actions">
             <a class="btn" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
-            <a class="btn btn-line" href="{KA}" rel="noopener">Aktuelle Angebote {EXT}<span class="sr-only">(Kleinanzeigen, externe Website)</span></a>
+            <a class="btn btn-line" href="{KA}" rel="noopener">Angebote auf Kleinanzeigen {EXT}<span class="sr-only">(externe Website)</span></a>
           </div>
         </div>
-        <div class="table-prints">
-          <div class="print">{print_fig("werkstatt-hubwagen", None, "(max-width: 900px) 60vw, 34vw")}</div>
-          <div class="print">{print_fig("sammlung", None, "(max-width: 900px) 50vw, 28vw")}</div>
-        </div>
+        <div class="print">{print_fig("werkstatt-hubwagen", None, "(max-width: 900px) 92vw, 46vw")}</div>
       </div>
     </section>
 """
-    body += faq_block(faqs, "Kurz beantwortet", bg="bg-papier")
-    body += invite()
+    body += invite(title="Erzählen Sie uns von Ihrem Raum.",
+                   lead="Rufen Sie an oder schreiben Sie uns – ein kurzes Gespräch klärt meist schon das Wichtigste. Danach vereinbaren wir bei Bedarf eine Besichtigung, kostenlos und unverbindlich. " + EINSATZ)
     page("index.html", "Entrümpelung &amp; Haushaltsauflösung Bad Saulgau | ReEntOpti",
          "ReEntOpti aus Bad Saulgau: Entrümpelungen, Haushaltsauflösungen, Nachlass- und Betriebsauflösungen mit Wertverrechnung – regional und überregional. Dazu das Schnäppchenkaufhaus, Besuch nach Vereinbarung.",
          graph, body)
@@ -882,10 +862,7 @@ def build_services():
       </div>
     </section>
 """
-    faqs = [Q_BESICHT,
-            ("Übernehmen Sie auch stark vermüllte Wohnungen?",
-             "Ja. Wir übernehmen auch schwierige Fälle, etwa stark vermüllte Wohnungen oder Wohnungen nach Mietnomaden – mit der nötigen Sorgfalt und fachgerechter Entsorgung."),
-            Q_WERT, Q_EINSATZ]
+    faqs = [Q_WERT, Q_DABEI, Q_EINSATZ]
     service_page("entruempelungen", "Entrümpelung Bad Saulgau – Wohnung, Haus, Keller | ReEntOpti",
                  "Entrümpelung von Wohnungen, Häusern, Kellern und Grundstücken – auch schwierige Fälle. Kostenlose Besichtigung, fachgerechte Entsorgung, Wertverrechnung. ReEntOpti, Bad Saulgau.",
                  "Entrümpelung in Bad Saulgau und darüber hinaus",
@@ -905,25 +882,19 @@ def build_services():
             <li>Einschätzung von Mobiliar, Wertgegenständen, Sammlungen und Hausrat</li>
             <li>Haushaltsauflösung mit Wertverrechnung</li>
             <li>Auf Wunsch persönliche Gegenstände und Unterlagen sichern, bevor geräumt wird</li>
-            <li>Auf Wunsch ohne Ihre Anwesenheit – mit dem <a href="schluessel-service.html">Schlüssel-Service</a></li>
+            <li>Auf Wunsch ohne Ihre Anwesenheit, nach Absprache und Prüfung Ihrer Berechtigung – mit dem <a href="schluessel-service.html">Schlüssel-Service</a></li>
           </ul>
         </div>
         <div class="notice">
           <h3>Bevor geräumt wird</h3>
-          <p>Sie sagen uns, was bleiben soll: Erinnerungsstücke, Fotos, Unterlagen. Erst wenn alles abgesprochen ist, beginnen wir – und was noch Wert hat, wird bei der Besichtigung eingeschätzt.</p>
-          <ul class="tags" aria-label="Beispiele für Dinge, die wir einschätzen"><li>Mobiliar</li><li>Wertgegenstände</li><li>Sammlungen</li><li>Hausrat</li></ul>
+          <p>Sie sagen uns, was bleiben soll: Erinnerungsstücke, Fotos, Unterlagen. Erst wenn alles abgesprochen ist, beginnen wir.</p>
         </div>
       </div>
     </section>
 """
     faqs = [("Was passiert bei der Besichtigung?",
              "Wir sehen uns den Haushalt an, besprechen Ihre Wünsche und schätzen ein, welche Gegenstände verwertbar sind. Darauf baut unser Angebot auf."),
-            ("Kann ich Erinnerungsstücke vorher heraussuchen?",
-             "Selbstverständlich. Sagen Sie uns, was Sie behalten möchten – wir räumen erst, wenn alles abgesprochen ist."),
-            Q_WERT,
-            ("Muss ich bei der Haushaltsauflösung dabei sein?",
-             "Nicht zwingend. Mit unserem Schlüssel-Service ist eine Auflösung nach individueller Absprache, Beauftragung und Prüfung Ihrer Berechtigung auch ohne Ihre Anwesenheit möglich."),
-            Q_EINSATZ]
+            Q_WERT, Q_EINSATZ]
     service_page("haushaltsaufloesungen", "Haushaltsauflösung Bad Saulgau mit Wertverrechnung | ReEntOpti",
                  "Haushaltsauflösung mit kostenloser Besichtigung, sachlicher Bewertung und Wertverrechnung. Auf Wunsch mit Schlüssel-Service. ReEntOpti aus Bad Saulgau – regional und überregional.",
                  "Haushaltsauflösung mit Wertverrechnung",
@@ -958,8 +929,6 @@ def build_services():
 """
     faqs = [("Wie gehen Sie mit persönlichen Dingen um?",
              "Diskret und respektvoll. Wir besprechen vorab, was Sie behalten möchten und wie mit persönlichen Unterlagen umgegangen werden soll."),
-            ("Kaufen Sie Gegenstände aus dem Nachlass an?",
-             "Ja. Wir kaufen Antiquitäten und Sammlungen an – zum Beispiel Münzen, Orden, Uniformen, Blechspielzeug, Puppen, Möbel und sakrale Gegenstände. Andere verwertbare Gegenstände können im Angebot angerechnet werden."),
             ("Ich wohne nicht in der Nähe – geht das trotzdem?",
              "Ja. Mit unserem Schlüssel-Service ist eine Nachlassverwertung nach individueller Absprache, Beauftragung und Prüfung Ihrer Berechtigung auch ohne Ihre Anwesenheit möglich. " + EINSATZ),
             Q_WERT]
@@ -1002,11 +971,7 @@ def build_services():
             ("Bewertung vor Ort", "Wir bewerten Anlagen, Fahrzeuge, Maschinen und Warenlager."),
             ("Ankauf &amp; Verwertung", "Wir kaufen an oder verwerten das betriebliche Umlaufvermögen."),
             ("Räumung &amp; Übergabe", "Wir räumen und übergeben die Immobilie – etwa an Vermieter oder Insolvenzverwalter.")]
-    faqs = [("Übernehmen Sie Betriebsauflösungen bei Insolvenz?",
-             "Ja. Wir arbeiten auch bei Firmeninsolvenzen – in Abstimmung mit Insolvenzverwaltern und Vermietern – und übergeben die Immobilie anschließend geräumt."),
-            ("Was bewerten Sie?", "Anlagen, Fahrzeuge, Maschinen und Warenlager. Betriebliches Umlaufvermögen verwerten wir oder kaufen es an."),
-            ("Für welche Branchen?", "Für Betriebe aus Handel, Handwerk und Industrie – bis hin zur Räumung kompletter Unternehmen und Produktionsstätten."),
-            Q_EINSATZ]
+    faqs = [Q_BESICHT, Q_EINSATZ]
     service_page("betriebsaufloesungen", "Betriebsauflösung &amp; Firmenauflösung | ReEntOpti Bad Saulgau",
                  "Betriebsauflösungen für Handel, Handwerk und Industrie: Bewertung und Ankauf von Maschinen, Anlagen und Warenlager, Räumung – auch bei Insolvenz. Regional und überregional.",
                  "Betriebsauflösung für Handel, Handwerk und Industrie",
@@ -1026,11 +991,7 @@ def build_services():
             <li>Bilder &amp; Ölgemälde</li><li>Porzellan</li><li>Orden &amp; Uniformen</li><li>Postkarten</li><li>Sakrale Gegenstände</li><li>Komplette Sammlungen</li>
           </ul>
         </div>
-        <ul class="values one-col">
-          <li><h3>Sachliche Bewertung</h3><p>Ehrlich und nachvollziehbar – damit beide Seiten zufrieden sind.</p></li>
-          <li><h3>Barzahlung</h3><p>Bei Einigung zahlen wir den vereinbarten Ankaufspreis in bar.</p></li>
-          <li><h3>Bei uns oder bei Ihnen</h3><p>Sie kommen nach Terminvereinbarung zu uns nach Bad Saulgau – oder wir kommen auf Wunsch zu Ihnen.</p></li>
-        </ul>
+        <figure class="still keep-col">{still("objekt-buecher", "Alte ledergebundene Bücher, eine Holzschatulle und eine Taschenuhr")}</figure>
       </div>
     </section>
 
@@ -1045,11 +1006,7 @@ def build_services():
             ("Bei uns oder bei Ihnen", "Sie besuchen uns in Bad Saulgau, oder wir kommen auf Wunsch zu Ihnen."),
             ("Sachliche Bewertung", "Wir sehen uns die Stücke an und nennen Ihnen einen Ankaufspreis."),
             ("Barzahlung", "Sind wir uns einig, zahlen wir in bar.")]
-    faqs = [("Was kaufen Sie an?",
-             "Zum Beispiel Altgold und Zahngold, Gold- und Silbermünzen, Blechspielzeug, Puppen, Möbel, Bilder und Ölgemälde, Porzellan, Orden, Uniformen, Postkarten, sakrale Gegenstände und komplette Sammlungen."),
-            ("Wie wird bezahlt?", "In bar – nach einer sachlichen Bewertung und wenn wir uns über den Preis einig sind."),
-            ("Kommen Sie auch zu mir nach Hause?", "Ja, auf Wunsch. Alternativ besuchen Sie uns nach Terminvereinbarung in der Moosheimer Straße 11 in Bad Saulgau."),
-            ("Verkaufen Sie auch Antiquitäten?", "Ja – in unserem Schnäppchenkaufhaus. Der Besuch ist derzeit nur nach Vereinbarung möglich.")]
+    faqs = []
     service_page("antiquitaeten-ankauf", "Antiquitäten-Ankauf Bad Saulgau – Sammlungen, Münzen, Möbel | ReEntOpti",
                  "Sie möchten Antiquitäten, Münzen, Altgold oder Sammlungen verkaufen? ReEntOpti bewertet sachlich und kauft gegen Barzahlung an – in Bad Saulgau oder bei Ihnen vor Ort.",
                  "Antiquitäten-Ankauf: Sie verkaufen, wir bewerten fair",
@@ -1070,13 +1027,11 @@ def build_services():
             <li>Verwertbares wird verwertet und kann mit Ihrem Auftrag verrechnet werden</li>
           </ul>
         </div>
-        {compare("hof-metall", "hof-tor", "Gewerbehof", HOF_CAP, "(max-width: 900px) 92vw, 40vw")}
+        <div class="print">{print_fig("hof-tor", None, "(max-width: 900px) 92vw, 40vw")}</div>
       </div>
     </section>
 """
-    faqs = [("Was entsorgen Sie?", "Verwertung und Entsorgung aller Art – sach- und fachgerecht und unter Beachtung der gesetzlichen Bestimmungen."),
-            ("Wird alles entsorgt?", "Nein. Was noch Wert hat, wird verwertet – etwa durch Ankauf oder Verkauf – und kann mit Ihrem Auftrag verrechnet werden."),
-            Q_EINSATZ]
+    faqs = [Q_BESICHT, Q_EINSATZ]
     service_page("recycling-entsorgung", "Verwertung &amp; Entsorgung | ReEntOpti Bad Saulgau",
                  "Erst verwerten, dann entsorgen: ReEntOpti übernimmt Verwertung und fachgerechte Entsorgung aller Art und rechnet Verwertbares an. Standort Bad Saulgau.",
                  "Verwertung &amp; fachgerechte Entsorgung",
@@ -1102,12 +1057,8 @@ def build_services():
           <h3>Was wir nicht versprechen</h3>
           <p>Eine pauschal kostenlose Entrümpelung oder eine garantierte Auszahlung sagen wir nicht zu. Ob und in welcher Höhe eine Anrechnung möglich ist, erfahren Sie nach der Besichtigung – nachvollziehbar und ohne Verpflichtung.</p>
         </div>
-        <div class="sticky">
-          <ul class="values one-col">
-            <li><h3>Sachlich</h3><p>Zustand, Nachfrage und Menge entscheiden – nicht ein Pauschalbetrag.</p></li>
-            <li><h3>Nachvollziehbar</h3><p>Im Angebot sehen Sie, was angerechnet wird und wofür.</p></li>
-            <li><h3>Ohne Verpflichtung</h3><p>Sie prüfen das Angebot in Ruhe. Erst danach wird beauftragt.</p></li>
-          </ul>
+        <div class="sticky keep-col" aria-hidden="true">
+          <figure class="still">{still("objekt-stuhl", "")}</figure>
         </div>
       </div>
     </section>
@@ -1116,9 +1067,7 @@ def build_services():
             ("Bewertung", "Verwertbare Gegenstände werden individuell eingeschätzt."),
             ("Angebot mit Anrechnung", "Der Wert verwertbarer Gegenstände wird – wo möglich – angerechnet."),
             ("Sie entscheiden", "Sie prüfen das Angebot in Ruhe. Erst danach wird beauftragt.")]
-    faqs = [Q_WERT,
-            ("Ist die Räumung dann kostenlos?", "Das kann man nicht pauschal sagen. In manchen Fällen reduziert die Anrechnung die Kosten deutlich, in anderen kaum. Eine kostenlose Räumung sagen wir nicht pauschal zu."),
-            ("Warum ist eine Besichtigung nötig?", "Zustand, Menge und Nachfrage lassen sich am Telefon oder auf Fotos meist nicht verlässlich einschätzen. Für ein faires Angebot sehen wir uns die Gegenstände deshalb in der Regel vor Ort an."),
+    faqs = [("Warum ist eine Besichtigung nötig?", "Zustand, Menge und Nachfrage lassen sich am Telefon oder auf Fotos meist nicht verlässlich einschätzen. Für ein faires Angebot sehen wir uns die Gegenstände deshalb in der Regel vor Ort an."),
             ("Kann ich einzelne Stücke behalten oder selbst verkaufen?", "Selbstverständlich. Sie entscheiden, was bleibt. Wir berücksichtigen das im Angebot.")]
     service_page("wertverrechnung", "Wertverrechnung bei Entrümpelung &amp; Haushaltsauflösung | ReEntOpti",
                  "Wie die Wertverrechnung bei ReEntOpti funktioniert: Verwertbare Gegenstände werden individuell bewertet und können die Kosten einer Entrümpelung oder Haushaltsauflösung senken.",
@@ -1361,7 +1310,7 @@ def build_ueber():
             <a class="textlink" href="leistungen.html">Zu den Leistungen {ARR}</a>
           </div>
           <div class="bereich-kaufhaus">
-            <div class="print">{print_fig("werkstatt-hubwagen", None, "(max-width: 900px) 92vw, 40vw", ar="4 / 3")}</div>
+            <div class="print">{print_fig("sammlung", None, "(max-width: 900px) 92vw, 40vw", ar="4 / 3")}</div>
             <p style="margin-top:1.25rem">Das Schnäppchenkaufhaus in Bad Saulgau mit wechselndem Sortiment – {BESUCH}.</p>
             <a class="textlink" href="schnaeppchenkaufhaus.html">Zum Schnäppchenkaufhaus {ARR}</a>
           </div>
@@ -1378,7 +1327,7 @@ def build_ueber():
 # ================================================================ KONTAKT
 def build_kontakt():
     trail = [("./", "Start"), ("kontakt.html", "Kontakt")]
-    faqs = [Q_BESICHT, Q_EINSATZ,
+    faqs = [Q_BESICHT, Q_EINSATZ, Q_WERT, Q_DABEI,
             ("Wie vereinbare ich einen Termin?",
              f"Am einfachsten telefonisch – die Nummern finden Sie oben auf dieser Seite. Alternativ schreiben Sie uns eine E-Mail an {MAIL}."),
             ("Kann ich ohne Termin vorbeikommen?",
@@ -1406,10 +1355,7 @@ def build_kontakt():
           <p class="kicker">Termine</p>
           <h2>Persönlich, nach Vereinbarung.</h2>
           <p class="lead">Ob Besichtigung, Beratung, Ankauf oder Kaufhaus-Besuch: Wir nehmen uns Zeit für Sie – und vereinbaren dafür vorab einen Termin.</p>
-          <div class="actions">
-            <a class="btn" href="tel:{TEL}">{icon("phone")}Jetzt anrufen</a>
-            <a class="btn btn-line" href="mailto:{MAIL}">{icon("mail")}Anfrage per E-Mail senden</a>
-          </div>
+          <p>{EINSATZ}</p>
           <hr class="rule" style="margin:2.5rem 0">
           <div class="two-col" style="gap:2rem">
             <div>
@@ -1428,7 +1374,6 @@ def build_kontakt():
     </section>
 """
     body += faq_block(faqs, "Gut zu wissen", bg="bg-papier")
-    body += invite(title="Wir freuen uns auf Ihren Anruf.")
     page("kontakt.html", "Kontakt &amp; Anfahrt | ReEntOpti Bad Saulgau",
          f"Kontakt zu ReEntOpti in Bad Saulgau: Telefon {TEL_D}, Mobil {MOB_D}, E-Mail {MAIL}. Termine für Besichtigung, Ankauf und Kaufhaus-Besuch nach Vereinbarung.",
          graph, body)
